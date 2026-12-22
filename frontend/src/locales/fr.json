@@ -141,6 +141,7 @@
   "add_to_favorites": "Ajouter aux favoris",
   "sign_in_to_favorite": "Connectez-vous pour ajouter aux favoris",
   "download_pdf": "Télécharger le PDF",
+  "download_pdf_error": "Impossible de télécharger le PDF. Réessayez.",
   "share": "Partager",
   "link_copied": "Lien copié dans le presse-papiers",
   "ai_summary": "Résumé IA",

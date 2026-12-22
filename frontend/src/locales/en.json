@@ -141,6 +141,7 @@
   "add_to_favorites": "Add to favorites",
   "sign_in_to_favorite": "Sign in to favorite",
   "download_pdf": "Download PDF",
+  "download_pdf_error": "Could not download the PDF. Please try again.",
   "share": "Share",
   "link_copied": "Link copied to clipboard",
   "ai_summary": "AI Summary",

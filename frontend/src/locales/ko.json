@@ -141,6 +141,7 @@
   "add_to_favorites": "즐겨찾기에 추가",
   "sign_in_to_favorite": "즐겨찾기를 위해 로그인",
   "download_pdf": "PDF 다운로드",
+  "download_pdf_error": "PDF를 다운로드할 수 없습니다. 다시 시도해 주세요.",
   "share": "공유",
   "link_copied": "링크가 복사되었습니다",
   "ai_summary": "AI 요약",

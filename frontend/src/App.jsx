@@ -1,24 +1,25 @@
+import { lazy, Suspense } from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
-import Navbar from './components/Navbar.jsx';
 import Footer from './components/Footer.jsx';
 import ChatbotWidget from './components/ChatbotWidget.jsx';
-import ScrollToTopButton from './components/ScrollToTopButton.jsx';
 import { selectIsAuthed, selectIsAdmin } from './features/auth/authSlice.js';
 
 import Home from './pages/Home.jsx';
-import Gallery from './pages/Gallery.jsx';
-import PaintingDetails from './pages/PaintingDetails.jsx';
-import AISearch from './pages/AISearch.jsx';
-import AIRecognition from './pages/AIRecognition.jsx';
-import Dashboard from './pages/Dashboard.jsx';
-import Favorites from './pages/Favorites.jsx';
-import Profile from './pages/Profile.jsx';
-import Upload from './pages/Upload.jsx';
-import Login from './pages/Login.jsx';
-import Register from './pages/Register.jsx';
-import AdminDashboard from './pages/AdminDashboard.jsx';
-import VirtualGallery from './pages/VirtualGallery.jsx';
+
+const Navbar = lazy(() => import('./components/Navbar.jsx'));
+const Gallery = lazy(() => import('./pages/Gallery.jsx'));
+const PaintingDetails = lazy(() => import('./pages/PaintingDetails.jsx'));
+const AISearch = lazy(() => import('./pages/AISearch.jsx'));
+const AIRecognition = lazy(() => import('./pages/AIRecognition.jsx'));
+const Dashboard = lazy(() => import('./pages/Dashboard.jsx'));
+const Favorites = lazy(() => import('./pages/Favorites.jsx'));
+const Profile = lazy(() => import('./pages/Profile.jsx'));
+const Upload = lazy(() => import('./pages/Upload.jsx'));
+const Login = lazy(() => import('./pages/Login.jsx'));
+const Register = lazy(() => import('./pages/Register.jsx'));
+const AdminDashboard = lazy(() => import('./pages/AdminDashboard.jsx'));
+const VirtualGallery = lazy(() => import('./pages/VirtualGallery.jsx'));
 
 function Protected({ children, admin, userOnly }) {
   const authed = useSelector(selectIsAuthed);
@@ -39,26 +40,28 @@ export default function App() {
 
   return (
     <>
-      {hasGlobalChrome && <Navbar />}
+      {hasGlobalChrome && <Suspense fallback={null}><Navbar /></Suspense>}
       {demo && hasGlobalChrome && <div role="status" style={{textAlign:'center',fontSize:12,padding:'8px',background:'#ece8e0',color:'#32291f'}}>Static demo · Gallery and keyword search · Live AI and accounts unavailable</div>}
       <main className={hasGlobalChrome ? 'site-main--with-header' : undefined}>
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/virtual-gallery" element={<VirtualGallery />} />
-          <Route path="/gallery" element={<Gallery />} />
-          <Route path="/paintings/:slug" element={<PaintingDetails />} />
-          <Route path="/ai-search" element={<AISearch />} />
-          <Route path="/ai-recognition" element={<AIRecognition />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
-          <Route path="/dashboard" element={<Protected userOnly><Dashboard /></Protected>} />
-          <Route path="/upload" element={<Protected userOnly><Upload /></Protected>} />
-          <Route path="/favorites" element={<Protected userOnly><Favorites /></Protected>} />
-          <Route path="/profile" element={<Protected userOnly><Profile /></Protected>} />
-          <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />
-          <Route path="/admin/dashboard" element={<Protected admin><AdminDashboard /></Protected>} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+        <Suspense fallback={<div className="route-loading" role="status" aria-label="Loading"><div className="spinner" /></div>}>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/virtual-gallery" element={<VirtualGallery />} />
+            <Route path="/gallery" element={<Gallery />} />
+            <Route path="/paintings/:slug" element={<PaintingDetails />} />
+            <Route path="/ai-search" element={<AISearch />} />
+            <Route path="/ai-recognition" element={<AIRecognition />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
+            <Route path="/dashboard" element={<Protected userOnly><Dashboard /></Protected>} />
+            <Route path="/upload" element={<Protected userOnly><Upload /></Protected>} />
+            <Route path="/favorites" element={<Protected userOnly><Favorites /></Protected>} />
+            <Route path="/profile" element={<Protected userOnly><Profile /></Protected>} />
+            <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />
+            <Route path="/admin/dashboard" element={<Protected admin><AdminDashboard /></Protected>} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </Suspense>
       </main>
       {hasGlobalChrome && <Footer />}
       {hasGlobalChrome && !demo && <ChatbotWidget />}

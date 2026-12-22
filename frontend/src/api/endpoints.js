@@ -7,7 +7,7 @@ export const authApi = {
 };
 
 export const paintingApi = {
-  list: (params) => api.get('/paintings', { params }).then((r) => r.data),
+  list: (params, signal) => api.get('/paintings', { params, signal }).then((r) => r.data),
   adminList: (params) => api.get('/paintings/admin/all', { params }).then((r) => r.data),
   detail: (slug) => unwrap(api.get(`/paintings/${slug}`)),
   similar: (id) => unwrap(api.get(`/paintings/${id}/similar`)),

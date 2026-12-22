@@ -25,13 +25,17 @@ export default function Home() {
       tag: t('home_tag_1'),
       title: 'AURELIS',
       sub: t('home_sub_1'),
-      image: import.meta.env.BASE_URL + 'scene0.png',
+      image: import.meta.env.BASE_URL + 'scene0.webp',
+      mobileImage: import.meta.env.BASE_URL + 'scene0-mobile.webp',
+      width: 1672,
     },
     {
       tag: t('home_tag_2'),
       title: t('home_title_2'),
       sub: t('home_sub_2'),
-      image: import.meta.env.BASE_URL + 'scene1.jpeg',
+      image: import.meta.env.BASE_URL + 'scene1.webp',
+      mobileImage: import.meta.env.BASE_URL + 'scene1-mobile.webp',
+      width: 1376,
       ctaLink: '/virtual-gallery',
       ctaLabel: t('enter_virtual_gallery', { defaultValue: 'Enter the Museum' }),
     },
@@ -39,7 +43,9 @@ export default function Home() {
       tag: t('home_tag_3'),
       title: t('home_title_3'),
       sub: t('home_sub_3'),
-      image: import.meta.env.BASE_URL + 'scene2.jpeg',
+      image: import.meta.env.BASE_URL + 'scene2.webp',
+      mobileImage: import.meta.env.BASE_URL + 'scene2-mobile.webp',
+      width: 1376,
       ctaLink: '/ai-search',
       ctaLabel: t('try_ai_search'),
     },
@@ -47,17 +53,18 @@ export default function Home() {
 
   const LABELS = [t('aurelis'), t('gallery'), t('library')];
 
-  const [activeIdx, setActiveIdx] = useState(0);
   const navigate = useNavigate();
   const location = useLocation();
   const fromGallery = location.state?.fromGallery;
+  const initialScene = fromGallery ? 2 : 0;
+  const [activeIdx, setActiveIdx] = useState(initialScene);
+  const [loadOtherScenes, setLoadOtherScenes] = useState(false);
 
   const rootRef = useRef(null);
   const trackRef = useRef(null);
   const thumbRef = useRef(null);
   const hintRef = useRef(null);
   const pctRef = useRef(null);
-  const dotLabelRef = useRef(null);
   const sceneRefs = useRef([]);
   const imgRefs = useRef([]);
 
@@ -65,11 +72,15 @@ export default function Home() {
   const targetPctRef = useRef(fromGallery ? 1 : 0);
   const currentActiveRef = useRef(fromGallery ? 2 : 0);
   const animateToTargetRef = useRef(() => {});
+  const loadRemainingScenes = () => setLoadOtherScenes(true);
 
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
 
+    let lastPercent = -1;
+    const lastOpacities = [];
+    const lastScales = [];
     const renderSlider = (p) => {
       const o0 = p <= CF_A.s ? 1 : p <= CF_A.e ? 1 - inv(CF_A.s, CF_A.e, p) : 0;
       const o1 =
@@ -82,43 +93,51 @@ export default function Home() {
           : 0;
       const o2 = p >= CF_B.s && p <= CF_B.e ? inv(CF_B.s, CF_B.e, p) : p > CF_B.e ? 1 : 0;
 
-      if (sceneRefs.current[0]) sceneRefs.current[0].style.opacity = o0;
-      if (sceneRefs.current[1]) sceneRefs.current[1].style.opacity = o1;
-      if (sceneRefs.current[2]) sceneRefs.current[2].style.opacity = o2;
-
-      SC.forEach((sc, i) => {
-        if (imgRefs.current[i]) {
-          imgRefs.current[i].style.transform = `scale(${lerp(sc.ss, sc.se, inv(sc.s, sc.e, p))})`;
+      [o0, o1, o2].forEach((opacity, i) => {
+        const scene = sceneRefs.current[i];
+        if (scene && lastOpacities[i] !== opacity) {
+          scene.style.opacity = opacity;
+          lastOpacities[i] = opacity;
+        }
+        const { s, e, ss, se } = SC[i];
+        const scale = lerp(ss, se, inv(s, e, p));
+        if (imgRefs.current[i] && lastScales[i] !== scale) {
+          imgRefs.current[i].style.transform = `scale(${scale})`;
+          lastScales[i] = scale;
         }
       });
 
       if (thumbRef.current) {
-        thumbRef.current.style.height = `${THUMB_H}px`;
-        thumbRef.current.style.marginTop = `${p * (TRACK_H - THUMB_H)}px`;
+        thumbRef.current.style.transform = `translateY(${p * (TRACK_H - THUMB_H)}px)`;
       }
 
       const active = getActive(p);
-      if (dotLabelRef.current) dotLabelRef.current.textContent = LABELS[active];
       if (active !== currentActiveRef.current) {
         currentActiveRef.current = active;
         setActiveIdx(active);
       }
-      if (hintRef.current) hintRef.current.style.opacity = p < 0.04 ? 1 : 0;
-      if (pctRef.current) pctRef.current.textContent = `${Math.round(p * 100)}%`;
+      const percent = Math.round(p * 100);
+      if (percent !== lastPercent) {
+        if (hintRef.current) hintRef.current.style.opacity = p < 0.04 ? 1 : 0;
+        if (pctRef.current) pctRef.current.textContent = `${percent}%`;
+        lastPercent = percent;
+      }
     };
 
     let animationFrameId = 0;
-    let isAnimating = false;
+    let previousFrame = 0;
 
-    const loop = () => {
-      scrollPctRef.current += (targetPctRef.current - scrollPctRef.current) * 0.072;
-      const settled = Math.abs(targetPctRef.current - scrollPctRef.current) < 0.0001;
+    const loop = (time) => {
+      const elapsed = previousFrame ? Math.min(time - previousFrame, 64) : 1000 / 60;
+      previousFrame = time;
+      const easing = 1 - Math.pow(1 - 0.072, elapsed / (1000 / 60));
+      scrollPctRef.current += (targetPctRef.current - scrollPctRef.current) * easing;
+      const settled = Math.abs(targetPctRef.current - scrollPctRef.current) < 0.001;
       if (settled) {
         scrollPctRef.current = targetPctRef.current;
       }
       renderSlider(scrollPctRef.current);
       if (settled) {
-        isAnimating = false;
         animationFrameId = 0;
         return;
       }
@@ -126,16 +145,18 @@ export default function Home() {
     };
 
     const startLoop = () => {
-      if (isAnimating) return;
-      isAnimating = true;
+      if (animationFrameId || targetPctRef.current === scrollPctRef.current) return;
+      loadRemainingScenes();
+      previousFrame = 0;
       animationFrameId = requestAnimationFrame(loop);
     };
     animateToTargetRef.current = startLoop;
 
     const handleWheel = (e) => {
       e.preventDefault();
-      if (targetPctRef.current === 1 && e.deltaY > 0) { navigate('/gallery'); return; }
-      targetPctRef.current = clamp(targetPctRef.current + e.deltaY / 2000, 0, 1);
+      const delta = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? root.clientHeight : 1);
+      if (targetPctRef.current === 1 && delta > 0) { navigate('/gallery'); return; }
+      targetPctRef.current = clamp(targetPctRef.current + delta / 2000, 0, 1);
       startLoop();
     };
 
@@ -219,8 +240,14 @@ export default function Home() {
         >
           <img
             ref={(el) => (imgRefs.current[i] = el)}
-            src={scene.image}
+            src={i === initialScene || loadOtherScenes ? scene.image : undefined}
+            srcSet={i === initialScene || loadOtherScenes ? `${scene.mobileImage} 800w, ${scene.image} ${scene.width}w` : undefined}
+            sizes="100vw"
             alt={scene.title}
+            decoding="async"
+            fetchPriority={i === initialScene ? 'high' : 'low'}
+            onLoad={i === initialScene ? loadRemainingScenes : undefined}
+            onError={i === initialScene ? loadRemainingScenes : undefined}
           />
           <div className="slider-overlay" />
           <div className="slider-label">
@@ -250,7 +277,7 @@ export default function Home() {
         ))}
       </div>
 
-      <div className="dot-label" ref={dotLabelRef}>{LABELS[0]}</div>
+      <div className="dot-label">{LABELS[activeIdx]}</div>
 
       <div id="scroll-hint" ref={hintRef}>
         <div className="arrow">&#8595;</div>

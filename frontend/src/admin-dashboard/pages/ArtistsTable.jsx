@@ -196,7 +196,7 @@ function normalizeArtist(data) {
 function Avatar({ src, name }) {
   const [failed, setFailed] = useState(false);
   if (src && !failed) {
-    return <img src={src} alt={name} className="admin-table-avatar" onError={() => setFailed(true)} />;
+    return <img src={src} alt={name} className="admin-table-avatar" loading="lazy" decoding="async" onError={() => setFailed(true)} />;
   }
   return <div className="admin-table-avatar">{name?.[0]?.toUpperCase() || '?'}</div>;
 }

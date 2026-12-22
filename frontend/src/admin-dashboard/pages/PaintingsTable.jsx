@@ -263,7 +263,7 @@ function normalizePainting(data, isEdit = false) {
 }
 
 function Thumb({ src, alt }) {
-  return src ? <img src={src} alt={alt} className="admin-table-thumb" /> : <div className="admin-table-thumb" />;
+  return src ? <img src={src} alt={alt} className="admin-table-thumb" loading="lazy" decoding="async" /> : <div className="admin-table-thumb" />;
 }
 
 function isPendingUpload(painting) {

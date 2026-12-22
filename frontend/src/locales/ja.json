@@ -141,6 +141,7 @@
   "add_to_favorites": "お気に入りに追加",
   "sign_in_to_favorite": "お気に入りにはサインインしてください",
   "download_pdf": "PDFをダウンロード",
+  "download_pdf_error": "PDFをダウンロードできませんでした。もう一度お試しください。",
   "share": "共有",
   "link_copied": "リンクをコピーしました",
   "ai_summary": "AI要約",

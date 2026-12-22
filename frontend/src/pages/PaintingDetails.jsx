@@ -3,7 +3,6 @@ import { useParams, Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
-import { jsPDF } from 'jspdf';
 import { gsap } from 'gsap';
 import { paintingApi, favoriteApi } from '../api/endpoints.js';
 import { selectIsAdmin, selectIsAuthed } from '../features/auth/authSlice.js';
@@ -61,13 +60,15 @@ export default function PaintingDetails() {
       qc.invalidateQueries({ queryKey: ['painting', slug] });
     },
   });
+  const pdf = useMutation({ mutationFn: downloadPdf });
 
   if (isLoading) return <div className="spinner" />;
   if (!painting) return <p className="center muted section">{t('painting_not_found')}</p>;
 
   const colors = painting.dominantColors || [];
 
-  const downloadPdf = () => {
+  async function downloadPdf() {
+    const { jsPDF } = await import('jspdf');
     const doc = new jsPDF({ unit: 'pt', format: 'a4' });
     const margin = 56;
     let y = margin;
@@ -108,7 +109,7 @@ export default function PaintingDetails() {
     doc.text(doc.splitTextToSize(painting.description || '', 480), margin, y);
 
     doc.save(`${painting.slug}.pdf`);
-  };
+  }
 
   const share = async () => {
     const url = window.location.href;
@@ -127,7 +128,7 @@ export default function PaintingDetails() {
     <>
       <section className="section container painting-detail-layout">
         <div ref={imgContainerRef} style={{ background: 'var(--light-gray)', opacity: 0 }}>
-          <img src={painting.imageUrl} alt={painting.title}
+          <img src={painting.imageUrl} alt={painting.title} decoding="async" fetchPriority="high"
             style={{ width: '100%', objectFit: 'contain' }} />
         </div>
 
@@ -174,9 +175,12 @@ export default function PaintingDetails() {
             ) : !authed ? (
               <Link to="/login" state={{ from: `/paintings/${slug}` }} className="btn">{t('sign_in_to_favorite')}</Link>
             ) : null}
-            <button className="btn btn--ghost" onClick={downloadPdf}>{t('download_pdf')}</button>
+            <button className="btn btn--ghost" disabled={pdf.isPending} onClick={() => pdf.mutate()}>
+              {pdf.isPending ? t('loading') : t('download_pdf')}
+            </button>
             <button className="btn btn--ghost" onClick={share}>{t('share')}</button>
           </div>
+          {pdf.isError && <p className="form-error" role="alert">{t('download_pdf_error', { defaultValue: 'Could not download the PDF.' })}</p>}
           {shareNote && <p className="muted" style={{ marginTop: 10, fontSize: '0.85rem' }}>{shareNote}</p>}
 
           <div style={{ marginTop: 36, padding: 24, background: 'var(--light-gray)' }}>

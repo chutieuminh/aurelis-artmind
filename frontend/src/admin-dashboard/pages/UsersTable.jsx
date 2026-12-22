@@ -235,7 +235,7 @@ function displayRole(role) {
 }
 
 function Avatar({ src, name }) {
-  if (src) return <img src={src} alt={name} className="admin-table-avatar" />;
+  if (src) return <img src={src} alt={name} className="admin-table-avatar" loading="lazy" decoding="async" />;
   return <div className="admin-table-avatar">{name?.[0]?.toUpperCase() || '?'}</div>;
 }
 

@@ -141,6 +141,7 @@
   "add_to_favorites": "Thêm vào yêu thích",
   "sign_in_to_favorite": "Đăng nhập để yêu thích",
   "download_pdf": "Tải PDF",
+  "download_pdf_error": "Không thể tải PDF. Vui lòng thử lại.",
   "share": "Chia sẻ",
   "link_copied": "Đã sao chép liên kết",
   "ai_summary": "Tóm tắt AI",

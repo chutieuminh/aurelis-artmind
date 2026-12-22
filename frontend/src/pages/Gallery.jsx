@@ -69,6 +69,8 @@ export default function Gallery() {
     };
 
     const handleKeyDown = (e) => {
+      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.isComposing
+        || e.target?.isContentEditable || e.target?.closest?.('input, textarea, select')) return;
       if (window.scrollY === 0 && (e.key === 'ArrowUp' || e.key === 'w')) {
         navigate('/', { state: { fromGallery: true } });
       }
@@ -102,7 +104,7 @@ export default function Gallery() {
     data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading,
   } = useInfiniteQuery({
     queryKey: ['gallery', queryParams],
-    queryFn: ({ pageParam = 1 }) => paintingApi.list({ ...queryParams, page: pageParam }),
+    queryFn: ({ pageParam = 1, signal }) => paintingApi.list({ ...queryParams, page: pageParam }, signal),
     initialPageParam: 1,
     getNextPageParam: (lastPage) => {
       const { page, totalPages } = lastPage.meta || {};

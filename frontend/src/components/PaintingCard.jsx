@@ -13,7 +13,7 @@ function PaintingCard({ painting, index = 0 }) {
   const imageSet = source?.includes('res.cloudinary.com')
     ? `${cloudinaryImage(source, 360)} 360w, ${cloudinaryImage(source, 520)} 520w, ${cloudinaryImage(source, 720)} 720w`
     : undefined;
-  const isPriority = index < 4;
+  const isPriority = index === 0;
 
   return (
     <div className="painting-card">

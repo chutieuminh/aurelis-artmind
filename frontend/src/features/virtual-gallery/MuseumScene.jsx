@@ -1,4 +1,4 @@
-import { Component, Suspense, useMemo, useRef, useState, useEffect } from 'react';
+import { Component, Suspense, memo, useMemo, useRef, useState, useEffect } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { PointerLockControls, useTexture, Html, Environment, ContactShadows } from '@react-three/drei';
 import * as THREE from 'three';
@@ -281,85 +281,109 @@ function PaintingMesh({ painting, highlight, onClick, onOver }) {
   );
 }
 
+const movementKeys = new Set([
+  'KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight',
+  'ShiftLeft', 'ShiftRight',
+]);
+
 function FPSController({ onNearest, paintingPositions }) {
-  const { camera } = useThree();
+  const camera = useThree((state) => state.camera);
+  const invalidate = useThree((state) => state.invalidate);
   const keys = useRef({});
-  const velocity = useRef(new THREE.Vector3());
+  const lastPositions = useRef(null);
+  const nearestIndex = useRef(null);
+  const { forward, right, velocity } = useMemo(() => ({
+    forward: new THREE.Vector3(),
+    right: new THREE.Vector3(),
+    velocity: new THREE.Vector3(),
+  }), []);
 
   useEffect(() => {
-    const dn = (e) => (keys.current[e.code] = true);
-    const up = (e) => (keys.current[e.code] = false);
-    window.addEventListener('keydown', dn);
-    window.addEventListener('keyup', up);
-    return () => {
-      window.removeEventListener('keydown', dn);
-      window.removeEventListener('keyup', up);
+    const press = (event) => {
+      if (!movementKeys.has(event.code) || event.repeat) return;
+      keys.current[event.code] = true;
+      invalidate();
     };
-  }, []);
+    const release = (event) => {
+      if (!movementKeys.has(event.code)) return;
+      delete keys.current[event.code];
+      invalidate();
+    };
+    const clear = () => { keys.current = {}; };
+    window.addEventListener('keydown', press);
+    window.addEventListener('keyup', release);
+    window.addEventListener('blur', clear);
+    return () => {
+      window.removeEventListener('keydown', press);
+      window.removeEventListener('keyup', release);
+      window.removeEventListener('blur', clear);
+    };
+  }, [invalidate]);
 
   useFrame((_, delta) => {
-    const speed = (keys.current.ShiftLeft || keys.current.ShiftRight ? 9 : 4.2) * delta;
-    const forward = new THREE.Vector3();
-    camera.getWorldDirection(forward);
-    forward.y = 0;
-    forward.normalize();
-    const right = new THREE.Vector3().crossVectors(forward, camera.up).normalize();
-
-    velocity.current.set(0, 0, 0);
-    if (keys.current.KeyW || keys.current.ArrowUp) velocity.current.add(forward);
-    if (keys.current.KeyS || keys.current.ArrowDown) velocity.current.sub(forward);
-    if (keys.current.KeyD || keys.current.ArrowRight) velocity.current.add(right);
-    if (keys.current.KeyA || keys.current.ArrowLeft) velocity.current.sub(right);
-
-    if (velocity.current.lengthSq() > 0) {
-      velocity.current.normalize().multiplyScalar(speed);
-      camera.position.add(velocity.current);
+    const pressed = keys.current;
+    const depth = Number(Boolean(pressed.KeyW || pressed.ArrowUp)) - Number(Boolean(pressed.KeyS || pressed.ArrowDown));
+    const strafe = Number(Boolean(pressed.KeyD || pressed.ArrowRight)) - Number(Boolean(pressed.KeyA || pressed.ArrowLeft));
+    let moved = false;
+    if (depth || strafe) {
+      const speed = (pressed.ShiftLeft || pressed.ShiftRight ? 9 : 4.2) * Math.min(delta, 1 / 30);
+      camera.getWorldDirection(forward);
+      forward.y = 0;
+      forward.normalize();
+      right.crossVectors(forward, camera.up).normalize();
+      velocity.copy(forward).multiplyScalar(depth).addScaledVector(right, strafe).normalize().multiplyScalar(speed);
+      const { x, z } = camera.position;
+      const pad = 0.8;
+      camera.position.x = THREE.MathUtils.clamp(x + velocity.x, -ROOM.w / 2 + pad, ROOM.w / 2 - pad);
+      camera.position.z = THREE.MathUtils.clamp(z + velocity.z, -ROOM.d / 2 + pad, ROOM.d / 2 - pad);
+      moved = camera.position.x !== x || camera.position.z !== z;
+      if (moved || delta === 0) invalidate();
     }
-    camera.position.y = 1.7;
-    const pad = 0.8;
-    camera.position.x = THREE.MathUtils.clamp(camera.position.x, -ROOM.w / 2 + pad, ROOM.w / 2 - pad);
-    camera.position.z = THREE.MathUtils.clamp(camera.position.z, -ROOM.d / 2 + pad, ROOM.d / 2 - pad);
-
-    let bestIdx = -1;
-    let bestDist = Infinity;
+    if (!moved && lastPositions.current === paintingPositions) return;
+    lastPositions.current = paintingPositions;
+    let bestIndex = null;
+    let bestDistance = 3.8 ** 2;
     for (let i = 0; i < paintingPositions.length; i++) {
-      const d = camera.position.distanceTo(paintingPositions[i]);
-      if (d < bestDist) {
-        bestDist = d;
-        bestIdx = i;
+      const distance = camera.position.distanceToSquared(paintingPositions[i]);
+      if (distance < bestDistance) {
+        bestDistance = distance;
+        bestIndex = i;
       }
     }
-    if (bestIdx >= 0 && bestDist < 3.8) {
-      onNearest({ index: bestIdx, distance: bestDist });
-    } else {
-      onNearest(null);
+    if (nearestIndex.current !== bestIndex) {
+      nearestIndex.current = bestIndex;
+      onNearest(bestIndex);
     }
   });
 
   return <PointerLockControls />;
 }
 
+const StaticShadows = memo(function StaticShadows() {
+  return <ContactShadows frames={1} position={[0, 0.01, 0]} opacity={0.35} scale={ROOM.w} blur={2.4} far={4} />;
+});
+
 export function MuseumScene({ paintings, onSelect, onNearestChange }) {
   const slots = useMemo(() => buildSlots(paintings.length), [paintings.length]);
   const positions = useMemo(() => slots.map((s) => new THREE.Vector3(s.position[0], s.position[1], s.position[2])), [slots]);
-  const nearestIdxRef = useRef(null);
+  const [nearestIndex, setNearestIndex] = useState(null);
 
   useEffect(() => {
     const handler = (e) => {
-      if (e.code === 'KeyE' && nearestIdxRef.current !== null) {
-        onSelect(paintings[nearestIdxRef.current]);
+      if (e.code === 'KeyE' && nearestIndex !== null) {
+        onSelect(paintings[nearestIndex]);
       }
     };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
-  }, [paintings, onSelect]);
+  }, [paintings, onSelect, nearestIndex]);
 
   return (
     <Canvas
-      shadows
+      frameloop="demand"
       camera={{ position: [0, 1.7, ROOM.d / 2 - 2], fov: 70, near: 0.1, far: 200 }}
       gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.05 }}
-      dpr={[1, 1.75]}
+      dpr={window.matchMedia('(pointer: coarse)').matches ? 1 : [1, 1.5]}
     >
       <color attach="background" args={['#0a0d18']} />
       <fog attach="fog" args={['#0a0d18', 18, 46]} />
@@ -374,36 +398,25 @@ export function MuseumScene({ paintings, onSelect, onNearestChange }) {
       <pointLight position={[10, ROOM.h - 0.5, 0]} intensity={16} distance={12} color="#ffdca8" />
 
       <Room />
-      <ContactShadows position={[0, 0.01, 0]} opacity={0.35} scale={ROOM.w} blur={2.4} far={4} />
+      <StaticShadows />
 
       {paintings.map((p, i) => (
-        <PaintingFrameWithProximity
+        <PaintingFrame
           key={p.id}
           painting={p}
           slot={slots[i]}
-          index={i}
-          nearestIdxRef={nearestIdxRef}
+          active={i === nearestIndex}
           onClick={() => onSelect(p)}
         />
       ))}
 
       <FPSController
         paintingPositions={positions}
-        onNearest={(n) => {
-          const idx = n?.index ?? null;
-          nearestIdxRef.current = idx;
+        onNearest={(idx) => {
+          setNearestIndex(idx);
           onNearestChange(idx !== null ? paintings[idx] : null);
         }}
       />
     </Canvas>
   );
-}
-
-function PaintingFrameWithProximity({ painting, slot, index, nearestIdxRef, onClick }) {
-  const [active, setActive] = useState(false);
-  useFrame(() => {
-    const isNear = nearestIdxRef.current === index;
-    if (isNear !== active) setActive(isNear);
-  });
-  return <PaintingFrame painting={painting} slot={slot} active={active} onClick={onClick} />;
 }
