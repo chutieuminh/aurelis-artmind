@@ -1,4 +1,4 @@
-import { Suspense, useMemo, useRef, useState, useEffect } from 'react';
+import { Component, Suspense, useMemo, useRef, useState, useEffect } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { PointerLockControls, useTexture, Html, Environment, ContactShadows } from '@react-three/drei';
 import * as THREE from 'three';
@@ -159,13 +159,21 @@ function buildSlots(count) {
   return slots;
 }
 
+class TextureBoundary extends Component {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  render() { return this.state.failed ? this.props.fallback : this.props.children; }
+}
+
 function PaintingFrame({ painting, slot, active, onClick }) {
   const [hovered, setHovered] = useState(false);
   return (
     <group position={slot.position} rotation={[0, slot.rotationY, 0]}>
-      <Suspense fallback={<FramePlaceholder />}>
-        <PaintingMesh painting={painting} highlight={active || hovered} onClick={onClick} onOver={setHovered} />
-      </Suspense>
+      <TextureBoundary key={painting.imageUrl} fallback={<FramePlaceholder />}>
+        <Suspense fallback={<FramePlaceholder />}>
+          <PaintingMesh painting={painting} highlight={active || hovered} onClick={onClick} onOver={setHovered} />
+        </Suspense>
+      </TextureBoundary>
       <spotLight
         position={[0, 2.2, 1.6]}
         angle={0.42}
@@ -355,9 +363,11 @@ export function MuseumScene({ paintings, onSelect, onNearestChange }) {
     >
       <color attach="background" args={['#0a0d18']} />
       <fog attach="fog" args={['#0a0d18', 18, 46]} />
-      <Suspense fallback={null}>
-        <Environment preset="apartment" />
-      </Suspense>
+      <TextureBoundary fallback={null}>
+        <Suspense fallback={null}>
+          <Environment preset="apartment" />
+        </Suspense>
+      </TextureBoundary>
       <ambientLight intensity={0.28} color="#fff2d6" />
       <hemisphereLight args={['#fff2d6', '#2a1f16', 0.35]} />
       <pointLight position={[-10, ROOM.h - 0.5, 0]} intensity={16} distance={12} color="#ffdca8" />

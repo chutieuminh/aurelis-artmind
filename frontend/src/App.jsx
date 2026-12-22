@@ -30,6 +30,7 @@ function Protected({ children, admin, userOnly }) {
 }
 
 export default function App() {
+  const demo = import.meta.env.VITE_DEMO_MODE === 'true';
   const location = useLocation();
   const isHome = location.pathname === '/';
   const isAdminArea = location.pathname.startsWith('/admin');
@@ -39,6 +40,7 @@ export default function App() {
   return (
     <>
       {hasGlobalChrome && <Navbar />}
+      {demo && hasGlobalChrome && <div role="status" style={{textAlign:'center',fontSize:12,padding:'8px',background:'#ece8e0',color:'#32291f'}}>Static demo · Gallery and keyword search · Live AI and accounts unavailable</div>}
       <main className={hasGlobalChrome ? 'site-main--with-header' : undefined}>
         <Routes>
           <Route path="/" element={<Home />} />
@@ -59,7 +61,7 @@ export default function App() {
         </Routes>
       </main>
       {hasGlobalChrome && <Footer />}
-      {hasGlobalChrome && <ChatbotWidget />}
+      {hasGlobalChrome && !demo && <ChatbotWidget />}
     </>
   );
 }

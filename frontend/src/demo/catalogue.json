@@ -1,0 +1,1859 @@
+{
+  "source": "Public catalogue from schema.sql",
+  "paintings": [
+    {
+      "id": 45,
+      "title": "Composition VII",
+      "slug": "composition-vii",
+      "description": "Considered the apex of his artwork before the First World War, this painting is a complex culmination of his abstract theories regarding color and form.",
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/b/b4/Vassily_Kandinsky%2C_1913_-_Composition_7.jpg",
+      "thumbnailUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRsIt3nX5gCabwb2yP2Qzy3fq6JpP7D1pCc1oAvnUxXWg&s=10",
+      "medium": "Oil",
+      "surface": "Canvas",
+      "dominantColors": [],
+      "widthCm": null,
+      "heightCm": null,
+      "year": null,
+      "price": null,
+      "viewCount": 3,
+      "trendingScore": 0,
+      "aiSummary": null,
+      "featured": true,
+      "createdAt": "2026-07-06 11:50:10.330",
+      "artistId": 12,
+      "categoryId": 4,
+      "styleId": 3,
+      "artist": {
+        "id": 12,
+        "name": "Wassily Kandinsky",
+        "slug": "wassily-kandinsky",
+        "nationality": "Russian",
+        "bornYear": 1866,
+        "diedYear": 1944,
+        "bio": "A Russian painter, widely considered one of the pioneers of pure abstract art.",
+        "portraitUrl": "https://www.wassily-kandinsky.org/assets/img/wassily-kandinsky.jpg",
+        "createdAt": "2026-07-06 09:44:15.436",
+        "_count": {
+          "paintings": 2
+        }
+      },
+      "category": {
+        "id": 4,
+        "name": "Abstract",
+        "slug": "abstract",
+        "_count": {
+          "paintings": 6
+        }
+      },
+      "style": {
+        "id": 3,
+        "name": "Abstract",
+        "slug": "abstract",
+        "_count": {
+          "paintings": 4
+        }
+      }
+    },
+    {
+      "id": 46,
+      "title": "Yellow-Red-Blue",
+      "slug": "httpsencrypted-tbn0gstaticcomimagesqtbnand9gctatobbkmhuajkqtm1piw-a-qqxowphlny4tykzpdmoxgs10",
+      "description": "A masterclass in color theory and geometric abstraction, balancing warm and cold colors on a large scale.",
+      "imageUrl": "https://www.wassily-kandinsky.org/assets/img/paintings/Yellow-Red-Blue.jpg",
+      "thumbnailUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTAToBBkMHuaJKqtM1piW-A-qqXowpHLNy4tyKzPDMoxg&s=10",
+      "medium": "Oil",
+      "surface": "Canvas",
+      "dominantColors": [],
+      "widthCm": null,
+      "heightCm": null,
+      "year": null,
+      "price": null,
+      "viewCount": 3,
+      "trendingScore": 0,
+      "aiSummary": null,
+      "featured": true,
+      "createdAt": "2026-07-06 11:50:59.190",
+      "artistId": 12,
+      "categoryId": 4,
+      "styleId": 3,
+      "artist": {
+        "id": 12,
+        "name": "Wassily Kandinsky",
+        "slug": "wassily-kandinsky",
+        "nationality": "Russian",
+        "bornYear": 1866,
+        "diedYear": 1944,
+        "bio": "A Russian painter, widely considered one of the pioneers of pure abstract art.",
+        "portraitUrl": "https://www.wassily-kandinsky.org/assets/img/wassily-kandinsky.jpg",
+        "createdAt": "2026-07-06 09:44:15.436",
+        "_count": {
+          "paintings": 2
+        }
+      },
+      "category": {
+        "id": 4,
+        "name": "Abstract",
+        "slug": "abstract",
+        "_count": {
+          "paintings": 6
+        }
+      },
+      "style": {
+        "id": 3,
+        "name": "Abstract",
+        "slug": "abstract",
+        "_count": {
+          "paintings": 4
+        }
+      }
+    },
+    {
+      "id": 47,
+      "title": "Composition with Red, Blue, and Yellow",
+      "slug": "composition-with-red-blue-and-yellow",
+      "description": "A quintessential example of Neoplasticism, featuring a minimalist grid of black lines and primary colors",
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/a/a4/Piet_Mondriaan%2C_1930_-_Mondrian_Composition_II_in_Red%2C_Blue%2C_and_Yellow.jpg",
+      "thumbnailUrl": "https://upload.wikimedia.org/wikipedia/commons/a/a4/Piet_Mondriaan%2C_1930_-_Mondrian_Composition_II_in_Red%2C_Blue%2C_and_Yellow.jpg",
+      "medium": "Oil",
+      "surface": "Canvas",
+      "dominantColors": [],
+      "widthCm": null,
+      "heightCm": null,
+      "year": null,
+      "price": null,
+      "viewCount": 1,
+      "trendingScore": 0,
+      "aiSummary": null,
+      "featured": true,
+      "createdAt": "2026-07-06 11:54:05.016",
+      "artistId": 13,
+      "categoryId": 4,
+      "styleId": 3,
+      "artist": {
+        "id": 13,
+        "name": "Piet Mondrian",
+        "slug": "piet-mondrian",
+        "nationality": "Dutch",
+        "bornYear": 1872,
+        "diedYear": 1944,
+        "bio": "A Dutch painter, renowned for his geometric style using straight black lines and primary colors.",
+        "portraitUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0b/Piet_Mondrian_2.jpg/250px-Piet_Mondrian_2.jpg",
+        "createdAt": "2026-07-06 09:47:01.900",
+        "_count": {
+          "paintings": 2
+        }
+      },
+      "category": {
+        "id": 4,
+        "name": "Abstract",
+        "slug": "abstract",
+        "_count": {
+          "paintings": 6
+        }
+      },
+      "style": {
+        "id": 3,
+        "name": "Abstract",
+        "slug": "abstract",
+        "_count": {
+          "paintings": 4
+        }
+      }
+    },
+    {
+      "id": 48,
+      "title": "Broadway Boogie Woogie",
+      "slug": "broadway-boogie-woogie",
+      "description": "Inspired by the city grid of Manhattan and the upbeat rhythm of jazz music, marking a departure from his strict black lines.",
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/30/Piet_Mondrian%2C_1942_-_Broadway_Boogie_Woogie.jpg/1280px-Piet_Mondrian%2C_1942_-_Broadway_Boogie_Woogie.jpg",
+      "thumbnailUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/30/Piet_Mondrian%2C_1942_-_Broadway_Boogie_Woogie.jpg/1280px-Piet_Mondrian%2C_1942_-_Broadway_Boogie_Woogie.jpg",
+      "medium": "Oil",
+      "surface": "Canvas",
+      "dominantColors": [],
+      "widthCm": null,
+      "heightCm": null,
+      "year": null,
+      "price": null,
+      "viewCount": 1,
+      "trendingScore": 0,
+      "aiSummary": null,
+      "featured": true,
+      "createdAt": "2026-07-06 11:55:35.183",
+      "artistId": 13,
+      "categoryId": 4,
+      "styleId": 3,
+      "artist": {
+        "id": 13,
+        "name": "Piet Mondrian",
+        "slug": "piet-mondrian",
+        "nationality": "Dutch",
+        "bornYear": 1872,
+        "diedYear": 1944,
+        "bio": "A Dutch painter, renowned for his geometric style using straight black lines and primary colors.",
+        "portraitUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0b/Piet_Mondrian_2.jpg/250px-Piet_Mondrian_2.jpg",
+        "createdAt": "2026-07-06 09:47:01.900",
+        "_count": {
+          "paintings": 2
+        }
+      },
+      "category": {
+        "id": 4,
+        "name": "Abstract",
+        "slug": "abstract",
+        "_count": {
+          "paintings": 6
+        }
+      },
+      "style": {
+        "id": 3,
+        "name": "Abstract",
+        "slug": "abstract",
+        "_count": {
+          "paintings": 4
+        }
+      }
+    },
+    {
+      "id": 49,
+      "title": "The Night Watch",
+      "slug": "the-night-watch",
+      "description": "Famous for its colossal size, dramatic use of light and shadow, and the dynamic perception of motion in a military portrait.",
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/La_ronda_de_noche%2C_por_Rembrandt_van_Rijn.jpg/1280px-La_ronda_de_noche%2C_por_Rembrandt_van_Rijn.jpg",
+      "thumbnailUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/La_ronda_de_noche%2C_por_Rembrandt_van_Rijn.jpg/1280px-La_ronda_de_noche%2C_por_Rembrandt_van_Rijn.jpg",
+      "medium": "Oil",
+      "surface": "Canvas",
+      "dominantColors": [],
+      "widthCm": null,
+      "heightCm": null,
+      "year": null,
+      "price": null,
+      "viewCount": 2,
+      "trendingScore": 0,
+      "aiSummary": null,
+      "featured": true,
+      "createdAt": "2026-07-06 11:57:03.661",
+      "artistId": 14,
+      "categoryId": 5,
+      "styleId": 4,
+      "artist": {
+        "id": 14,
+        "name": "Rembrandt van Rijn",
+        "slug": "rembrandt-van-rijn",
+        "nationality": "Dutch",
+        "bornYear": 1606,
+        "diedYear": 1669,
+        "bio": "A great Dutch master, highly famous for his dramatic use of light and shadow (chiaroscuro).",
+        "portraitUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTcSzlDq7jTTT1VuKVapLjuJ-eLtwbZvzkaBwsoq8RBQ8Uf0yBpVUOxJh3m&s=10",
+        "createdAt": "2026-07-06 11:27:01.683",
+        "_count": {
+          "paintings": 2
+        }
+      },
+      "category": {
+        "id": 5,
+        "name": "History Painting",
+        "slug": "history-painting",
+        "_count": {
+          "paintings": 1
+        }
+      },
+      "style": {
+        "id": 4,
+        "name": "Baroque",
+        "slug": "baroque",
+        "_count": {
+          "paintings": 4
+        }
+      }
+    },
+    {
+      "id": 50,
+      "title": "The Anatomy Lesson of Dr. Nicolaes Tulp",
+      "slug": "the-anatomy-lesson-of-dr-nicolaes-tulp",
+      "description": "A group portrait of a medical dissection, showcasing Rembrandt's early mastery of psychological realism and group dynamics.",
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/4/4d/Rembrandt_-_The_Anatomy_Lesson_of_Dr_Nicolaes_Tulp.jpg",
+      "thumbnailUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTf9q-kpHAO91opFXo52WSWInJb51aKuHTA_OlJwnVMmQ&s=10",
+      "medium": "Oil",
+      "surface": "Canvas",
+      "dominantColors": [],
+      "widthCm": null,
+      "heightCm": null,
+      "year": null,
+      "price": null,
+      "viewCount": 2,
+      "trendingScore": 0,
+      "aiSummary": null,
+      "featured": true,
+      "createdAt": "2026-07-06 11:58:44.613",
+      "artistId": 14,
+      "categoryId": 7,
+      "styleId": 4,
+      "artist": {
+        "id": 14,
+        "name": "Rembrandt van Rijn",
+        "slug": "rembrandt-van-rijn",
+        "nationality": "Dutch",
+        "bornYear": 1606,
+        "diedYear": 1669,
+        "bio": "A great Dutch master, highly famous for his dramatic use of light and shadow (chiaroscuro).",
+        "portraitUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTcSzlDq7jTTT1VuKVapLjuJ-eLtwbZvzkaBwsoq8RBQ8Uf0yBpVUOxJh3m&s=10",
+        "createdAt": "2026-07-06 11:27:01.683",
+        "_count": {
+          "paintings": 2
+        }
+      },
+      "category": {
+        "id": 7,
+        "name": "Group Portrait",
+        "slug": "group-portrait",
+        "_count": {
+          "paintings": 1
+        }
+      },
+      "style": {
+        "id": 4,
+        "name": "Baroque",
+        "slug": "baroque",
+        "_count": {
+          "paintings": 4
+        }
+      }
+    },
+    {
+      "id": 51,
+      "title": "The Calling of St Matthew",
+      "slug": "the-calling-of-st-matthew",
+      "description": "A masterpiece illustrating the moment Jesus inspires Matthew to follow him, notable for its stark and dramatic chiaroscuro.",
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/5/59/Caravaggio_%E2%80%94_The_Calling_of_Saint_Matthew.jpg",
+      "thumbnailUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcShTr8HXFEtnEGynkmZWlcflAn-_VC5U28y96NZvW3jRQ&s=10",
+      "medium": "Oil",
+      "surface": "Canvas",
+      "dominantColors": [],
+      "widthCm": null,
+      "heightCm": null,
+      "year": null,
+      "price": null,
+      "viewCount": 4,
+      "trendingScore": 0,
+      "aiSummary": null,
+      "featured": true,
+      "createdAt": "2026-07-06 12:03:44.058",
+      "artistId": 15,
+      "categoryId": 8,
+      "styleId": 4,
+      "artist": {
+        "id": 15,
+        "name": "Michelangelo Merisi da Caravaggio",
+        "slug": "michelangelo-merisi-da-caravaggio",
+        "nationality": "Italian",
+        "bornYear": 1571,
+        "diedYear": 1610,
+        "bio": "An Italian painter who had a profound influence on Baroque art with his intense realism combined with stark lighting contrasts",
+        "portraitUrl": "https://upload.wikimedia.org/wikipedia/commons/7/73/Bild-Ottavio_Leoni%2C_Caravaggio.jpg",
+        "createdAt": "2026-07-06 11:27:49.817",
+        "_count": {
+          "paintings": 2
+        }
+      },
+      "category": {
+        "id": 8,
+        "name": "Religious",
+        "slug": "religious",
+        "_count": {
+          "paintings": 1
+        }
+      },
+      "style": {
+        "id": 4,
+        "name": "Baroque",
+        "slug": "baroque",
+        "_count": {
+          "paintings": 4
+        }
+      }
+    },
+    {
+      "id": 52,
+      "title": "Medusa",
+      "slug": "medusa",
+      "description": "Painted on a ceremonial shield, it captures the exact, horrifying moment of Medusa's execution with shocking realism.",
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/1/15/Caravaggio_-_Medusa_-_Google_Art_Project.jpg",
+      "thumbnailUrl": "https://upload.wikimedia.org/wikipedia/commons/1/15/Caravaggio_-_Medusa_-_Google_Art_Project.jpg",
+      "medium": "Oil",
+      "surface": "Canvas mounted on a wooden shield",
+      "dominantColors": [],
+      "widthCm": null,
+      "heightCm": null,
+      "year": null,
+      "price": null,
+      "viewCount": 1,
+      "trendingScore": 0,
+      "aiSummary": null,
+      "featured": true,
+      "createdAt": "2026-07-06 12:06:20.342",
+      "artistId": 15,
+      "categoryId": 9,
+      "styleId": 4,
+      "artist": {
+        "id": 15,
+        "name": "Michelangelo Merisi da Caravaggio",
+        "slug": "michelangelo-merisi-da-caravaggio",
+        "nationality": "Italian",
+        "bornYear": 1571,
+        "diedYear": 1610,
+        "bio": "An Italian painter who had a profound influence on Baroque art with his intense realism combined with stark lighting contrasts",
+        "portraitUrl": "https://upload.wikimedia.org/wikipedia/commons/7/73/Bild-Ottavio_Leoni%2C_Caravaggio.jpg",
+        "createdAt": "2026-07-06 11:27:49.817",
+        "_count": {
+          "paintings": 2
+        }
+      },
+      "category": {
+        "id": 9,
+        "name": "Mythological",
+        "slug": "mythological",
+        "_count": {
+          "paintings": 1
+        }
+      },
+      "style": {
+        "id": 4,
+        "name": "Baroque",
+        "slug": "baroque",
+        "_count": {
+          "paintings": 4
+        }
+      }
+    },
+    {
+      "id": 53,
+      "title": "Infinity Nets",
+      "slug": "infinity-nets",
+      "description": "An early and ongoing series featuring a repetitive, obsessive pattern of tiny loops covering the entire canvas without a focal point.",
+      "imageUrl": "https://sothebys-com.brightspotcdn.com/de/fb/dcef365641ae97aa093ce69c0538/hk1001-9mpjz-1.jpg",
+      "thumbnailUrl": "https://sothebys-com.brightspotcdn.com/de/fb/dcef365641ae97aa093ce69c0538/hk1001-9mpjz-1.jpg",
+      "medium": "Oil / Acrylic",
+      "surface": "Canvas",
+      "dominantColors": [],
+      "widthCm": null,
+      "heightCm": null,
+      "year": null,
+      "price": null,
+      "viewCount": 1,
+      "trendingScore": 0,
+      "aiSummary": null,
+      "featured": true,
+      "createdAt": "2026-07-06 12:07:59.184",
+      "artistId": 16,
+      "categoryId": 4,
+      "styleId": 6,
+      "artist": {
+        "id": 16,
+        "name": "Yayoi Kusama",
+        "slug": "yayoi-kusama",
+        "nationality": "Japanese",
+        "bornYear": 1929,
+        "diedYear": null,
+        "bio": "A world-renowned Japanese artist known for her iconic paintings and installations featuring polka dots",
+        "portraitUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTPZPxsbEHqxZHP7xdS_KUKhrBCWj8inS2GXLKSIGLnLA&s=10",
+        "createdAt": "2026-07-06 11:36:26.616",
+        "_count": {
+          "paintings": 2
+        }
+      },
+      "category": {
+        "id": 4,
+        "name": "Abstract",
+        "slug": "abstract",
+        "_count": {
+          "paintings": 6
+        }
+      },
+      "style": {
+        "id": 6,
+        "name": "Contemporary",
+        "slug": "contemporary",
+        "_count": {
+          "paintings": 4
+        }
+      }
+    },
+    {
+      "id": 54,
+      "title": "Pumpkin",
+      "slug": "pumpkin",
+      "description": "One of her most iconic and personal motifs, representing warmth and stability through her signature polka-dotted pumpkins.",
+      "imageUrl": "https://cdn.sanity.io/images/dqllnil6/production/95c11d781a3808c9f75b26116c7eee44a6b6c4ba-1343x1010.jpg?w=1080&h=1080",
+      "thumbnailUrl": "https://cdn.sanity.io/images/dqllnil6/production/95c11d781a3808c9f75b26116c7eee44a6b6c4ba-1343x1010.jpg?w=1080&h=1080",
+      "medium": "Acrylic",
+      "surface": "Canvas",
+      "dominantColors": [],
+      "widthCm": null,
+      "heightCm": null,
+      "year": null,
+      "price": null,
+      "viewCount": 6,
+      "trendingScore": 0,
+      "aiSummary": null,
+      "featured": true,
+      "createdAt": "2026-07-06 12:09:30.855",
+      "artistId": 16,
+      "categoryId": 10,
+      "styleId": 6,
+      "artist": {
+        "id": 16,
+        "name": "Yayoi Kusama",
+        "slug": "yayoi-kusama",
+        "nationality": "Japanese",
+        "bornYear": 1929,
+        "diedYear": null,
+        "bio": "A world-renowned Japanese artist known for her iconic paintings and installations featuring polka dots",
+        "portraitUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTPZPxsbEHqxZHP7xdS_KUKhrBCWj8inS2GXLKSIGLnLA&s=10",
+        "createdAt": "2026-07-06 11:36:26.616",
+        "_count": {
+          "paintings": 2
+        }
+      },
+      "category": {
+        "id": 10,
+        "name": "Pop Art",
+        "slug": "pop-art",
+        "_count": {
+          "paintings": 1
+        }
+      },
+      "style": {
+        "id": 6,
+        "name": "Contemporary",
+        "slug": "contemporary",
+        "_count": {
+          "paintings": 4
+        }
+      }
+    },
+    {
+      "id": 55,
+      "title": "L-Tyrosine (Spot Painting)",
+      "slug": "l-tyrosine-spot-painting",
+      "description": "Part of his famous \"Spot Paintings\" series, featuring randomly colored dots arranged in a precise grid, exploring clinical precision.",
+      "imageUrl": "https://cdn.sanity.io/images/dqllnil6/production/4bf0e156b392ca83f865f37fd8e0b2ec8f9185b1-1199x1200.jpg?w=3840&q=60&auto=format",
+      "thumbnailUrl": "https://cdn.sanity.io/images/dqllnil6/production/4bf0e156b392ca83f865f37fd8e0b2ec8f9185b1-1199x1200.jpg?w=3840&q=60&auto=format",
+      "medium": "Household gloss",
+      "surface": "Canvas",
+      "dominantColors": [],
+      "widthCm": null,
+      "heightCm": null,
+      "year": null,
+      "price": null,
+      "viewCount": 3,
+      "trendingScore": 0,
+      "aiSummary": null,
+      "featured": true,
+      "createdAt": "2026-07-06 12:12:30.131",
+      "artistId": 17,
+      "categoryId": 4,
+      "styleId": 6,
+      "artist": {
+        "id": 17,
+        "name": "Damien Hirst",
+        "slug": "damien-hirst",
+        "nationality": "British",
+        "bornYear": 1965,
+        "diedYear": null,
+        "bio": "One of the most prominent and controversial British contemporary artists, famous for his conceptual artworks and physical installations.",
+        "portraitUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTqpWXINHj6BunZFH8lklZvUU6rSLBbsu15thA-SGRHJw&s=10",
+        "createdAt": "2026-07-06 11:37:26.266",
+        "_count": {
+          "paintings": 2
+        }
+      },
+      "category": {
+        "id": 4,
+        "name": "Abstract",
+        "slug": "abstract",
+        "_count": {
+          "paintings": 6
+        }
+      },
+      "style": {
+        "id": 6,
+        "name": "Contemporary",
+        "slug": "contemporary",
+        "_count": {
+          "paintings": 4
+        }
+      }
+    },
+    {
+      "id": 56,
+      "title": "I Am Become Death, Shatterer of Worlds",
+      "slug": "i-am-become-death-shatterer-of-worlds",
+      "description": "A vibrant, kaleidoscopic mandala pattern made entirely from thousands of actual butterfly wings, exploring themes of life and death.",
+      "imageUrl": "https://www.singulart.com/blog/wp-content/uploads/2024/03/I-Am-Become-Death-Shatterer-of-Worlds.jpg",
+      "thumbnailUrl": "https://www.singulart.com/blog/wp-content/uploads/2024/03/I-Am-Become-Death-Shatterer-of-Worlds.jpg",
+      "medium": "Acrylic",
+      "surface": "Canvas",
+      "dominantColors": [],
+      "widthCm": null,
+      "heightCm": null,
+      "year": null,
+      "price": null,
+      "viewCount": 0,
+      "trendingScore": 0,
+      "aiSummary": null,
+      "featured": true,
+      "createdAt": "2026-07-06 12:16:29.731",
+      "artistId": 17,
+      "categoryId": 11,
+      "styleId": 6,
+      "artist": {
+        "id": 17,
+        "name": "Damien Hirst",
+        "slug": "damien-hirst",
+        "nationality": "British",
+        "bornYear": 1965,
+        "diedYear": null,
+        "bio": "One of the most prominent and controversial British contemporary artists, famous for his conceptual artworks and physical installations.",
+        "portraitUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTqpWXINHj6BunZFH8lklZvUU6rSLBbsu15thA-SGRHJw&s=10",
+        "createdAt": "2026-07-06 11:37:26.266",
+        "_count": {
+          "paintings": 2
+        }
+      },
+      "category": {
+        "id": 11,
+        "name": "Mixed Media",
+        "slug": "mixed-media",
+        "_count": {
+          "paintings": 1
+        }
+      },
+      "style": {
+        "id": 6,
+        "name": "Contemporary",
+        "slug": "contemporary",
+        "_count": {
+          "paintings": 4
+        }
+      }
+    },
+    {
+      "id": 57,
+      "title": "The Scream",
+      "slug": "the-scream",
+      "description": "A quintessential symbol of modern anxiety and existential dread, featuring an agonized figure against a blood-red sky.",
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/vi/a/a4/Scr.JPG",
+      "thumbnailUrl": "https://upload.wikimedia.org/wikipedia/vi/a/a4/Scr.JPG",
+      "medium": "Tempera and pastel",
+      "surface": "Cardboard",
+      "dominantColors": [],
+      "widthCm": null,
+      "heightCm": null,
+      "year": null,
+      "price": null,
+      "viewCount": 0,
+      "trendingScore": 0,
+      "aiSummary": null,
+      "featured": true,
+      "createdAt": "2026-07-06 12:19:24.582",
+      "artistId": 18,
+      "categoryId": 12,
+      "styleId": 7,
+      "artist": {
+        "id": 18,
+        "name": "Edvard Munch",
+        "slug": "edvard-munch",
+        "nationality": "Norwegian",
+        "bornYear": 1863,
+        "diedYear": 1944,
+        "bio": "A Norwegian painter and creator of the iconic painting \"The Scream,\" which powerfully conveys human anxiety",
+        "portraitUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8b/Portrait_of_Edvard_Munch_%28cropped%29.png/250px-Portrait_of_Edvard_Munch_%28cropped%29.png",
+        "createdAt": "2026-07-06 11:38:16.868",
+        "_count": {
+          "paintings": 2
+        }
+      },
+      "category": {
+        "id": 12,
+        "name": "Figure",
+        "slug": "figure",
+        "_count": {
+          "paintings": 2
+        }
+      },
+      "style": {
+        "id": 7,
+        "name": "Expressionism",
+        "slug": "expressionism",
+        "_count": {
+          "paintings": 4
+        }
+      }
+    },
+    {
+      "id": 58,
+      "title": "Madonna",
+      "slug": "madonna",
+      "description": "An unconventional, highly sensual and psychological depiction of the Virgin Mary, exploring themes of life, death, and fertility.",
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/f/f8/Edvard_Munch_-_Madonna_-_Google_Art_Project_%28495100%29.jpg",
+      "thumbnailUrl": "https://upload.wikimedia.org/wikipedia/commons/f/f8/Edvard_Munch_-_Madonna_-_Google_Art_Project_%28495100%29.jpg",
+      "medium": "Oil",
+      "surface": "Canvas",
+      "dominantColors": [],
+      "widthCm": null,
+      "heightCm": null,
+      "year": null,
+      "price": null,
+      "viewCount": 0,
+      "trendingScore": 0,
+      "aiSummary": null,
+      "featured": true,
+      "createdAt": "2026-07-06 12:20:58.619",
+      "artistId": 18,
+      "categoryId": 12,
+      "styleId": 7,
+      "artist": {
+        "id": 18,
+        "name": "Edvard Munch",
+        "slug": "edvard-munch",
+        "nationality": "Norwegian",
+        "bornYear": 1863,
+        "diedYear": 1944,
+        "bio": "A Norwegian painter and creator of the iconic painting \"The Scream,\" which powerfully conveys human anxiety",
+        "portraitUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8b/Portrait_of_Edvard_Munch_%28cropped%29.png/250px-Portrait_of_Edvard_Munch_%28cropped%29.png",
+        "createdAt": "2026-07-06 11:38:16.868",
+        "_count": {
+          "paintings": 2
+        }
+      },
+      "category": {
+        "id": 12,
+        "name": "Figure",
+        "slug": "figure",
+        "_count": {
+          "paintings": 2
+        }
+      },
+      "style": {
+        "id": 7,
+        "name": "Expressionism",
+        "slug": "expressionism",
+        "_count": {
+          "paintings": 4
+        }
+      }
+    },
+    {
+      "id": 59,
+      "title": "Portrait of Wally Neuzil",
+      "slug": "portrait-of-wally-neuzil",
+      "description": "A melancholic, tender, and highly expressive portrait of his famous muse and lover, Walburga \"Wally\" Neuzil.",
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/6/66/Egon_Schiele_-_Portrait_of_Wally_Neuzil_-_Google_Art_Project.jpg",
+      "thumbnailUrl": "https://upload.wikimedia.org/wikipedia/commons/6/66/Egon_Schiele_-_Portrait_of_Wally_Neuzil_-_Google_Art_Project.jpg",
+      "medium": "Oil",
+      "surface": "Wood Panel",
+      "dominantColors": [],
+      "widthCm": null,
+      "heightCm": null,
+      "year": null,
+      "price": null,
+      "viewCount": 0,
+      "trendingScore": 0,
+      "aiSummary": null,
+      "featured": true,
+      "createdAt": "2026-07-06 12:23:57.108",
+      "artistId": 19,
+      "categoryId": 13,
+      "styleId": 7,
+      "artist": {
+        "id": 19,
+        "name": "Egon Schiele",
+        "slug": "egon-schiele",
+        "nationality": "Austrian",
+        "bornYear": 1890,
+        "diedYear": 1918,
+        "bio": "An Austrian painter famous for his portraits expressing rawness, as well as twisted and exaggerated physical forms to reveal inner emotions.",
+        "portraitUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSH0ecIR00Dqa0OrBJ0VV2t8QbA-pUlLgW0iE_8W67DXQ&s=10",
+        "createdAt": "2026-07-06 11:40:27.190",
+        "_count": {
+          "paintings": 2
+        }
+      },
+      "category": {
+        "id": 13,
+        "name": "Portrait",
+        "slug": "portrait",
+        "_count": {
+          "paintings": 1
+        }
+      },
+      "style": {
+        "id": 7,
+        "name": "Expressionism",
+        "slug": "expressionism",
+        "_count": {
+          "paintings": 4
+        }
+      }
+    },
+    {
+      "id": 60,
+      "title": "Self-Portrait with Physalis",
+      "slug": "self-portrait-with-physalis",
+      "description": "A striking, angular self-portrait demonstrating his signature twisted lines, intense gaze, and psychological depth.",
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/b/b8/Egon_Schiele_-_Self-Portrait_with_Physalis_-_Google_Art_Project.jpg",
+      "thumbnailUrl": "https://upload.wikimedia.org/wikipedia/commons/b/b8/Egon_Schiele_-_Self-Portrait_with_Physalis_-_Google_Art_Project.jpg",
+      "medium": "Oil and gouache",
+      "surface": "Wood Panel",
+      "dominantColors": [],
+      "widthCm": null,
+      "heightCm": null,
+      "year": null,
+      "price": null,
+      "viewCount": 1,
+      "trendingScore": 0,
+      "aiSummary": null,
+      "featured": true,
+      "createdAt": "2026-07-06 12:28:09.506",
+      "artistId": 19,
+      "categoryId": 15,
+      "styleId": 7,
+      "artist": {
+        "id": 19,
+        "name": "Egon Schiele",
+        "slug": "egon-schiele",
+        "nationality": "Austrian",
+        "bornYear": 1890,
+        "diedYear": 1918,
+        "bio": "An Austrian painter famous for his portraits expressing rawness, as well as twisted and exaggerated physical forms to reveal inner emotions.",
+        "portraitUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSH0ecIR00Dqa0OrBJ0VV2t8QbA-pUlLgW0iE_8W67DXQ&s=10",
+        "createdAt": "2026-07-06 11:40:27.190",
+        "_count": {
+          "paintings": 2
+        }
+      },
+      "category": {
+        "id": 15,
+        "name": "Self-Portrait",
+        "slug": "self-portrait",
+        "_count": {
+          "paintings": 1
+        }
+      },
+      "style": {
+        "id": 7,
+        "name": "Expressionism",
+        "slug": "expressionism",
+        "_count": {
+          "paintings": 4
+        }
+      }
+    },
+    {
+      "id": 61,
+      "title": "Impression, Sunrise",
+      "slug": "impression-sunrise",
+      "description": "The groundbreaking painting that gave the Impressionist movement its name, capturing the hazy morning light over the port of Le Havre.",
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/Monet_-_Impression%2C_Sunrise.jpg/1280px-Monet_-_Impression%2C_Sunrise.jpg",
+      "thumbnailUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/Monet_-_Impression%2C_Sunrise.jpg/1280px-Monet_-_Impression%2C_Sunrise.jpg",
+      "medium": "Oil",
+      "surface": "Canvas",
+      "dominantColors": [],
+      "widthCm": null,
+      "heightCm": null,
+      "year": null,
+      "price": null,
+      "viewCount": 1,
+      "trendingScore": 0,
+      "aiSummary": null,
+      "featured": true,
+      "createdAt": "2026-07-06 12:29:12.351",
+      "artistId": 20,
+      "categoryId": 14,
+      "styleId": 1,
+      "artist": {
+        "id": 20,
+        "name": "Claude Monet",
+        "slug": "claude-monet",
+        "nationality": "French",
+        "bornYear": 1840,
+        "diedYear": 1926,
+        "bio": "The founder and the most representative figure of French Impressionism.",
+        "portraitUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQVNgZpiFyM-2fCofJthFm6SXmnXLEiieCX6vgV4Eqm2A&s=10",
+        "createdAt": "2026-07-06 11:41:09.045",
+        "_count": {
+          "paintings": 2
+        }
+      },
+      "category": {
+        "id": 14,
+        "name": "Landscape",
+        "slug": "landscape",
+        "_count": {
+          "paintings": 2
+        }
+      },
+      "style": {
+        "id": 1,
+        "name": "Impressionism",
+        "slug": "impressionism",
+        "_count": {
+          "paintings": 4
+        }
+      }
+    },
+    {
+      "id": 62,
+      "title": "Water Lilies (Nymphéas)",
+      "slug": "water-lilies-nymphas",
+      "description": "Part of his monumental series depicting his flower garden at Giverny, focusing purely on the play of light and reflection on water.",
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/0/02/Monet%2C_Claude_-_Water_Lilies_%28Nymph%C3%A9as%29_-_Google_Art_Project.jpg",
+      "thumbnailUrl": "https://upload.wikimedia.org/wikipedia/commons/0/02/Monet%2C_Claude_-_Water_Lilies_%28Nymph%C3%A9as%29_-_Google_Art_Project.jpg",
+      "medium": "Oil",
+      "surface": "Canvas",
+      "dominantColors": [],
+      "widthCm": null,
+      "heightCm": null,
+      "year": null,
+      "price": null,
+      "viewCount": 1,
+      "trendingScore": 0,
+      "aiSummary": null,
+      "featured": true,
+      "createdAt": "2026-07-06 12:30:10.974",
+      "artistId": 20,
+      "categoryId": 14,
+      "styleId": 1,
+      "artist": {
+        "id": 20,
+        "name": "Claude Monet",
+        "slug": "claude-monet",
+        "nationality": "French",
+        "bornYear": 1840,
+        "diedYear": 1926,
+        "bio": "The founder and the most representative figure of French Impressionism.",
+        "portraitUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQVNgZpiFyM-2fCofJthFm6SXmnXLEiieCX6vgV4Eqm2A&s=10",
+        "createdAt": "2026-07-06 11:41:09.045",
+        "_count": {
+          "paintings": 2
+        }
+      },
+      "category": {
+        "id": 14,
+        "name": "Landscape",
+        "slug": "landscape",
+        "_count": {
+          "paintings": 2
+        }
+      },
+      "style": {
+        "id": 1,
+        "name": "Impressionism",
+        "slug": "impressionism",
+        "_count": {
+          "paintings": 4
+        }
+      }
+    },
+    {
+      "id": 63,
+      "title": "Bal du moulin de la Galette",
+      "slug": "bal-du-moulin-de-la-galette",
+      "description": "A vibrant, joyous depiction of a typical Sunday afternoon gathering at a popular dance garden in 19th-century Paris.",
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/2/21/Pierre-Auguste_Renoir%2C_Le_Moulin_de_la_Galette.jpg",
+      "thumbnailUrl": "https://upload.wikimedia.org/wikipedia/commons/2/21/Pierre-Auguste_Renoir%2C_Le_Moulin_de_la_Galette.jpg",
+      "medium": "Oil",
+      "surface": "Canvas",
+      "dominantColors": [],
+      "widthCm": null,
+      "heightCm": null,
+      "year": null,
+      "price": null,
+      "viewCount": 2,
+      "trendingScore": 0,
+      "aiSummary": null,
+      "featured": true,
+      "createdAt": "2026-07-06 12:31:38.590",
+      "artistId": 21,
+      "categoryId": 16,
+      "styleId": 1,
+      "artist": {
+        "id": 21,
+        "name": "Pierre-Auguste Renoir",
+        "slug": "pierre-auguste-renoir",
+        "nationality": "French",
+        "bornYear": 1841,
+        "diedYear": 1919,
+        "bio": "A French painter known for his paintings filled with natural light, bright colors, and a celebration of joyful life",
+        "portraitUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQtoHCwhUJWXVZ4TgNDz5Zt0JgBifNs5NzXNjV4jnYfXg&s=10",
+        "createdAt": "2026-07-06 11:41:52.469",
+        "_count": {
+          "paintings": 2
+        }
+      },
+      "category": {
+        "id": 16,
+        "name": "Genre Painting",
+        "slug": "genre-painting",
+        "_count": {
+          "paintings": 6
+        }
+      },
+      "style": {
+        "id": 1,
+        "name": "Impressionism",
+        "slug": "impressionism",
+        "_count": {
+          "paintings": 4
+        }
+      }
+    },
+    {
+      "id": 64,
+      "title": "Luncheon of the Boating Party",
+      "slug": "luncheon-of-the-boating-party",
+      "description": "Shows a richness of form, fluidity of brush stroke, and a flickering light across a relaxed, joyful gathering of the artist's friends.",
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/8/8d/Pierre-Auguste_Renoir_-_Luncheon_of_the_Boating_Party_-_Google_Art_Project.jpg",
+      "thumbnailUrl": "https://upload.wikimedia.org/wikipedia/commons/8/8d/Pierre-Auguste_Renoir_-_Luncheon_of_the_Boating_Party_-_Google_Art_Project.jpg",
+      "medium": "Oil",
+      "surface": "Canvas",
+      "dominantColors": [],
+      "widthCm": null,
+      "heightCm": null,
+      "year": null,
+      "price": null,
+      "viewCount": 0,
+      "trendingScore": 0,
+      "aiSummary": null,
+      "featured": true,
+      "createdAt": "2026-07-06 12:33:27.033",
+      "artistId": 21,
+      "categoryId": 16,
+      "styleId": 1,
+      "artist": {
+        "id": 21,
+        "name": "Pierre-Auguste Renoir",
+        "slug": "pierre-auguste-renoir",
+        "nationality": "French",
+        "bornYear": 1841,
+        "diedYear": 1919,
+        "bio": "A French painter known for his paintings filled with natural light, bright colors, and a celebration of joyful life",
+        "portraitUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQtoHCwhUJWXVZ4TgNDz5Zt0JgBifNs5NzXNjV4jnYfXg&s=10",
+        "createdAt": "2026-07-06 11:41:52.469",
+        "_count": {
+          "paintings": 2
+        }
+      },
+      "category": {
+        "id": 16,
+        "name": "Genre Painting",
+        "slug": "genre-painting",
+        "_count": {
+          "paintings": 6
+        }
+      },
+      "style": {
+        "id": 1,
+        "name": "Impressionism",
+        "slug": "impressionism",
+        "_count": {
+          "paintings": 4
+        }
+      }
+    },
+    {
+      "id": 65,
+      "title": "A Burial at Ornans",
+      "slug": "a-burial-at-ornans",
+      "description": "A massive painting recording an ordinary provincial funeral with unflinching, unidealized realism, shocking critics of the time.",
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/a/a0/Gustave_Courbet_-_A_Burial_at_Ornans_-_Google_Art_Project_2.jpg",
+      "thumbnailUrl": "https://upload.wikimedia.org/wikipedia/commons/a/a0/Gustave_Courbet_-_A_Burial_at_Ornans_-_Google_Art_Project_2.jpg",
+      "medium": "Oil",
+      "surface": "Canvas",
+      "dominantColors": [],
+      "widthCm": null,
+      "heightCm": null,
+      "year": null,
+      "price": null,
+      "viewCount": 2,
+      "trendingScore": 0,
+      "aiSummary": null,
+      "featured": true,
+      "createdAt": "2026-07-06 12:35:52.208",
+      "artistId": 22,
+      "categoryId": 16,
+      "styleId": 2,
+      "artist": {
+        "id": 22,
+        "name": "Jean Désiré Gustave Courbet",
+        "slug": "jean-dsir-gustave-courbet",
+        "nationality": "French",
+        "bornYear": 1819,
+        "diedYear": 1877,
+        "bio": "The leader of the Realist movement in 19th-century France, known for painting only what is seen and experienced directly, without idealization.",
+        "portraitUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTdxGIkdG3N2crfNX-7MgTEOnt2sby2MyYZTKgUtpJ-zA&s=10",
+        "createdAt": "2026-07-06 11:42:40.139",
+        "_count": {
+          "paintings": 2
+        }
+      },
+      "category": {
+        "id": 16,
+        "name": "Genre Painting",
+        "slug": "genre-painting",
+        "_count": {
+          "paintings": 6
+        }
+      },
+      "style": {
+        "id": 2,
+        "name": "Realism",
+        "slug": "realism",
+        "_count": {
+          "paintings": 4
+        }
+      }
+    },
+    {
+      "id": 66,
+      "title": "The Stone Breakers",
+      "slug": "the-stone-breakers",
+      "description": "Depicts two peasants breaking rocks, serving as a powerful, unsentimental symbol of the harsh realities of rural, working-class life.",
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/46/Gustave_Courbet_-_The_Stonebreakers_-_WGA05457.jpg/1280px-Gustave_Courbet_-_The_Stonebreakers_-_WGA05457.jpg",
+      "thumbnailUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/46/Gustave_Courbet_-_The_Stonebreakers_-_WGA05457.jpg/1280px-Gustave_Courbet_-_The_Stonebreakers_-_WGA05457.jpg",
+      "medium": "Oil",
+      "surface": "Canvas",
+      "dominantColors": [],
+      "widthCm": null,
+      "heightCm": null,
+      "year": null,
+      "price": null,
+      "viewCount": 0,
+      "trendingScore": 0,
+      "aiSummary": null,
+      "featured": true,
+      "createdAt": "2026-07-06 12:36:46.238",
+      "artistId": 22,
+      "categoryId": 16,
+      "styleId": 2,
+      "artist": {
+        "id": 22,
+        "name": "Jean Désiré Gustave Courbet",
+        "slug": "jean-dsir-gustave-courbet",
+        "nationality": "French",
+        "bornYear": 1819,
+        "diedYear": 1877,
+        "bio": "The leader of the Realist movement in 19th-century France, known for painting only what is seen and experienced directly, without idealization.",
+        "portraitUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTdxGIkdG3N2crfNX-7MgTEOnt2sby2MyYZTKgUtpJ-zA&s=10",
+        "createdAt": "2026-07-06 11:42:40.139",
+        "_count": {
+          "paintings": 2
+        }
+      },
+      "category": {
+        "id": 16,
+        "name": "Genre Painting",
+        "slug": "genre-painting",
+        "_count": {
+          "paintings": 6
+        }
+      },
+      "style": {
+        "id": 2,
+        "name": "Realism",
+        "slug": "realism",
+        "_count": {
+          "paintings": 4
+        }
+      }
+    },
+    {
+      "id": 67,
+      "title": "The Gleaners",
+      "slug": "the-gleaners",
+      "description": "Features three peasant women gleaning a field of stray stalks of wheat after the harvest, elevating the poorest of society to a noble status.",
+      "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT8g5no-OfwWPlVHg7--lgXELG6eKhxmOvbWjVRJirCqg&s=10",
+      "thumbnailUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT8g5no-OfwWPlVHg7--lgXELG6eKhxmOvbWjVRJirCqg&s=10",
+      "medium": "Oil",
+      "surface": "Canvas",
+      "dominantColors": [],
+      "widthCm": null,
+      "heightCm": null,
+      "year": null,
+      "price": null,
+      "viewCount": 0,
+      "trendingScore": 0,
+      "aiSummary": null,
+      "featured": true,
+      "createdAt": "2026-07-06 12:37:53.925",
+      "artistId": 23,
+      "categoryId": 16,
+      "styleId": 2,
+      "artist": {
+        "id": 23,
+        "name": "Jean-François Millet",
+        "slug": "jean-franois-millet",
+        "nationality": "French",
+        "bornYear": 1814,
+        "diedYear": 1875,
+        "bio": "Famous for his paintings depicting the realistic, rustic, and dignified lives of peasant farmers.",
+        "portraitUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRVJRtUA9NPmsfoIGcRJ_tMEcB2m8Az2ffNh3hy71KVUw&s=10",
+        "createdAt": "2026-07-06 11:43:16.198",
+        "_count": {
+          "paintings": 2
+        }
+      },
+      "category": {
+        "id": 16,
+        "name": "Genre Painting",
+        "slug": "genre-painting",
+        "_count": {
+          "paintings": 6
+        }
+      },
+      "style": {
+        "id": 2,
+        "name": "Realism",
+        "slug": "realism",
+        "_count": {
+          "paintings": 4
+        }
+      }
+    },
+    {
+      "id": 68,
+      "title": "The Angelus",
+      "slug": "the-angelus",
+      "description": "Two peasants bowing in a field over a basket of potatoes to say a prayer, capturing the deep piety and quiet dignity of rural life.",
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/1/17/JEAN-FRAN%C3%87OIS_MILLET_-_El_%C3%81ngelus_%28Museo_de_Orsay%2C_1857-1859._%C3%93leo_sobre_lienzo%2C_55.5_x_66_cm%29.jpg",
+      "thumbnailUrl": "https://upload.wikimedia.org/wikipedia/commons/1/17/JEAN-FRAN%C3%87OIS_MILLET_-_El_%C3%81ngelus_%28Museo_de_Orsay%2C_1857-1859._%C3%93leo_sobre_lienzo%2C_55.5_x_66_cm%29.jpg",
+      "medium": "Oil",
+      "surface": "Canvas",
+      "dominantColors": [],
+      "widthCm": null,
+      "heightCm": null,
+      "year": null,
+      "price": null,
+      "viewCount": 0,
+      "trendingScore": 0,
+      "aiSummary": null,
+      "featured": true,
+      "createdAt": "2026-07-06 12:39:08.233",
+      "artistId": 23,
+      "categoryId": 16,
+      "styleId": 2,
+      "artist": {
+        "id": 23,
+        "name": "Jean-François Millet",
+        "slug": "jean-franois-millet",
+        "nationality": "French",
+        "bornYear": 1814,
+        "diedYear": 1875,
+        "bio": "Famous for his paintings depicting the realistic, rustic, and dignified lives of peasant farmers.",
+        "portraitUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRVJRtUA9NPmsfoIGcRJ_tMEcB2m8Az2ffNh3hy71KVUw&s=10",
+        "createdAt": "2026-07-06 11:43:16.198",
+        "_count": {
+          "paintings": 2
+        }
+      },
+      "category": {
+        "id": 16,
+        "name": "Genre Painting",
+        "slug": "genre-painting",
+        "_count": {
+          "paintings": 6
+        }
+      },
+      "style": {
+        "id": 2,
+        "name": "Realism",
+        "slug": "realism",
+        "_count": {
+          "paintings": 4
+        }
+      }
+    },
+    {
+      "id": 69,
+      "title": "The Basket of Apples",
+      "slug": "the-basket-of-apples",
+      "description": "Famous for its disjointed perspective and rejection of traditional rules, this painting bridges Impressionism and Cubism.",
+      "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS-3Uh8QE4ppOnaNS4VE3wzwJWxekJIP7WA-1cvhEW26Q&s=10",
+      "thumbnailUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS-3Uh8QE4ppOnaNS4VE3wzwJWxekJIP7WA-1cvhEW26Q&s=10",
+      "medium": "Oil",
+      "surface": "Canvas",
+      "dominantColors": [],
+      "widthCm": null,
+      "heightCm": null,
+      "year": null,
+      "price": null,
+      "viewCount": 0,
+      "trendingScore": 0,
+      "aiSummary": null,
+      "featured": true,
+      "createdAt": "2026-07-06 12:41:15.390",
+      "artistId": 24,
+      "categoryId": 18,
+      "styleId": 5,
+      "artist": {
+        "id": 24,
+        "name": "Paul Cézanne",
+        "slug": "paul-czanne",
+        "nationality": "French",
+        "bornYear": 1839,
+        "diedYear": 1906,
+        "bio": "He elevated the still life genre by breaking traditional perspective, laying the foundation for Cubism.",
+        "portraitUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQqx-7XJeC1NDfO8SoUy_cLaExwdVPoWO31Jgx3iY238g&s=10",
+        "createdAt": "2026-07-06 11:44:00.423",
+        "_count": {
+          "paintings": 2
+        }
+      },
+      "category": {
+        "id": 18,
+        "name": "Still life",
+        "slug": "still-life",
+        "_count": {
+          "paintings": 4
+        }
+      },
+      "style": {
+        "id": 5,
+        "name": "Still Life",
+        "slug": "still-life",
+        "_count": {
+          "paintings": 4
+        }
+      }
+    },
+    {
+      "id": 70,
+      "title": "Still Life with Apples and Oranges",
+      "slug": "still-life-with-apples-and-oranges",
+      "description": "A masterful study in shape, color, and compositional balance, turning a simple arrangement of fruit into a monumental visual experience.",
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/f/f7/Nature_morte_aux_pommes_et_aux_oranges%2C_par_Paul_C%C3%A9zanne.jpg",
+      "thumbnailUrl": "https://upload.wikimedia.org/wikipedia/commons/f/f7/Nature_morte_aux_pommes_et_aux_oranges%2C_par_Paul_C%C3%A9zanne.jpg",
+      "medium": "Oil",
+      "surface": "Canvas",
+      "dominantColors": [],
+      "widthCm": null,
+      "heightCm": null,
+      "year": null,
+      "price": null,
+      "viewCount": 0,
+      "trendingScore": 0,
+      "aiSummary": null,
+      "featured": true,
+      "createdAt": "2026-07-06 12:41:57.725",
+      "artistId": 24,
+      "categoryId": 18,
+      "styleId": 5,
+      "artist": {
+        "id": 24,
+        "name": "Paul Cézanne",
+        "slug": "paul-czanne",
+        "nationality": "French",
+        "bornYear": 1839,
+        "diedYear": 1906,
+        "bio": "He elevated the still life genre by breaking traditional perspective, laying the foundation for Cubism.",
+        "portraitUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQqx-7XJeC1NDfO8SoUy_cLaExwdVPoWO31Jgx3iY238g&s=10",
+        "createdAt": "2026-07-06 11:44:00.423",
+        "_count": {
+          "paintings": 2
+        }
+      },
+      "category": {
+        "id": 18,
+        "name": "Still life",
+        "slug": "still-life",
+        "_count": {
+          "paintings": 4
+        }
+      },
+      "style": {
+        "id": 5,
+        "name": "Still Life",
+        "slug": "still-life",
+        "_count": {
+          "paintings": 4
+        }
+      }
+    },
+    {
+      "id": 71,
+      "title": "Still Life with a Gilt Cup",
+      "slug": "still-life-with-a-gilt-cup",
+      "description": "A rich \"vanitas\" painting displaying incredible technical skill in rendering the reflective textures of glass, metal, and partially eaten food.",
+      "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRzEhFr3TA-w45KgA5H3gEVTJbBFXZfe_N1UlvdBHQZZQ&s=10",
+      "thumbnailUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRzEhFr3TA-w45KgA5H3gEVTJbBFXZfe_N1UlvdBHQZZQ&s=10",
+      "medium": "Oil",
+      "surface": "Oak Panel",
+      "dominantColors": [],
+      "widthCm": null,
+      "heightCm": null,
+      "year": null,
+      "price": null,
+      "viewCount": 0,
+      "trendingScore": 0,
+      "aiSummary": null,
+      "featured": true,
+      "createdAt": "2026-07-06 12:43:55.899",
+      "artistId": 25,
+      "categoryId": 18,
+      "styleId": 5,
+      "artist": {
+        "id": 25,
+        "name": "Willem Claesz Heda",
+        "slug": "willem-claesz-heda",
+        "nationality": "Dutch",
+        "bornYear": 1594,
+        "diedYear": 1680,
+        "bio": "A master of Dutch Golden Age still life painting, known for his highly detailed \"vanitas\" banquet pieces.",
+        "portraitUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQQrwEUIoBMz4MPtsqhRZgWctjSqe3GLsDjnl-Q0C-ifehKocEnXgTCDxY&s=10",
+        "createdAt": "2026-07-06 11:45:08.190",
+        "_count": {
+          "paintings": 2
+        }
+      },
+      "category": {
+        "id": 18,
+        "name": "Still life",
+        "slug": "still-life",
+        "_count": {
+          "paintings": 4
+        }
+      },
+      "style": {
+        "id": 5,
+        "name": "Still Life",
+        "slug": "still-life",
+        "_count": {
+          "paintings": 4
+        }
+      }
+    },
+    {
+      "id": 72,
+      "title": "Breakfast Table with Blackberry Pie",
+      "slug": "breakfast-table-with-blackberry-pie",
+      "description": "A nearly monochromatic masterpiece of a disturbed meal, emphasizing the fragile, transient nature of life, wealth, and luxury.",
+      "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRGkVQe4MiQjdTr7ANSYGajgId1HF9dWDx_Lj4CAjPePg&s=10",
+      "thumbnailUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRGkVQe4MiQjdTr7ANSYGajgId1HF9dWDx_Lj4CAjPePg&s=10",
+      "medium": "Oil",
+      "surface": "Wood Panel",
+      "dominantColors": [],
+      "widthCm": null,
+      "heightCm": null,
+      "year": null,
+      "price": null,
+      "viewCount": 0,
+      "trendingScore": 0,
+      "aiSummary": null,
+      "featured": true,
+      "createdAt": "2026-07-06 12:44:54.847",
+      "artistId": 25,
+      "categoryId": 18,
+      "styleId": 5,
+      "artist": {
+        "id": 25,
+        "name": "Willem Claesz Heda",
+        "slug": "willem-claesz-heda",
+        "nationality": "Dutch",
+        "bornYear": 1594,
+        "diedYear": 1680,
+        "bio": "A master of Dutch Golden Age still life painting, known for his highly detailed \"vanitas\" banquet pieces.",
+        "portraitUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQQrwEUIoBMz4MPtsqhRZgWctjSqe3GLsDjnl-Q0C-ifehKocEnXgTCDxY&s=10",
+        "createdAt": "2026-07-06 11:45:08.190",
+        "_count": {
+          "paintings": 2
+        }
+      },
+      "category": {
+        "id": 18,
+        "name": "Still life",
+        "slug": "still-life",
+        "_count": {
+          "paintings": 4
+        }
+      },
+      "style": {
+        "id": 5,
+        "name": "Still Life",
+        "slug": "still-life",
+        "_count": {
+          "paintings": 4
+        }
+      }
+    }
+  ],
+  "artists": [
+    {
+      "id": 12,
+      "name": "Wassily Kandinsky",
+      "slug": "wassily-kandinsky",
+      "nationality": "Russian",
+      "bornYear": 1866,
+      "diedYear": 1944,
+      "bio": "A Russian painter, widely considered one of the pioneers of pure abstract art.",
+      "portraitUrl": "https://www.wassily-kandinsky.org/assets/img/wassily-kandinsky.jpg",
+      "createdAt": "2026-07-06 09:44:15.436",
+      "_count": {
+        "paintings": 2
+      }
+    },
+    {
+      "id": 13,
+      "name": "Piet Mondrian",
+      "slug": "piet-mondrian",
+      "nationality": "Dutch",
+      "bornYear": 1872,
+      "diedYear": 1944,
+      "bio": "A Dutch painter, renowned for his geometric style using straight black lines and primary colors.",
+      "portraitUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0b/Piet_Mondrian_2.jpg/250px-Piet_Mondrian_2.jpg",
+      "createdAt": "2026-07-06 09:47:01.900",
+      "_count": {
+        "paintings": 2
+      }
+    },
+    {
+      "id": 14,
+      "name": "Rembrandt van Rijn",
+      "slug": "rembrandt-van-rijn",
+      "nationality": "Dutch",
+      "bornYear": 1606,
+      "diedYear": 1669,
+      "bio": "A great Dutch master, highly famous for his dramatic use of light and shadow (chiaroscuro).",
+      "portraitUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTcSzlDq7jTTT1VuKVapLjuJ-eLtwbZvzkaBwsoq8RBQ8Uf0yBpVUOxJh3m&s=10",
+      "createdAt": "2026-07-06 11:27:01.683",
+      "_count": {
+        "paintings": 2
+      }
+    },
+    {
+      "id": 15,
+      "name": "Michelangelo Merisi da Caravaggio",
+      "slug": "michelangelo-merisi-da-caravaggio",
+      "nationality": "Italian",
+      "bornYear": 1571,
+      "diedYear": 1610,
+      "bio": "An Italian painter who had a profound influence on Baroque art with his intense realism combined with stark lighting contrasts",
+      "portraitUrl": "https://upload.wikimedia.org/wikipedia/commons/7/73/Bild-Ottavio_Leoni%2C_Caravaggio.jpg",
+      "createdAt": "2026-07-06 11:27:49.817",
+      "_count": {
+        "paintings": 2
+      }
+    },
+    {
+      "id": 16,
+      "name": "Yayoi Kusama",
+      "slug": "yayoi-kusama",
+      "nationality": "Japanese",
+      "bornYear": 1929,
+      "diedYear": null,
+      "bio": "A world-renowned Japanese artist known for her iconic paintings and installations featuring polka dots",
+      "portraitUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTPZPxsbEHqxZHP7xdS_KUKhrBCWj8inS2GXLKSIGLnLA&s=10",
+      "createdAt": "2026-07-06 11:36:26.616",
+      "_count": {
+        "paintings": 2
+      }
+    },
+    {
+      "id": 17,
+      "name": "Damien Hirst",
+      "slug": "damien-hirst",
+      "nationality": "British",
+      "bornYear": 1965,
+      "diedYear": null,
+      "bio": "One of the most prominent and controversial British contemporary artists, famous for his conceptual artworks and physical installations.",
+      "portraitUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTqpWXINHj6BunZFH8lklZvUU6rSLBbsu15thA-SGRHJw&s=10",
+      "createdAt": "2026-07-06 11:37:26.266",
+      "_count": {
+        "paintings": 2
+      }
+    },
+    {
+      "id": 18,
+      "name": "Edvard Munch",
+      "slug": "edvard-munch",
+      "nationality": "Norwegian",
+      "bornYear": 1863,
+      "diedYear": 1944,
+      "bio": "A Norwegian painter and creator of the iconic painting \"The Scream,\" which powerfully conveys human anxiety",
+      "portraitUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8b/Portrait_of_Edvard_Munch_%28cropped%29.png/250px-Portrait_of_Edvard_Munch_%28cropped%29.png",
+      "createdAt": "2026-07-06 11:38:16.868",
+      "_count": {
+        "paintings": 2
+      }
+    },
+    {
+      "id": 19,
+      "name": "Egon Schiele",
+      "slug": "egon-schiele",
+      "nationality": "Austrian",
+      "bornYear": 1890,
+      "diedYear": 1918,
+      "bio": "An Austrian painter famous for his portraits expressing rawness, as well as twisted and exaggerated physical forms to reveal inner emotions.",
+      "portraitUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSH0ecIR00Dqa0OrBJ0VV2t8QbA-pUlLgW0iE_8W67DXQ&s=10",
+      "createdAt": "2026-07-06 11:40:27.190",
+      "_count": {
+        "paintings": 2
+      }
+    },
+    {
+      "id": 20,
+      "name": "Claude Monet",
+      "slug": "claude-monet",
+      "nationality": "French",
+      "bornYear": 1840,
+      "diedYear": 1926,
+      "bio": "The founder and the most representative figure of French Impressionism.",
+      "portraitUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQVNgZpiFyM-2fCofJthFm6SXmnXLEiieCX6vgV4Eqm2A&s=10",
+      "createdAt": "2026-07-06 11:41:09.045",
+      "_count": {
+        "paintings": 2
+      }
+    },
+    {
+      "id": 21,
+      "name": "Pierre-Auguste Renoir",
+      "slug": "pierre-auguste-renoir",
+      "nationality": "French",
+      "bornYear": 1841,
+      "diedYear": 1919,
+      "bio": "A French painter known for his paintings filled with natural light, bright colors, and a celebration of joyful life",
+      "portraitUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQtoHCwhUJWXVZ4TgNDz5Zt0JgBifNs5NzXNjV4jnYfXg&s=10",
+      "createdAt": "2026-07-06 11:41:52.469",
+      "_count": {
+        "paintings": 2
+      }
+    },
+    {
+      "id": 22,
+      "name": "Jean Désiré Gustave Courbet",
+      "slug": "jean-dsir-gustave-courbet",
+      "nationality": "French",
+      "bornYear": 1819,
+      "diedYear": 1877,
+      "bio": "The leader of the Realist movement in 19th-century France, known for painting only what is seen and experienced directly, without idealization.",
+      "portraitUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTdxGIkdG3N2crfNX-7MgTEOnt2sby2MyYZTKgUtpJ-zA&s=10",
+      "createdAt": "2026-07-06 11:42:40.139",
+      "_count": {
+        "paintings": 2
+      }
+    },
+    {
+      "id": 23,
+      "name": "Jean-François Millet",
+      "slug": "jean-franois-millet",
+      "nationality": "French",
+      "bornYear": 1814,
+      "diedYear": 1875,
+      "bio": "Famous for his paintings depicting the realistic, rustic, and dignified lives of peasant farmers.",
+      "portraitUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRVJRtUA9NPmsfoIGcRJ_tMEcB2m8Az2ffNh3hy71KVUw&s=10",
+      "createdAt": "2026-07-06 11:43:16.198",
+      "_count": {
+        "paintings": 2
+      }
+    },
+    {
+      "id": 24,
+      "name": "Paul Cézanne",
+      "slug": "paul-czanne",
+      "nationality": "French",
+      "bornYear": 1839,
+      "diedYear": 1906,
+      "bio": "He elevated the still life genre by breaking traditional perspective, laying the foundation for Cubism.",
+      "portraitUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQqx-7XJeC1NDfO8SoUy_cLaExwdVPoWO31Jgx3iY238g&s=10",
+      "createdAt": "2026-07-06 11:44:00.423",
+      "_count": {
+        "paintings": 2
+      }
+    },
+    {
+      "id": 25,
+      "name": "Willem Claesz Heda",
+      "slug": "willem-claesz-heda",
+      "nationality": "Dutch",
+      "bornYear": 1594,
+      "diedYear": 1680,
+      "bio": "A master of Dutch Golden Age still life painting, known for his highly detailed \"vanitas\" banquet pieces.",
+      "portraitUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQQrwEUIoBMz4MPtsqhRZgWctjSqe3GLsDjnl-Q0C-ifehKocEnXgTCDxY&s=10",
+      "createdAt": "2026-07-06 11:45:08.190",
+      "_count": {
+        "paintings": 2
+      }
+    }
+  ],
+  "categories": [
+    {
+      "id": 4,
+      "name": "Abstract",
+      "slug": "abstract",
+      "_count": {
+        "paintings": 6
+      }
+    },
+    {
+      "id": 5,
+      "name": "History Painting",
+      "slug": "history-painting",
+      "_count": {
+        "paintings": 1
+      }
+    },
+    {
+      "id": 7,
+      "name": "Group Portrait",
+      "slug": "group-portrait",
+      "_count": {
+        "paintings": 1
+      }
+    },
+    {
+      "id": 8,
+      "name": "Religious",
+      "slug": "religious",
+      "_count": {
+        "paintings": 1
+      }
+    },
+    {
+      "id": 9,
+      "name": "Mythological",
+      "slug": "mythological",
+      "_count": {
+        "paintings": 1
+      }
+    },
+    {
+      "id": 10,
+      "name": "Pop Art",
+      "slug": "pop-art",
+      "_count": {
+        "paintings": 1
+      }
+    },
+    {
+      "id": 11,
+      "name": "Mixed Media",
+      "slug": "mixed-media",
+      "_count": {
+        "paintings": 1
+      }
+    },
+    {
+      "id": 12,
+      "name": "Figure",
+      "slug": "figure",
+      "_count": {
+        "paintings": 2
+      }
+    },
+    {
+      "id": 13,
+      "name": "Portrait",
+      "slug": "portrait",
+      "_count": {
+        "paintings": 1
+      }
+    },
+    {
+      "id": 14,
+      "name": "Landscape",
+      "slug": "landscape",
+      "_count": {
+        "paintings": 2
+      }
+    },
+    {
+      "id": 15,
+      "name": "Self-Portrait",
+      "slug": "self-portrait",
+      "_count": {
+        "paintings": 1
+      }
+    },
+    {
+      "id": 16,
+      "name": "Genre Painting",
+      "slug": "genre-painting",
+      "_count": {
+        "paintings": 6
+      }
+    },
+    {
+      "id": 17,
+      "name": "Realism",
+      "slug": "realism",
+      "_count": {
+        "paintings": 0
+      }
+    },
+    {
+      "id": 18,
+      "name": "Still life",
+      "slug": "still-life",
+      "_count": {
+        "paintings": 4
+      }
+    }
+  ],
+  "styles": [
+    {
+      "id": 1,
+      "name": "Impressionism",
+      "slug": "impressionism",
+      "_count": {
+        "paintings": 4
+      }
+    },
+    {
+      "id": 2,
+      "name": "Realism",
+      "slug": "realism",
+      "_count": {
+        "paintings": 4
+      }
+    },
+    {
+      "id": 3,
+      "name": "Abstract",
+      "slug": "abstract",
+      "_count": {
+        "paintings": 4
+      }
+    },
+    {
+      "id": 4,
+      "name": "Baroque",
+      "slug": "baroque",
+      "_count": {
+        "paintings": 4
+      }
+    },
+    {
+      "id": 5,
+      "name": "Still Life",
+      "slug": "still-life",
+      "_count": {
+        "paintings": 4
+      }
+    },
+    {
+      "id": 6,
+      "name": "Contemporary",
+      "slug": "contemporary",
+      "_count": {
+        "paintings": 4
+      }
+    },
+    {
+      "id": 7,
+      "name": "Expressionism",
+      "slug": "expressionism",
+      "_count": {
+        "paintings": 4
+      }
+    }
+  ]
+}

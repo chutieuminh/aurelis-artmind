@@ -3,6 +3,7 @@ import { createSlice } from '@reduxjs/toolkit';
 // Access token lives in memory only (refresh token is an httpOnly cookie).
 // The user object is cached in localStorage for fast first paint.
 const cachedUser = (() => {
+  if (import.meta.env.VITE_DEMO_MODE === 'true') return null;
   try { return JSON.parse(localStorage.getItem('artmind_user')) || null; }
   catch { return null; }
 })();

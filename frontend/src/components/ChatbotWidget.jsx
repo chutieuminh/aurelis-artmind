@@ -41,7 +41,7 @@ export default function ChatbotWidget() {
         {open ? (
           <span className="chatbot-launcher__close">×</span>
         ) : (
-          <img src="/chatbot-icon.svg" alt="" className="chatbot-launcher__icon" />
+          <img src={import.meta.env.BASE_URL + 'chatbot-icon.svg'} alt="" className="chatbot-launcher__icon" />
         )}
       </button>
 

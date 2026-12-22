@@ -61,6 +61,7 @@ export default function AISearch() {
           <div className="eyebrow">{t('ai_search')}</div>
           <h1>{t('ai_search_title')}</h1>
           <p className="muted">{t('ai_search_intro')}</p>
+          {import.meta.env.VITE_DEMO_MODE === 'true' && <p className="muted">Demo: keyword matching in the saved catalogue, not live AI.</p>}
         </div>
       </div>
 

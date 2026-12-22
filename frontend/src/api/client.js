@@ -1,14 +1,18 @@
 import axios from 'axios';
+import { demoAdapter } from './demoAdapter.js';
+const demo = import.meta.env.VITE_DEMO_MODE === 'true';
 import { store } from '../app/store.js';
 import { setAccessToken, logout } from '../features/auth/authSlice.js';
 
 export const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || '/api',
-  withCredentials: true, // send the refresh cookie
+  withCredentials: !demo,
+  ...(demo ? { adapter: demoAdapter } : {}),
 });
 
 // Attach the access token to every request.
 api.interceptors.request.use((config) => {
+  if (demo) return config;
   const token = store.getState().auth.accessToken;
   if (token) config.headers.Authorization = `Bearer ${token}`;
   return config;
@@ -19,6 +23,7 @@ let refreshing = null;
 api.interceptors.response.use(
   (res) => res,
   async (error) => {
+    if (demo) return Promise.reject(error);
     const original = error.config;
     const status = error.response?.status;
 

@@ -22,6 +22,14 @@ function PaintingCard({ painting, index = 0 }) {
           <img
             src={image}
             srcSet={imageSet}
+            onError={(event) => {
+              const img = event.currentTarget;
+              if (!img.dataset.usedFull && painting.imageUrl && painting.imageUrl !== source) {
+                img.dataset.usedFull = '1';
+                img.removeAttribute('srcset');
+                img.src = painting.imageUrl;
+              }
+            }}
             sizes="(max-width: 640px) 92vw, (max-width: 1100px) 42vw, 320px"
             alt={painting.title}
             width="520"
