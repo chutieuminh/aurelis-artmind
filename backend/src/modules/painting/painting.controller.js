@@ -1,5 +1,5 @@
 import { paintingService } from './painting.service.js';
-import { chatbotService } from '../chatbot/chatbot.service.js';
+import { getPaintingSummary } from './painting-summary.service.js';
 import { asyncHandler } from '../../utils/asyncHandler.js';
 import { extractDominantColors } from '../recognition/colorExtractor.js';
 import { ApiError } from '../../utils/ApiError.js';
@@ -36,12 +36,8 @@ export const paintingController = {
   // Generates (and caches) an AI summary for a painting on demand.
   aiSummary: asyncHandler(async (req, res) => {
     const painting = await paintingService.getBySlug(req.params.slug, undefined, { trackView: false });
-    if (painting.aiSummary) {
-      return res.json({ success: true, data: { summary: painting.aiSummary, cached: true } });
-    }
-    const summary = await chatbotService.summarisePainting(painting);
-    await paintingService.saveAiSummary(painting.id, summary);
-    return res.json({ success: true, data: { summary, cached: false } });
+    const summary = await getPaintingSummary(painting, getRequestLang(req));
+    return res.set('Cache-Control', 'no-store').json({ success: true, data: summary });
   }),
 
   create: asyncHandler(async (req, res) => {

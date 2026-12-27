@@ -38,6 +38,11 @@ async function main(){
  for(const p of await list('/paintings')){
   if(p.uploadedById!=null&&!p.featured)continue;
   const item={...pick(p,['id','title','slug','description','medium','surface','dominantColors','widthCm','heightCm','year','price','viewCount','trendingScore','aiSummary','featured','createdAt','artistId','categoryId','styleId']),imageUrl:await image(p.imageUrl),thumbnailUrl:await image(p.thumbnailUrl),artist:await artist(p.artist),category:tax(p.category),style:tax(p.style)};
+  const summaries=Object.fromEntries(['en','vi']
+   .map(lang=>[lang,p.translations?.aiSummaries?.[lang]?.text])
+   .filter(([,text])=>typeof text==='string'&&text.trim())
+   .map(([lang,text])=>[lang,{text}]));
+  if(Object.keys(summaries).length)item.translations={aiSummaries:summaries};
   if(!item.imageUrl)throw new Error('Missing HTTPS/local image for '+p.title);
   paintings.push(item);
  }

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { Toaster } from 'react-hot-toast';
 import 'react-loading-skeleton/dist/skeleton.css';
 
@@ -79,17 +79,14 @@ export default function AdminDashboard() {
         <main className="px-4 sm:px-6 lg:px-8 py-8 min-h-screen">
           <DashboardHeader />
 
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={tab}
-              variants={fadeIn}
-              initial="hidden"
-              animate="visible"
-              exit="hidden"
-            >
-              <ActivePage />
-            </motion.div>
-          </AnimatePresence>
+          <motion.div
+            key={tab}
+            variants={fadeIn}
+            initial="hidden"
+            animate="visible"
+          >
+            <ActivePage />
+          </motion.div>
         </main>
       </div>
     </div>

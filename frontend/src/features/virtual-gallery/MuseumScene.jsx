@@ -58,14 +58,14 @@ const Room = memo(function Room({ onFloorClick }) {
 
   return (
     <group>
-      {/* Floor — click only (zero per-pixel mousemove raycasting!) */}
+      {/* Floor — click only, pure meshBasicMaterial (zero light shaders!) */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]} onClick={handleClick}>
         <planeGeometry args={[ROOM.w, ROOM.d]} />
-        <meshLambertMaterial color="#6a4a33" />
+        <meshBasicMaterial color="#6a4a33" />
       </mesh>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.005, 0]}>
         <planeGeometry args={[3.2, ROOM.d - 2]} />
-        <meshLambertMaterial color="#4c2a23" />
+        <meshBasicMaterial color="#4c2a23" />
       </mesh>
 
       {/* Ceiling */}
@@ -90,11 +90,11 @@ function WallPanel({ position, rotation, w }) {
     <group position={position} rotation={rotation}>
       <mesh position={[0, WAINSCOT_H / 2, 0]}>
         <planeGeometry args={[w, ROOM.h - WAINSCOT_H]} />
-        <meshLambertMaterial color="#efe6d2" />
+        <meshBasicMaterial color="#ebe2ce" />
       </mesh>
       <mesh position={[0, -ROOM.h / 2 + WAINSCOT_H / 2, 0.005]}>
         <planeGeometry args={[w, WAINSCOT_H]} />
-        <meshLambertMaterial color="#d8cbb0" />
+        <meshBasicMaterial color="#d2c3a6" />
       </mesh>
       <mesh position={[0, -ROOM.h / 2 + WAINSCOT_H, 0.02]}>
         <boxGeometry args={[w, 0.04, 0.04]} />
@@ -152,11 +152,11 @@ function Bench() {
     <group position={[0, 0, 0]}>
       <mesh position={[0, 0.42, 0]}>
         <boxGeometry args={[2.4, 0.08, 0.7]} />
-        <meshLambertMaterial color="#1c1917" />
+        <meshBasicMaterial color="#1c1917" />
       </mesh>
       <mesh position={[0, 0.48, 0]}>
         <boxGeometry args={[2.35, 0.04, 0.66]} />
-        <meshLambertMaterial color="#362c24" />
+        <meshBasicMaterial color="#362c24" />
       </mesh>
       {[[-1.05, 0.21, -0.28], [1.05, 0.21, -0.28], [-1.05, 0.21, 0.28], [1.05, 0.21, 0.28]].map((p, i) => (
         <mesh key={i} position={p}>
@@ -206,37 +206,37 @@ function fitText(ctx, text, maxWidth) {
 const MuseumPlaque = memo(function MuseumPlaque({ title, artist, year, active, onClick }) {
   const texture = useMemo(() => {
     const canvas = document.createElement('canvas');
-    canvas.width = 512;
-    canvas.height = 112;
+    canvas.width = 256;
+    canvas.height = 64;
     const ctx = canvas.getContext('2d');
     if (ctx) {
       ctx.fillStyle = '#f7f4ee';
-      ctx.fillRect(0, 0, 512, 112);
+      ctx.fillRect(0, 0, 256, 64);
 
-      ctx.strokeStyle = 'rgba(158, 120, 56, 0.38)';
+      ctx.strokeStyle = 'rgba(158, 120, 56, 0.42)';
       ctx.lineWidth = 2;
-      ctx.strokeRect(8, 8, 496, 96);
+      ctx.strokeRect(4, 4, 248, 56);
 
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
 
       ctx.fillStyle = '#1c1917';
-      ctx.font = '600 28px Georgia, "Times New Roman", serif';
-      const titleLine = fitText(ctx, title || 'Untitled', 456);
-      ctx.fillText(titleLine, 256, 42);
+      ctx.font = '600 15px Georgia, "Times New Roman", serif';
+      const titleLine = fitText(ctx, title || 'Untitled', 228);
+      ctx.fillText(titleLine, 128, 24);
 
       const subtitle = [artist, year].filter(Boolean).join(' · ');
       if (subtitle) {
         ctx.fillStyle = '#6f6558';
-        ctx.font = '500 20px system-ui, -apple-system, sans-serif';
-        const subLine = fitText(ctx, subtitle, 456);
-        ctx.fillText(subLine, 256, 78);
+        ctx.font = '500 11px system-ui, -apple-system, sans-serif';
+        const subLine = fitText(ctx, subtitle, 228);
+        ctx.fillText(subLine, 128, 45);
       }
     }
     const tex = new THREE.CanvasTexture(canvas);
     tex.colorSpace = THREE.SRGBColorSpace;
-    tex.generateMipmaps = true;
-    tex.minFilter = THREE.LinearMipmapLinearFilter;
+    tex.generateMipmaps = false;
+    tex.minFilter = THREE.LinearFilter;
     tex.needsUpdate = true;
     return tex;
   }, [title, artist, year]);
@@ -301,12 +301,16 @@ function FramePlaceholder() {
 const PaintingMesh = memo(function PaintingMesh({ textureUrl, highlight, onClick }) {
   const tex = useTexture(textureUrl);
 
+  const invalidate = useThree((state) => state.invalidate);
+
   useEffect(() => {
     tex.colorSpace = THREE.SRGBColorSpace;
-    tex.generateMipmaps = true;
-    tex.minFilter = THREE.LinearMipmapLinearFilter;
+    tex.generateMipmaps = false;
+    tex.minFilter = THREE.LinearFilter;
+    tex.magFilter = THREE.LinearFilter;
     tex.needsUpdate = true;
-  }, [tex]);
+    invalidate();
+  }, [tex, invalidate]);
 
   const img = tex.image;
   const aspect = img && img.width && img.height ? img.width / img.height : 0.8;
@@ -362,6 +366,7 @@ function StreetViewController({
 }) {
   const camera = useThree((state) => state.camera);
   const gl = useThree((state) => state.gl);
+  const invalidate = useThree((state) => state.invalidate);
 
   const yawRef = useRef(0);
   const pitchRef = useRef(0);
@@ -414,7 +419,8 @@ function StreetViewController({
     targetPitchRef.current = THREE.MathUtils.clamp(desiredPitch, -0.5, 0.5);
     moveTargetRef.current = { x: px, z: pz };
     if (markerRef.current) markerRef.current.visible = false;
-  }, [glideTarget, slots, markerRef]);
+    invalidate();
+  }, [glideTarget, slots, markerRef, invalidate]);
 
   useEffect(() => {
     if (!floorTarget) return;
@@ -424,7 +430,8 @@ function StreetViewController({
       markerRef.current.position.set(nx, 0.018, nz);
       markerRef.current.visible = true;
     }
-  }, [floorTarget, markerRef]);
+    invalidate();
+  }, [floorTarget, markerRef, invalidate]);
 
   useEffect(() => {
     const dom = gl.domElement;
@@ -450,7 +457,7 @@ function StreetViewController({
       lastX = e.clientX;
       lastY = e.clientY;
       totalDrag += Math.hypot(dx, dy);
-      if (totalDrag > 6) {
+      if (totalDrag > 6 && !dragMovedRef.current) {
         dragMovedRef.current = true;
         onUserInteract?.();
       }
@@ -461,6 +468,7 @@ function StreetViewController({
         -0.55,
         0.55
       );
+      invalidate();
     };
 
     const onPointerUp = () => {
@@ -486,6 +494,7 @@ function StreetViewController({
         );
         camera.position.x = nx;
         camera.position.z = nz;
+        invalidate();
       }
     };
 
@@ -513,6 +522,7 @@ function StreetViewController({
       if (markerRef.current) markerRef.current.visible = false;
       onUserInteract?.();
       keys.current[event.code] = true;
+      invalidate();
     };
     const release = (event) => {
       if (!movementKeys.has(event.code)) return;
@@ -591,6 +601,8 @@ function StreetViewController({
 
     if (!moved) return;
 
+    invalidate();
+
     const now = state.clock.elapsedTime;
     if (poseRef?.current && now - lastMinimapUpdate.current > 0.05) {
       lastMinimapUpdate.current = now;
@@ -629,6 +641,7 @@ export const MuseumScene = memo(function MuseumScene({
   const positions = useMemo(() => slots.map((s) => new THREE.Vector3(s.position[0], s.position[1], s.position[2])), [slots]);
   const [nearestIndex, setNearestIndex] = useState(null);
   const [floorTarget, setFloorTarget] = useState(null);
+  const [isSoftwareGpu, setIsSoftwareGpu] = useState(false);
   const markerRef = useRef(null);
   const dragMovedRef = useRef(false);
 
@@ -658,46 +671,69 @@ export const MuseumScene = memo(function MuseumScene({
   }, [paintings, onSelect, nearestIndex]);
 
   return (
-    <Canvas
-      frameloop="always"
-      camera={{ position: [0, EYE_HEIGHT, ROOM.d / 2 - 2.2], fov: 68, near: 0.1, far: 80 }}
-      gl={{ antialias: false, stencil: false, powerPreference: 'high-performance' }}
-      dpr={1}
-    >
-      <color attach="background" args={['#14110e']} />
-
-      {/* Minimal 2-light Lambert lighting — runs at locked 60fps even on integrated/CPU WebGL */}
-      <ambientLight intensity={0.82} color="#fff7ea" />
-      <directionalLight position={[4, 10, 6]} intensity={0.55} color="#ffe8c4" />
-
-      <Room onFloorClick={handleFloorClick} />
-      <FloorTargetMarker markerRef={markerRef} />
-
-      {paintings.map((p, i) => (
-        <PaintingFrame
-          key={p.id}
-          painting={p}
-          index={i}
-          slot={slots[i]}
-          active={i === nearestIndex}
-          onPaintingClick={handlePaintingClick}
-        />
-      ))}
-
-      <StreetViewController
-        paintingPositions={positions}
-        slots={slots}
-        glideTarget={glideTarget}
-        floorTarget={floorTarget}
-        markerRef={markerRef}
-        onUserInteract={onUserInteract}
-        poseRef={poseRef}
-        dragMovedRef={dragMovedRef}
-        onNearest={(idx) => {
-          setNearestIndex(idx);
-          onNearestChange(idx !== null ? paintings[idx] : null, idx);
+    <div className="relative h-full w-full">
+      {isSoftwareGpu && (
+        <div
+          className="pointer-events-none absolute right-4 top-4 z-30 max-w-xs rounded-xl px-3 py-2 text-[11px] leading-snug"
+          style={{
+            background: 'rgba(139, 46, 46, 0.92)',
+            color: '#fbf8f1',
+            border: '1px solid rgba(255, 255, 255, 0.25)',
+          }}
+        >
+          Trình duyệt đang chạy WebGL bằng CPU (SwiftShader). Bật <strong>Tăng tốc đồ họa</strong> tại <code>chrome://settings/system</code> để đạt 60 FPS.
+        </div>
+      )}
+      <Canvas
+        frameloop="demand"
+        camera={{ position: [0, EYE_HEIGHT, ROOM.d / 2 - 2.2], fov: 68, near: 0.1, far: 80 }}
+        gl={{ antialias: false, stencil: false, powerPreference: 'high-performance' }}
+        dpr={0.85}
+        onCreated={({ gl }) => {
+          try {
+            const ctx = gl.getContext();
+            const dbg = ctx.getExtension('WEBGL_debug_renderer_info');
+            const renderer = dbg ? String(ctx.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || '') : '';
+            if (/swiftshader|software|llvmpipe|microsoft basic/i.test(renderer)) {
+              setIsSoftwareGpu(true);
+              gl.setPixelRatio(0.6);
+            }
+          } catch {
+            /* ignore */
+          }
         }}
-      />
-    </Canvas>
+      >
+        <color attach="background" args={['#14110e']} />
+
+        <Room onFloorClick={handleFloorClick} />
+        <FloorTargetMarker markerRef={markerRef} />
+
+        {paintings.map((p, i) => (
+          <PaintingFrame
+            key={p.id}
+            painting={p}
+            index={i}
+            slot={slots[i]}
+            active={i === nearestIndex}
+            onPaintingClick={handlePaintingClick}
+          />
+        ))}
+
+        <StreetViewController
+          paintingPositions={positions}
+          slots={slots}
+          glideTarget={glideTarget}
+          floorTarget={floorTarget}
+          markerRef={markerRef}
+          onUserInteract={onUserInteract}
+          poseRef={poseRef}
+          dragMovedRef={dragMovedRef}
+          onNearest={(idx) => {
+            setNearestIndex(idx);
+            onNearestChange(idx !== null ? paintings[idx] : null, idx);
+          }}
+        />
+      </Canvas>
+    </div>
   );
 });

@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { favoriteApi } from '../api/endpoints.js';
 import { selectIsAdmin, selectIsAuthed } from '../features/auth/authSlice.js';
 
-function cloudinaryImage(url, width) {
+function optimizedImage(url, width) {
   if (!url || !url.includes('res.cloudinary.com') || !url.includes('/upload/')) return url;
   return url.replace('/upload/', `/upload/f_auto,q_auto,c_limit,w_${width}/`);
 }
@@ -65,9 +65,9 @@ function PaintingCard({ painting, index = 0 }) {
 
   const tag = painting.style?.name || painting.category?.name;
   const source = painting.thumbnailUrl || painting.imageUrl;
-  const image = cloudinaryImage(source, 520);
+  const image = optimizedImage(source, 480);
   const imageSet = source?.includes('res.cloudinary.com')
-    ? `${cloudinaryImage(source, 360)} 360w, ${cloudinaryImage(source, 520)} 520w, ${cloudinaryImage(source, 720)} 720w`
+    ? `${optimizedImage(source, 360)} 360w, ${optimizedImage(source, 520)} 520w, ${optimizedImage(source, 720)} 720w`
     : undefined;
   const isPriority = index < 4;
 
@@ -80,7 +80,7 @@ function PaintingCard({ painting, index = 0 }) {
             srcSet={imageSet}
             onError={(event) => {
               const img = event.currentTarget;
-              if (!img.dataset.usedFull && painting.imageUrl && painting.imageUrl !== source) {
+              if (!img.dataset.usedFull && painting.imageUrl && img.src !== painting.imageUrl) {
                 img.dataset.usedFull = '1';
                 img.removeAttribute('srcset');
                 img.src = painting.imageUrl;

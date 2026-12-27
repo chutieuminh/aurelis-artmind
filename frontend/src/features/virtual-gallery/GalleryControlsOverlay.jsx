@@ -19,15 +19,6 @@ export default function GalleryControlsOverlay({
 
   return (
     <>
-      {/* Subtle museum vignette */}
-      <div
-        className="pointer-events-none absolute inset-0 z-[5]"
-        style={{
-          background:
-            'radial-gradient(ellipse at center, transparent 58%, rgba(16, 13, 10, 0.44) 100%)',
-        }}
-      />
-
       {/* Top-Left Exit Pill + Subtle Controls Hint */}
       {entered && (
         <div className="absolute left-4 top-4 z-20 flex flex-col items-start gap-2">

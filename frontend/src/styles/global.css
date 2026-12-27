@@ -278,7 +278,7 @@ h4 { font-size: var(--text-md); line-height: 1.25; }
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   font-family: var(--font-body); font-size: var(--text-sm); font-weight: 600;
   padding: 13px 28px; border: 1px solid var(--navy); background: var(--navy);
-  color: var(--white); cursor: pointer; transition: all 0.18s ease; border-radius: 0;
+  color: var(--white); cursor: pointer; transition: background-color , border-color , color ; border-radius: 0;
 }
 .btn:hover { background: var(--navy-soft); border-color: var(--navy-soft); }
 .btn--ghost { background: transparent; color: var(--navy); }
@@ -1177,7 +1177,7 @@ input, select, textarea {
   color: var(--dark-gray);
   border: 1px solid var(--border);
   font-family: var(--font-body);
-  transition: all 0.2s ease;
+  transition: background-color , border-color , color ;
 }
 input:focus, select:focus, textarea:focus {
   outline: none;
@@ -1699,12 +1699,21 @@ input:focus, select:focus, textarea:focus {
   font-size: var(--text-xs);
 }
 
+.chatbot-panel__status--offline {
+  color: var(--muted);
+}
+
 .chatbot-panel__status::before {
   content: "";
   width: 7px;
   height: 7px;
   border-radius: 50%;
   background: #153d1f;
+}
+
+.chatbot-panel__status--offline::before {
+  background: var(--muted);
+  box-shadow: none;
 }
 
 .chatbot-panel__messages {
@@ -1951,7 +1960,7 @@ input:focus, select:focus, textarea:focus {
   border-radius: 10px;
   background: rgba(212, 175, 95, 0.04);
   color: var(--navy);
-  transition: all 0.18s ease;
+  transition: background-color , border-color , color ;
 }
 
 .admin-menu__item:hover .admin-menu__icon,
@@ -1979,7 +1988,6 @@ input:focus, select:focus, textarea:focus {
   padding: 20px 32px;
   background: rgba(7, 7, 7, 0.94);
   border-bottom: 1px solid var(--border);
-  backdrop-filter: blur(12px);
 }
 
 .admin-topbar h1 {
@@ -2363,7 +2371,7 @@ input:focus, select:focus, textarea:focus {
   background: rgba(212, 175, 95, 0.06);
   color: var(--navy);
   cursor: pointer;
-  transition: all 0.18s ease;
+  transition: background-color , border-color , color ;
 }
 
 .admin-action-btn:hover {
@@ -2397,7 +2405,6 @@ input:focus, select:focus, textarea:focus {
   justify-content: center;
   padding: 24px;
   background: rgba(0, 0, 0, 0.72);
-  backdrop-filter: blur(10px);
 }
 
 .admin-modal {

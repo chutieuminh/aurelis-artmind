@@ -69,5 +69,6 @@ export const unwrap = (promise) =>
     const msg = e.response?.data?.error?.message || e.message;
     const error = new Error(msg);
     error.status = e.response?.status;
+    error.reason = e.response?.data?.error?.details?.reason;
     throw error;
   });

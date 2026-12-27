@@ -1,7 +1,5 @@
 import CountUp from 'react-countup';
 import Skeleton from 'react-loading-skeleton';
-import Tilt from 'react-parallax-tilt';
-import { motion } from 'framer-motion';
 import { useInView } from 'react-intersection-observer';
 
 import { cn } from '../../lib/cn';
@@ -13,18 +11,7 @@ export default function MetricCard({ label, value, color = 'blue', trend, loadin
 
   return (
     <div ref={ref}>
-      <Tilt
-        tiltMaxAngleX={8}
-        tiltMaxAngleY={8}
-        glareEnable
-        glareMaxOpacity={0.06}
-        scale={1.02}
-        transitionSpeed={600}
-      >
-        <motion.div
-          whileHover={{ y: -3, boxShadow: '0 20px 40px rgba(0,0,0,0.35)' }}
-          className="relative bg-[#121212]/90 backdrop-blur-sm border border-[#242424] rounded-2xl p-4 shadow-sm overflow-hidden group cursor-default"
-        >
+      <div className="relative bg-[#121212] border border-[#242424] rounded-2xl p-4 shadow-sm overflow-hidden group cursor-default transition-transform duration-150 hover:-translate-y-0.5">
           <div
             className={cn(
               'absolute -top-6 -right-6 w-16 h-16 rounded-full opacity-20 bg-gradient-to-br',
@@ -57,8 +44,7 @@ export default function MetricCard({ label, value, color = 'blue', trend, loadin
               {trend}% this month
             </div>
           )}
-        </motion.div>
-      </Tilt>
+        </div>
     </div>
   );
 }

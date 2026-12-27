@@ -16,11 +16,11 @@ const schema = z.object({
 router.post('/', aiLimiter, validate(schema), asyncHandler(async (req, res) => {
   const lang = getRequestLang(req);
   const { page, limit, skip, take } = getPagination(req.query);
-  const { filters, items, total } = await searchService.search(req.body.query, { skip, take });
+  const { filters, items, total, parser } = await searchService.search(req.body.query, { skip, take });
   res.json({
     success: true,
     data: items.map((p) => localizePainting(p, lang)),
-    meta: { ...buildMeta(page, limit, total), parsedFilters: filters },
+    meta: { ...buildMeta(page, limit, total), parsedFilters: filters, parser },
   });
 }));
 

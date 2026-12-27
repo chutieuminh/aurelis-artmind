@@ -3,6 +3,7 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
+import { normalizeLanguage } from '../i18n';
 import { motion } from 'framer-motion';
 import { ArrowLeft, Download, Share2 } from 'lucide-react';
 import { paintingApi, favoriteApi } from '../api/endpoints.js';
@@ -12,7 +13,8 @@ import MasonryGrid from '../components/MasonryGrid.jsx';
 import BrandLogo from '../components/BrandLogo.jsx';
 
 export default function PaintingDetails() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const language = normalizeLanguage(i18n.resolvedLanguage || i18n.language);
   const { slug } = useParams();
   const navigate = useNavigate();
   const qc = useQueryClient();
@@ -37,8 +39,8 @@ export default function PaintingDetails() {
   });
 
   const aiSummary = useQuery({
-    queryKey: ['painting', slug, 'ai-summary'],
-    queryFn: () => paintingApi.aiSummary(slug),
+    queryKey: ['painting', slug, 'ai-summary', language],
+    queryFn: ({ signal }) => paintingApi.aiSummary(slug, language, signal),
     enabled: false,
     retry: false,
   });
@@ -267,8 +269,8 @@ export default function PaintingDetails() {
                     {aiSummary.isFetching ? t('generating') : t('generate_summary')}
                   </button>
                   {aiSummary.isError && (
-                    <p className="form-error" style={{ marginTop: 10 }}>
-                      {t('summary_unavailable')}
+                    <p className="form-error" style={{ marginTop: 10 }} role="alert">
+                      {t(aiSummary.error?.reason === 'quota_exceeded' ? 'ai_service_busy' : 'summary_unavailable')}
                     </p>
                   )}
                 </>

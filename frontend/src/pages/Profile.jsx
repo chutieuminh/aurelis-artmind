@@ -160,13 +160,7 @@ export default function Profile() {
                   onClick={() => setTab(tab.id)}
                 >
                   <span>{tab.label}</span>
-                  {isActive && (
-                    <motion.span
-                      layoutId="profileTabLine"
-                      className="profile-tab__line"
-                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                    />
-                  )}
+                  {isActive && <span className="profile-tab__line" />}
                 </button>
               );
             })}

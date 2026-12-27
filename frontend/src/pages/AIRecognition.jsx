@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';
-import { Heart } from 'lucide-react';
+import { Check, Heart, Search } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { favoriteApi, recognitionApi } from '../api/endpoints.js';
 import { selectUser } from '../features/auth/authSlice.js';
@@ -205,7 +205,7 @@ function NewRecognition({ user, canSave }) {
               {analyze.isPending ? t('analyzing') : t('analyze_artwork')}
             </button>
           </div>
-          {file && <p className="muted" style={{ marginTop: 10 }}>{file.name}</p>}
+          {file && <p className="muted recognition-filename" title={file.name}>{file.name}</p>}
           {error ? <p className="form-error" role="alert">{error}</p>
             : analyze.isError && (
               <p className="form-error" role="alert">
@@ -229,6 +229,8 @@ function NewRecognition({ user, canSave }) {
 
 function RecognitionResult({ result }) {
   const { t } = useTranslation();
+  const [copiedHex, setCopiedHex] = useState('');
+
   if (!result) {
     return (
       <div className="recognition-result recognition-result--empty">
@@ -236,35 +238,137 @@ function RecognitionResult({ result }) {
       </div>
     );
   }
+
+  const copyHex = async (hex) => {
+    try {
+      await navigator.clipboard.writeText(hex);
+      setCopiedHex(hex);
+      setTimeout(() => setCopiedHex((cur) => (cur === hex ? '' : cur)), 1600);
+    } catch {
+      /* ignore clipboard restriction */
+    }
+  };
+
+  const breakdown = Array.isArray(result.styleBreakdown) ? result.styleBreakdown : [];
+  const comp = result.composition;
+  const searchPrompt = [result.style, result.category].filter(Boolean).join(' ');
+
   return (
     <div className="recognition-result" aria-live="polite">
       <div className="museum-eyebrow">{t('recognition_result_eyebrow')}</div>
       <h2>{t('detected_attributes')}</h2>
       {Boolean(result.colors?.length || result.category || result.style) && (
-        <p className="muted">{t(STATUS_LABELS[result.analysisStatus] || STATUS_LABELS.legacy)}</p>
+        <p className="muted recognition-status-line">
+          {t(STATUS_LABELS[result.analysisStatus] || STATUS_LABELS.legacy)}
+        </p>
       )}
-      {result.style && (
-        <div className="recognition-stat">
-          <div className="muted">{t('style')}</div>
-          <strong>{result.style}</strong>
+
+      {(result.category || result.medium || result.mood) && (
+        <div className="recognition-attr-grid">
+          {result.category && (
+            <div className="recognition-stat">
+              <div className="muted">{t('recognition_category_estimate')}</div>
+              <strong>{t('recognition_category_' + result.category.toLowerCase().replaceAll(' ', '_'), { defaultValue: result.category })}</strong>
+            </div>
+          )}
+          {result.medium && (
+            <div className="recognition-stat">
+              <div className="muted">{t('recognition_medium_estimate')}</div>
+              <strong>{result.medium}</strong>
+            </div>
+          )}
+          {result.mood && (
+            <div className="recognition-stat recognition-stat--wide">
+              <div className="muted">{t('recognition_mood_estimate')}</div>
+              <strong>{t(`recognition_mood_${result.mood}`, { defaultValue: result.mood })}</strong>
+            </div>
+          )}
         </div>
       )}
-      {result.category && (
-        <div className="recognition-stat">
-          <div className="muted">{t('recognition_category_estimate')}</div>
-          <strong>{t('recognition_category_' + result.category.toLowerCase().replaceAll(' ', '_'), { defaultValue: result.category })}</strong>
+
+      {breakdown.length > 0 && (
+        <div className="recognition-block">
+          <div className="recognition-label">{t('recognition_style_breakdown')}</div>
+          <div className="recognition-bars">
+            {breakdown.map((item) => (
+              <div key={item.name} className="recognition-bar-row">
+                <div className="recognition-bar-row__head">
+                  <span>{item.name}</span>
+                  <strong>{item.percent}%</strong>
+                </div>
+                <div className="recognition-bar-track">
+                  <div className="recognition-bar-fill" style={{ width: `${item.percent}%` }} />
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       )}
+
+      {comp && (
+        <div className="recognition-block">
+          <div className="recognition-label">{t('recognition_composition_title')}</div>
+          <div className="recognition-metrics">
+            <div className="recognition-metric-chip">
+              <span>{t('recognition_tone_label')}</span>
+              <strong>{t(`recognition_tone_${comp.tone}`, { defaultValue: comp.tone })}</strong>
+            </div>
+            <div className="recognition-metric-chip">
+              <span>{t('recognition_lighting_label')}</span>
+              <strong>
+                {t(`recognition_lighting_${comp.lighting}`, { defaultValue: comp.lighting })}
+                {comp.contrast ? ` · ${t(`recognition_contrast_${comp.contrast}`, { defaultValue: comp.contrast })}` : ''}
+              </strong>
+            </div>
+            <div className="recognition-metric-chip">
+              <span>{t('recognition_frame_label')}</span>
+              <strong>
+                {t(`recognition_orient_${comp.orientation}`, { defaultValue: comp.orientation })}
+                {comp.aspectRatio ? ` (${comp.aspectRatio})` : ''}
+              </strong>
+            </div>
+          </div>
+        </div>
+      )}
+
       <div className="recognition-colors">
-        <div className="recognition-label">{t('dominant_colors')}</div>
+        <div className="recognition-label-row">
+          <span className="recognition-label">{t('dominant_colors')}</span>
+          {copiedHex ? (
+            <span className="recognition-copied-note">
+              <Check size={12} /> {t('recognition_hex_copied', { hex: copiedHex })}
+            </span>
+          ) : (
+            <span className="recognition-copy-hint">{t('recognition_copy_hex')}</span>
+          )}
+        </div>
         {result.colors?.length ? (
-          <div className="recognition-swatches" role="list" aria-label={t('dominant_colors')}>
+          <div className="recognition-swatches-pro" role="list" aria-label={t('dominant_colors')}>
             {result.colors.map(hex => (
-              <span key={hex} role="listitem" aria-label={hex} title={hex} style={{ background: hex }} />
+              <button
+                key={hex}
+                type="button"
+                role="listitem"
+                className={`recognition-swatch-card ${copiedHex === hex ? 'is-copied' : ''}`}
+                onClick={() => copyHex(hex)}
+                title={`${t('recognition_copy_hex')}: ${hex}`}
+              >
+                <span className="recognition-swatch-card__color" style={{ background: hex }} />
+                <span className="recognition-swatch-card__hex">{hex.toUpperCase()}</span>
+              </button>
             ))}
           </div>
         ) : <p className="muted">{t('recognition_no_visible_colors')}</p>}
       </div>
+
+      {searchPrompt && (
+        <div className="recognition-result-footer">
+          <Link to={`/ai-search?q=${encodeURIComponent(searchPrompt)}`} className="btn btn--ghost recognition-search-link">
+            <Search size={14} />
+            <span>{t('recognition_search_style')}</span>
+          </Link>
+        </div>
+      )}
     </div>
   );
 }
@@ -312,6 +416,11 @@ function SimilarArtworkCard({ painting, userId }) {
       <Link to={'/paintings/' + painting.slug} className="recognition-art-card__media">
         <img src={painting.thumbnailUrl || painting.imageUrl} alt={painting.title} loading="lazy" />
         <span className="recognition-art-card__badge">{painting.category?.name || t('artwork')}</span>
+        {painting.matchScore != null && (
+          <span className="recognition-art-card__match">
+            {t('recognition_match_percent', { percent: painting.matchScore })}
+          </span>
+        )}
       </Link>
       <div className="recognition-art-card__body">
         <Link to={'/paintings/' + painting.slug} className="recognition-art-card__title">

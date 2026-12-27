@@ -5,7 +5,7 @@ import { ApiError } from '../../utils/ApiError.js';
 import { requireAuth, requireUser } from '../../middleware/auth.js';
 import { upload } from '../../middleware/upload.js';
 import { aiLimiter } from '../../middleware/rateLimit.js';
-import { getRequestLang, localizePainting, translateCategoryName, translateStyleName } from '../../utils/i18n.js';
+import { getRequestLang, localizePainting, translateCategoryName, translateMedium, translateStyleName } from '../../utils/i18n.js';
 
 function localizeRecognition(result, lang) {
   if (!result) return result;
@@ -13,6 +13,13 @@ function localizeRecognition(result, lang) {
     ...result,
     style: result.style ? translateStyleName(result.style, result.style, lang) : result.style,
     category: result.category ? translateCategoryName(result.category, result.category, lang) : result.category,
+    medium: result.medium ? translateMedium(result.medium, lang) : result.medium,
+    styleBreakdown: Array.isArray(result.styleBreakdown)
+      ? result.styleBreakdown.map((item) => ({
+        ...item,
+        name: translateStyleName(item.name, item.name, lang),
+      }))
+      : [],
     recommendations: Array.isArray(result.recommendations)
       ? result.recommendations.map((p) => localizePainting(p, lang))
       : result.recommendations,

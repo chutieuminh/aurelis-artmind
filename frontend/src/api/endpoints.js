@@ -11,7 +11,7 @@ export const paintingApi = {
   adminList: (params) => api.get('/paintings/admin/all', { params }).then((r) => r.data),
   detail: (slug) => unwrap(api.get(`/paintings/${slug}`)),
   similar: (id) => unwrap(api.get(`/paintings/${id}/similar`)),
-  aiSummary: (slug) => unwrap(api.get(`/paintings/${slug}/ai-summary`)),
+  aiSummary: (slug, lang, signal) => unwrap(api.get(`/paintings/${slug}/ai-summary`, { params: { lang }, signal })),
   mine: () => unwrap(api.get('/paintings/mine')),
   upload: (formData) => unwrap(api.post('/paintings/upload', formData, {
     headers: { 'Content-Type': 'multipart/form-data' },

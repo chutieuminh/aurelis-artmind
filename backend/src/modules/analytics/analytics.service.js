@@ -142,14 +142,23 @@ export const analyticsService = {
   },
 
   async aiLogs(limit = 50) {
-    return db.chatLog.findMany({
-      orderBy: { createdAt: 'desc' },
-      take: limit,
-      select: {
-        id: true, prompt: true, response: true, tokensUsed: true,
-        createdAt: true, user: { select: { email: true } },
-      },
-    });
+    const [events, chats] = await Promise.all([
+      db.analytics.findMany({
+        where: { metric: 'ai_provider' },
+        orderBy: { id: 'desc' },
+        take: limit,
+        select: { id: true, recordedAt: true, metadata: true },
+      }),
+      db.chatLog.findMany({
+        orderBy: { createdAt: 'desc' },
+        take: limit,
+        select: {
+          id: true, prompt: true, response: true, tokensUsed: true,
+          createdAt: true, user: { select: { email: true } },
+        },
+      }),
+    ]);
+    return { events, chats };
   },
 
   async exportPaintingsCsv() {

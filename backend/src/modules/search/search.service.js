@@ -1,5 +1,5 @@
 import { db } from '../../config/database.js';
-import { env } from '../../config/env.js';
+import { invalidAiResponse, requestAi } from '../../utils/aiProvider.js';
 import { embedText } from '../recognition/inference.js';
 import { loadVisualIndex, rankVisualMatches } from '../recognition/visualIndex.js';
 
@@ -148,6 +148,37 @@ function cleanFilters(filters) {
   );
 }
 
+function parseAiFilters(text, vocab) {
+  let parsed;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    throw invalidAiResponse();
+  }
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw invalidAiResponse();
+  const string = (name, max) => {
+    const value = parsed[name];
+    return typeof value === 'string' && value.trim().length <= max ? value.trim() : '';
+  };
+  const listed = (key, entries) => {
+    const value = string(key, 191).toLowerCase();
+    return entries.find(item => item.toLowerCase() === value);
+  };
+  const hex = string('color', 7);
+  const filters = cleanFilters({
+    category: listed('category', vocab.categories.map(item => item.slug).filter(Boolean)),
+    style: listed('style', vocab.styles.map(item => item.slug).filter(Boolean)),
+    artist: listed('artist', vocab.artists.map(item => item.slug).filter(Boolean)),
+    surface: listed('surface', vocab.surfaces),
+    sort: listed('sort', Object.keys(SORT_HINTS)),
+    color: /^#[a-f0-9]{6}$/i.test(hex) ? hex.toUpperCase() : undefined,
+    search: string('search', 200),
+    visualQuery: string('visualQuery', 160),
+  });
+  if (!Object.keys(filters).length && Object.keys(parsed).length) throw invalidAiResponse();
+  return filters;
+}
+
 /**
  * NLP search: fast rule-based parsing handles common English/Vietnamese
  * prompts first. Gemini/OpenAI-compatible parsing is used as a fallback for
@@ -208,16 +239,7 @@ export const searchService = {
   },
 
   async parseWithLLM(text, vocab) {
-    if (!env.openai.apiKey) return null;
     try {
-      const { default: OpenAI } = await import('openai');
-      const client = new OpenAI({
-        apiKey: env.openai.apiKey,
-        baseURL: env.openai.baseURL,
-        timeout: 6000,
-        maxRetries: 0,
-      });
-
       const system = `You translate art-gallery search queries into JSON filters.
 Allowed keys: category (slug), style (slug), artist (slug), color (hex), surface, sort (newest|popular|trending), search (free text), visualQuery (concise English visual description of what the painting depicts, 3-12 words, e.g. "starry night sky over a quiet village painting").
 Understand both English and Vietnamese. Always provide visualQuery when the user describes a scene, subject, mood, color, or visual motif.
@@ -227,18 +249,17 @@ Valid artists: ${vocab.artists.slice(0, 80).map((a) => a.slug).join(', ')}.
 Known surfaces: ${vocab.surfaces.join(', ')}.
 Return ONLY minified JSON, no prose.`;
 
-      const completion = await client.chat.completions.create({
-        model: env.openai.model,
+      const { value } = await requestAi('search-parser', {
         temperature: 0,
+        max_tokens: 650,
         messages: [
           { role: 'system', content: system },
           { role: 'user', content: text },
         ],
         response_format: { type: 'json_object' },
-      });
-      return cleanFilters(JSON.parse(completion.choices[0].message.content));
-    } catch (err) {
-      console.warn('LLM search parsing unavailable, continuing with rule-based + CLIP:', err.message);
+      }, { timeout: 6_000, parse: content => parseAiFilters(content, vocab) });
+      return value;
+    } catch {
       return null;
     }
   },
@@ -249,13 +270,13 @@ Return ONLY minified JSON, no prose.`;
     const index = await loadVisualIndex();
     if (!index.length) return [];
 
-    const embedding = await embedText(prompt);
+    const embedding = await embedText(prompt, 9_000);
     const ranked = rankVisualMatches(embedding, index, 60)
       .filter((match) => match.score >= 0.19);
     if (!ranked.length) return [];
 
     const ids = ranked.map((m) => m.id);
-    const scoreById = new Map(ranked.map((m) => [m.id, m.score]));
+    const matchById = new Map(ranked.map(match => [match.id, match]));
 
     const whereAnd = [
       { id: { in: ids } },
@@ -265,26 +286,21 @@ Return ONLY minified JSON, no prose.`;
     if (structuredFilters.style) whereAnd.push({ style: { slug: structuredFilters.style } });
     if (structuredFilters.artist) whereAnd.push({ artist: { slug: structuredFilters.artist } });
     if (structuredFilters.surface) whereAnd.push({ surface: String(structuredFilters.surface).toLowerCase() });
+    if (structuredFilters.color) {
+      const color = structuredFilters.color;
+      whereAnd.push({ OR: [color.toUpperCase(), color.toLowerCase()].map(value => ({
+        dominantColors: { array_contains: value },
+      })) });
+    }
 
-    let candidates = await db.painting.findMany({
+    const candidates = await db.painting.findMany({
       where: { AND: whereAnd },
       include: { artist: true, category: true, style: true },
     });
 
-    if (!candidates.length && whereAnd.length > 2) {
-      candidates = await db.painting.findMany({
-        where: {
-          AND: [
-            { id: { in: ids } },
-            { OR: [{ uploadedById: null }, { featured: true }] },
-          ],
-        },
-        include: { artist: true, category: true, style: true },
-      });
-    }
-
     return candidates
-      .sort((a, b) => (scoreById.get(b.id) || 0) - (scoreById.get(a.id) || 0))
+      .filter(item => matchById.get(item.id)?.imageUrl === item.imageUrl)
+      .sort((a, b) => matchById.get(b.id).score - matchById.get(a.id).score)
       .slice(0, limit);
   },
 
@@ -294,9 +310,11 @@ Return ONLY minified JSON, no prose.`;
 
     const meaningful = ['style', 'category', 'artist', 'color', 'surface'].some((key) => filters[key]);
     const onlyFreeText = Boolean(filters.search) && !meaningful;
-    if (!meaningful || onlyFreeText) {
+    let parser = 'rules';
+    if (!meaningful) {
       const llm = await this.parseWithLLM(text, vocab);
-      if (llm) filters = cleanFilters({ ...filters, ...llm });
+      parser = llm ? 'provider' : 'fallback';
+      if (llm) filters = cleanFilters({ ...filters, ...llm, sort: filters.sort || llm.sort });
     }
 
     const colorName = filters.color ? COLOR_ENGLISH[filters.color] : '';
@@ -330,6 +348,7 @@ Return ONLY minified JSON, no prose.`;
             style: filters.style,
             artist: filters.artist,
             surface: filters.surface,
+            color: filters.color,
           },
           Math.max(pagination.take + pagination.skip, 24),
         );
@@ -358,10 +377,10 @@ Return ONLY minified JSON, no prose.`;
     const displayFilters = { ...filters };
     delete displayFilters.visualQuery;
 
-    await db.analytics.create({
+    void db.analytics.create({
       data: { metric: 'search', metadata: { query: text, filters: displayFilters } },
-    });
+    }).catch(() => console.warn('Could not save search analytics'));
 
-    return { filters: displayFilters, items, total };
+    return { filters: displayFilters, items, total, parser };
   },
 };

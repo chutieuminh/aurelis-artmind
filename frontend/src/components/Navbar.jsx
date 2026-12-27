@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
 import { useQueryClient } from '@tanstack/react-query';
-import { motion } from 'framer-motion';
 import {
   Compass,
   Heart,
@@ -132,13 +131,7 @@ export default function Navbar() {
                     : isActive;
                   return (
                     <>
-                      {active && (
-                        <motion.span
-                          layoutId="pinRailActivePill"
-                          className="pin-rail__active-bg"
-                          transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                        />
-                      )}
+                      {active && <span className="pin-rail__active-bg" />}
                       <Icon size={21} strokeWidth={1.9} className="pin-rail__icon" />
                       <span className="pin-rail__tooltip">{item.label}</span>
                     </>
@@ -165,13 +158,7 @@ export default function Navbar() {
                 const active = location.pathname === '/profile' && currentTab !== 'upload';
                 return (
                   <>
-                    {active && (
-                      <motion.span
-                        layoutId="pinRailActivePill"
-                        className="pin-rail__active-bg"
-                        transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                      />
-                    )}
+                    {active && <span className="pin-rail__active-bg" />}
                     <User size={21} strokeWidth={1.9} className="pin-rail__icon" />
                     <span className="pin-rail__tooltip">{t('profile')}</span>
                   </>
@@ -270,13 +257,7 @@ export default function Navbar() {
             >
               {({ isActive }) => (
                 <>
-                  {isActive && (
-                    <motion.span
-                      layoutId="pinBottomActiveLine"
-                      className="pin-bottom-nav__indicator"
-                      transition={{ type: 'spring', stiffness: 450, damping: 32 }}
-                    />
-                  )}
+                  {isActive && <span className="pin-bottom-nav__indicator" />}
                   <Icon size={20} strokeWidth={1.9} />
                   <span>{item.label}</span>
                 </>

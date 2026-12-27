@@ -5,16 +5,17 @@ import { asyncHandler } from '../../utils/asyncHandler.js';
 import { validate } from '../../middleware/validate.js';
 import { optionalAuth } from '../../middleware/auth.js';
 import { aiLimiter } from '../../middleware/rateLimit.js';
+import { getRequestLang } from '../../utils/i18n.js';
 
 const router = Router();
 
 const schema = z.object({
   body: z.object({
-    message: z.string().min(1).max(1000),
+    message: z.string().trim().min(1).max(1000),
     history: z.array(z.object({
       role: z.enum(['user', 'assistant']),
-      content: z.string(),
-    })).optional(),
+      content: z.string().trim().min(1).max(6000),
+    })).max(8).optional(),
   }),
 });
 
@@ -23,6 +24,7 @@ router.post('/', aiLimiter, optionalAuth, validate(schema), asyncHandler(async (
     message: req.body.message,
     history: req.body.history,
     userId: req.user?.id,
+    lang: getRequestLang(req),
   });
   res.json({ success: true, data: result });
 }));

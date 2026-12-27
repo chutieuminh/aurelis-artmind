@@ -7,19 +7,62 @@ import StatusBadge from '../components/ui/StatusBadge';
 import TableCell from '../components/ui/TableCell';
 import TableRow from '../components/ui/TableRow';
 
+const FEATURES = {
+  chatbot: 'Chatbot',
+  'painting-summary': 'Artwork summary',
+  'search-parser': 'Search parser',
+};
+const REASONS = {
+  not_configured: 'API key missing',
+  invalid_config: 'Invalid configuration',
+  credentials_rejected: 'Provider denied access',
+  model_unavailable: 'Model unavailable',
+  quota_exceeded: 'Quota or rate limit reached',
+  timeout: 'Provider timed out',
+  invalid_response: 'Incomplete or invalid response',
+  provider_unavailable: 'Provider unavailable',
+};
+
 export default function AiLogs() {
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError } = useQuery({
     queryKey: ['admin', 'ailogs'],
     queryFn: analyticsApi.aiLogs,
   });
+  const events = data?.events || [];
+  const chats = Array.isArray(data) ? data : data?.chats || [];
 
   return (
+    <div className="space-y-8">
     <DataTable
-      title="AI Logs"
-      subtitle="All search and recognition events"
+      title="AI provider activity"
+      subtitle="Chatbot, artwork summaries, and AI search parsing"
+      head={['Feature', 'Provider / model', 'Result', 'HTTP', 'Duration', 'When']}
+      loading={isLoading}
+      error={isError ? 'Could not load AI provider logs.' : undefined}
+      rows={events.map((event, index) => {
+        const meta = event.metadata || {};
+        return (
+          <TableRow key={event.id} i={index}>
+            <TableCell>{FEATURES[meta.feature] || 'AI request'}</TableCell>
+            <TableCell>{[meta.provider, meta.model].filter(Boolean).join(' / ') || '—'}</TableCell>
+            <TableCell>
+              <StatusBadge variant={meta.outcome === 'ok' ? 'emerald' : 'red'}>
+                {meta.outcome === 'ok' ? 'Succeeded' : REASONS[meta.reason] || 'Failed'}
+              </StatusBadge>
+            </TableCell>
+            <TableCell>{meta.upstreamStatus ?? '—'}</TableCell>
+            <TableCell>{meta.durationMs == null ? '—' : `${meta.durationMs} ms`}</TableCell>
+            <TableCell>{new Date(event.recordedAt).toLocaleString()}</TableCell>
+          </TableRow>
+        );
+      })}
+    />
+    <DataTable
+      title="Chatbot conversations"
+      subtitle="Successful chatbot replies recorded by the application"
       head={['User', 'Prompt', 'Response', 'Tokens', 'When']}
       loading={isLoading}
-      rows={(data || []).map((log, i) => (
+      rows={chats.map((log, i) => (
         <TableRow key={log.id} i={i}>
           <TableCell>
             <span className="text-xs text-[#b8aa7a]">{log.user?.email || 'guest'}</span>
@@ -43,5 +86,6 @@ export default function AiLogs() {
         </TableRow>
       ))}
     />
+    </div>
   );
 }

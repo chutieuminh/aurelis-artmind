@@ -22,15 +22,81 @@ function dotProduct(a, b) {
   return sum;
 }
 
-function pickBestZeroShot(imageEmbedding, labels, labelEmbeddings, outsideEmbedding) {
-  if (!labels.length || labels.length !== labelEmbeddings.length) return null;
-  const [best, runnerUp] = labelEmbeddings.map((vector, index) => ({
-    name: labels[index],
-    score: dotProduct(imageEmbedding, vector),
-  })).sort((left, right) => right.score - left.score);
-  const outsideScore = outsideEmbedding ? dotProduct(imageEmbedding, outsideEmbedding) : 0;
-  const baseline = Math.max(runnerUp?.score ?? 0, outsideScore);
-  return best.score >= 0.22 && best.score - baseline >= 0.02 ? best.name : null;
+const MEDIUM_CANDIDATES = [
+  { name: 'Oil', prompt: 'an oil painting with rich visible brushstrokes on canvas' },
+  { name: 'Acrylic', prompt: 'an acrylic painting with crisp matte modern brushwork' },
+  { name: 'Watercolor', prompt: 'a delicate watercolor painting with translucent washes on paper' },
+  { name: 'Pastel', prompt: 'a soft pastel or chalk drawing with powdery texture' },
+  { name: 'Ink', prompt: 'a traditional ink wash painting or calligraphy artwork on paper' },
+  { name: 'Charcoal', prompt: 'a charcoal or graphite sketch drawing' },
+  { name: 'Mixed Media', prompt: 'a mixed media collage or experimental textured artwork' },
+];
+
+const MOOD_CANDIDATES = [
+  { key: 'mysterious', prompt: 'a mysterious nocturnal dark atmospheric painting' },
+  { key: 'dramatic', prompt: 'a dramatic intense emotional painting with strong contrast' },
+  { key: 'serene', prompt: 'a calm peaceful serene tranquil painting' },
+  { key: 'joyful', prompt: 'a warm joyful vibrant sunlit celebratory painting' },
+  { key: 'melancholic', prompt: 'a melancholic poetic nostalgic introspective painting' },
+  { key: 'energetic', prompt: 'a bold dynamic energetic expressive painting with movement' },
+];
+
+function rankSoftmax(imageEmbedding, items, embeddings, scale = 42) {
+  if (!items.length || items.length !== embeddings.length) return [];
+  const raw = embeddings.map((vec, i) => ({
+    item: items[i],
+    score: dotProduct(imageEmbedding, vec),
+  }));
+  const maxLogit = Math.max(...raw.map(r => r.score * scale));
+  const exps = raw.map(r => Math.exp(r.score * scale - maxLogit));
+  const sumExp = exps.reduce((a, b) => a + b, 0) || 1;
+  return raw
+    .map((r, i) => ({ ...r, prob: exps[i] / sumExp }))
+    .sort((a, b) => b.score - a.score);
+}
+
+async function analyzeVisualMetrics(imageBuffer, colors = []) {
+  try {
+    const img = sharp(imageBuffer);
+    const [meta, stats] = await Promise.all([img.metadata(), img.stats()]);
+    const w = meta.width || 1;
+    const h = meta.height || 1;
+    const ratio = w / h;
+    const orientation = ratio > 1.14 ? 'landscape' : ratio < 0.88 ? 'portrait' : 'square';
+    const aspectRatio = ratio > 1.6 ? '16:9' : ratio > 1.22 ? '4:3' : ratio >= 0.88 ? '1:1' : ratio >= 0.7 ? '3:4' : '9:16';
+
+    const [rChan, gChan, bChan] = stats.channels;
+    const r = rChan?.mean ?? 128;
+    const g = gChan?.mean ?? 128;
+    const b = bChan?.mean ?? 128;
+    const luminance = 0.299 * r + 0.587 * g + 0.114 * b;
+    const stdLum = 0.299 * (rChan?.stdev ?? 45) + 0.587 * (gChan?.stdev ?? 45) + 0.114 * (bChan?.stdev ?? 45);
+
+    const lighting = luminance < 98 ? 'low_key' : luminance > 172 ? 'high_key' : 'balanced';
+    const contrast = stdLum > 60 ? 'high' : stdLum < 38 ? 'soft' : 'moderate';
+
+    // Determine color tone from extracted palette saturation & warmth
+    const rgbList = colors.map(rgb).filter(Boolean);
+    let avgSat = 0;
+    let warmDiff = r - b;
+    if (rgbList.length) {
+      let satSum = 0;
+      let wSum = 0;
+      for (const [cr, cg, cb] of rgbList) {
+        const mx = Math.max(cr, cg, cb);
+        const mn = Math.min(cr, cg, cb);
+        satSum += mx === 0 ? 0 : (mx - mn) / mx;
+        wSum += cr - cb;
+      }
+      avgSat = satSum / rgbList.length;
+      warmDiff = wSum / rgbList.length;
+    }
+    const tone = avgSat < 0.16 ? 'monochrome' : warmDiff > 14 ? 'warm' : warmDiff < -12 ? 'cool' : 'neutral';
+
+    return { orientation, aspectRatio, tone, lighting, contrast };
+  } catch {
+    return null;
+  }
 }
 
 async function getTaxonomy() {
@@ -51,17 +117,55 @@ async function classifyWithClip(imageEmbedding) {
   const { styles, categories } = await getTaxonomy();
   const stylePrompts = styles.map(name => `a fine art painting in the ${name} style`);
   const categoryPrompts = categories.map(name => `a ${name} painting`);
-  const allPrompts = [...stylePrompts, ...categoryPrompts];
-  if (!allPrompts.length) return { style: null, category: null, confidence: null };
+  const mediumPrompts = MEDIUM_CANDIDATES.map(m => m.prompt);
+  const moodPrompts = MOOD_CANDIDATES.map(m => m.prompt);
 
-  const allEmbeddings = await embedTexts([...allPrompts, 'an ordinary photograph or a non-art image'], { localOnly: true });
+  const allPrompts = [
+    ...stylePrompts,
+    ...categoryPrompts,
+    ...mediumPrompts,
+    ...moodPrompts,
+    'an ordinary casual smartphone selfie or street snapshot',
+  ];
+  if (allPrompts.length <= 1) {
+    return { style: null, category: null, medium: null, mood: null, styleBreakdown: [] };
+  }
+
+  const allEmbeddings = await embedTexts(allPrompts, { localOnly: true });
+  let offset = 0;
+  const styleEmbeddings = allEmbeddings.slice(offset, offset + stylePrompts.length);
+  offset += stylePrompts.length;
+  const categoryEmbeddings = allEmbeddings.slice(offset, offset + categoryPrompts.length);
+  offset += categoryPrompts.length;
+  const mediumEmbeddings = allEmbeddings.slice(offset, offset + mediumPrompts.length);
+  offset += mediumPrompts.length;
+  const moodEmbeddings = allEmbeddings.slice(offset, offset + moodPrompts.length);
   const outside = allEmbeddings.at(-1);
-  const styleEmbeddings = allEmbeddings.slice(0, stylePrompts.length);
-  const categoryEmbeddings = allEmbeddings.slice(stylePrompts.length, -1);
+
+  const rankedStyles = rankSoftmax(imageEmbedding, styles, styleEmbeddings, 42);
+  const rankedCategories = rankSoftmax(imageEmbedding, categories, categoryEmbeddings, 42);
+  const rankedMedia = rankSoftmax(imageEmbedding, MEDIUM_CANDIDATES.map(m => m.name), mediumEmbeddings, 40);
+  const rankedMoods = rankSoftmax(imageEmbedding, MOOD_CANDIDATES.map(m => m.key), moodEmbeddings, 40);
+
+  const outsideScore = outside ? dotProduct(imageEmbedding, outside) : 0;
+  const isLikelyNonArt = rankedStyles[0] && outsideScore > rankedStyles[0].score + 0.035;
+
+  // Build normalized Top 3 style breakdown summing to 100%
+  const top3Raw = rankedStyles.slice(0, 3);
+  const top3Sum = top3Raw.reduce((s, x) => s + x.prob, 0) || 1;
+  const styleBreakdown = isLikelyNonArt ? [] : top3Raw.map((entry, idx) => ({
+    name: entry.item,
+    percent: idx === top3Raw.length - 1
+      ? Math.max(1, 100 - top3Raw.slice(0, -1).reduce((acc, e) => acc + Math.round((e.prob / top3Sum) * 100), 0))
+      : Math.round((entry.prob / top3Sum) * 100),
+  }));
 
   return {
-    style: pickBestZeroShot(imageEmbedding, styles, styleEmbeddings, outside),
-    category: pickBestZeroShot(imageEmbedding, categories, categoryEmbeddings, outside),
+    style: isLikelyNonArt ? null : (rankedStyles[0]?.item ?? null),
+    category: isLikelyNonArt ? null : (rankedCategories[0]?.item ?? null),
+    medium: isLikelyNonArt ? null : (rankedMedia[0]?.item ?? null),
+    mood: rankedMoods[0]?.item ?? null,
+    styleBreakdown,
   };
 }
 
@@ -148,8 +252,14 @@ async function recommendByEmbedding(imageEmbedding, userId) {
   });
   const currentImages = new Map(available.map(item => [item.id, item.imageUrl]));
   const currentMatches = matches.filter(match => currentImages.get(match.id) === match.imageUrl).slice(0, 6);
+  const scoreById = new Map(currentMatches.map(match => [
+    match.id,
+    Math.round(Math.min(99, Math.max(48, match.score * 100))),
+  ]));
   const recommendations = await loadRecommendations(currentMatches.map(match => match.id), userId);
-  return recommendations.filter(painting => currentImages.get(painting.id) === painting.imageUrl);
+  return recommendations
+    .filter(painting => currentImages.get(painting.id) === painting.imageUrl)
+    .map(painting => ({ ...painting, matchScore: scoreById.get(painting.id) ?? null }));
 }
 
 async function loadRecommendations(ids, userId) {
@@ -181,6 +291,10 @@ function normalizeHistory(item) {
     hasImage: Boolean(data.asset || item.imageUrl),
     style: isV2 ? item.detectedStyle : null,
     category: isRecognized ? item.detectedCategory : null,
+    medium: isV2 ? (data.medium ?? null) : null,
+    mood: isV2 ? (data.mood ?? null) : null,
+    styleBreakdown: isV2 && Array.isArray(data.styleBreakdown) ? data.styleBreakdown : [],
+    composition: isV2 ? (data.composition ?? null) : null,
     confidence: isV2 ? item.confidence : null,
     colors: Array.isArray(data.colors) ? data.colors.filter(color => typeof color === 'string' && rgb(color)) : [],
     analysisStatus: isRecognized ? data.analysisStatus : 'legacy',
@@ -200,8 +314,12 @@ export const recognitionService = {
   async analyze(buffer, userId) {
     const image = await prepareImage(buffer);
     const colors = await extractDominantColors(image);
+    const compositionPromise = analyzeVisualMetrics(image, colors);
     let style = null;
     let category = null;
+    let medium = null;
+    let mood = null;
+    let styleBreakdown = [];
     let analysisStatus = 'palette-only';
     const pixels = colors.length ? new Uint8Array(await prepareVisualPixels(image)) : null;
 
@@ -224,7 +342,10 @@ export const recognitionService = {
         const clipClass = await classifyWithClip(imageEmbedding);
         style = clipClass.style;
         category = clipClass.category;
-        if (style || category) analysisStatus = 'category-hint';
+        medium = clipClass.medium;
+        mood = clipClass.mood;
+        styleBreakdown = clipClass.styleBreakdown || [];
+        if (style || category || medium) analysisStatus = 'category-hint';
       } catch (error) {
         console.warn('CLIP zero-shot classification unavailable:', error.message);
       }
@@ -240,7 +361,7 @@ export const recognitionService = {
       }
     }
 
-    let recommendations = await visualPromise;
+    let [recommendations, composition] = await Promise.all([visualPromise, compositionPromise]);
     const recommendationMode = recommendations.length ? 'visual' : 'palette';
     if (recommendationMode === 'visual' && analysisStatus === 'palette-only') analysisStatus = 'visual-matching';
     let recommendationsAvailable = true;
@@ -254,7 +375,8 @@ export const recognitionService = {
     }
 
     const result = {
-      style, category, confidence: null, colors, analysisStatus, recommendationMode, recommendationsAvailable, recommendations,
+      style, category, medium, mood, styleBreakdown, composition, confidence: null,
+      colors, analysisStatus, recommendationMode, recommendationsAvailable, recommendations,
       id: null, hasImage: false, createdAt: new Date(),
     };
 
@@ -270,7 +392,8 @@ export const recognitionService = {
             detectedCategory: category,
             confidence: null,
             dominantColors: {
-              asset, colors, analysisStatus, recommendationMode, recommendationsAvailable, classifier: CLASSIFIER_VERSION,
+              asset, colors, medium, mood, styleBreakdown, composition,
+              analysisStatus, recommendationMode, recommendationsAvailable, classifier: CLASSIFIER_VERSION,
               recommendationIds: recommendations.map(item => item.id),
             },
           },

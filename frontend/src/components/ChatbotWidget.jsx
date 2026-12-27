@@ -9,6 +9,7 @@ export default function ChatbotWidget() {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
+  const [providerStatus, setProviderStatus] = useState(null);
   const endRef = useRef(null);
 
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [messages, open]);
@@ -24,11 +25,14 @@ export default function ChatbotWidget() {
     setInput('');
     setBusy(true);
     try {
-      const history = [greeting, ...next].filter((m) => m.role !== 'system').slice(-8);
-      const { reply } = await chatbotApi.send(text, history);
-      setMessages((m) => [...m, { role: 'assistant', content: reply }]);
-    } catch (e) {
-      setMessages((m) => [...m, { role: 'assistant', content: `${e.message}` }]);
+      const history = messages.filter((m) => !m.localOnly).slice(-8)
+        .map(({ role, content }) => ({ role, content }));
+      const { reply, fallback } = await chatbotApi.send(text, history);
+      setProviderStatus(fallback ? 'offline' : 'online');
+      setMessages((m) => [...m, { role: 'assistant', content: reply, localOnly: fallback }]);
+    } catch {
+      setProviderStatus('offline');
+      setMessages((m) => [...m, { role: 'assistant', content: t('chatbot_unavailable'), localOnly: true }]);
     } finally {
       setBusy(false);
     }
@@ -62,7 +66,11 @@ export default function ChatbotWidget() {
                 <div className="chatbot-panel__eyebrow">Aurelis</div>
                 <div className="chatbot-panel__title">{t('chatbot_title')}</div>
               </div>
-              <span className="chatbot-panel__status">{t('chatbot_online')}</span>
+              {providerStatus && (
+                <span className={`chatbot-panel__status chatbot-panel__status--${providerStatus}`} role="status">
+                  {t(providerStatus === 'online' ? 'chatbot_online' : 'chatbot_offline')}
+                </span>
+              )}
             </div>
 
             <div className="chatbot-panel__messages">
@@ -81,6 +89,7 @@ export default function ChatbotWidget() {
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && send()}
                 placeholder={t('chatbot_placeholder')}
+                maxLength={1000}
               />
               <button onClick={send} disabled={busy}>{t('chatbot_send')}</button>
             </div>

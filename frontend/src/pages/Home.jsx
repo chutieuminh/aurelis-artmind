@@ -1,11 +1,15 @@
-import { memo, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { gsap } from 'gsap';
 import BrandLogo from '../components/BrandLogo.jsx';
 import { useHomeShowcaseData } from '../components/home/useHomeShowcaseData.js';
 import PaintingCard from '../components/PaintingCard.jsx';
 import MasonryGrid from '../components/MasonryGrid.jsx';
+
+function heroThumb(url) {
+  if (!url || !url.includes('res.cloudinary.com') || !url.includes('/upload/')) return url;
+  return url.replace('/upload/', '/upload/f_auto,q_auto,c_limit,w_360/');
+}
 
 const HeroRotatingTitle = memo(function HeroRotatingTitle({ line1, themes }) {
   const [themeIdx, setThemeIdx] = useState(0);
@@ -45,7 +49,6 @@ export default function Home() {
   const { t } = useTranslation();
   const { paintings, movements } = useHomeShowcaseData();
   const [selectedStyle, setSelectedStyle] = useState('');
-  const heroRef = useRef(null);
 
   const heroThemes = useMemo(
     () => [
@@ -56,19 +59,6 @@ export default function Home() {
     ],
     [t]
   );
-
-  // One-shot lightweight entrance on mount
-  useEffect(() => {
-    if (!heroRef.current) return undefined;
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        '.pin-hero__reveal',
-        { y: 14, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.45, stagger: 0.06, ease: 'power2.out' }
-      );
-    }, heroRef);
-    return () => ctx.revert();
-  }, []);
 
   // Split 10 paintings across 5 staggered columns for the Pinterest Hero Wall
   const heroColumns = useMemo(() => {
@@ -90,7 +80,7 @@ export default function Home() {
   return (
     <div className="home-page">
       {/* 1. Pinterest-Style Masonry Hero */}
-      <section ref={heroRef} className="pin-hero" aria-label="Aurelis Discovery Hero">
+      <section className="pin-hero" aria-label="Aurelis Discovery Hero">
         <div className="pin-hero__header">
           <div className="museum-eyebrow pin-hero__reveal">
             <BrandLogo variant="mark" size={18} />
@@ -135,7 +125,7 @@ export default function Home() {
                       aria-label={painting.title}
                     >
                       <img
-                        src={painting.thumbnailUrl || painting.imageUrl}
+                        src={heroThumb(painting.thumbnailUrl || painting.imageUrl)}
                         alt={painting.title}
                         loading="lazy"
                         decoding="async"

@@ -1,4 +1,5 @@
 import { db } from '../../config/database.js';
+import { query } from '../../config/database/connection.js';
 import { ApiError } from '../../utils/ApiError.js';
 import { uniqueSlug } from '../../utils/slug.js';
 import { extractDominantColors } from '../recognition/colorExtractor.js';
@@ -315,6 +316,10 @@ export const paintingService = {
 
   async update(id, data) {
     const nextData = sanitizePaintingData(data);
+    if (['title', 'description', 'artistId', 'styleId', 'medium', 'surface', 'year'].some(field => field in nextData)
+      && !('aiSummary' in nextData)) {
+      nextData.aiSummary = null;
+    }
     if (!hasPalette(nextData.dominantColors) && nextData.imageUrl) {
       const dominantColors = await deriveDominantColorsFromUrl(nextData.imageUrl);
       if (hasPalette(dominantColors)) nextData.dominantColors = dominantColors;
@@ -330,7 +335,15 @@ export const paintingService = {
     await db.painting.delete({ where: { id } });
   },
 
-  async saveAiSummary(id, summary) {
-    return db.painting.update({ where: { id }, data: { aiSummary: summary } });
+  async saveAiSummary(id, lang, { fingerprint, text }) {
+    return query(
+      `UPDATE paintings
+       SET translations = JSON_SET(
+         COALESCE(translations, JSON_OBJECT()), '$.aiSummaries',
+         JSON_SET(COALESCE(JSON_EXTRACT(translations, '$.aiSummaries'), JSON_OBJECT()),
+           ?, JSON_OBJECT('fingerprint', ?, 'text', ?)))
+       WHERE id = ?`,
+      [`$.${lang}`, fingerprint, text, id],
+    );
   },
 };

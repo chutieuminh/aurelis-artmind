@@ -56,7 +56,12 @@ export async function demoAdapter(config){
  let m=path.match(/^\/paintings\/([^/]+)\/(similar|ai-summary)$/);
  if(m){
   const selected=find(decodeURIComponent(m[1]));if(!selected)fail(config,'Không tìm thấy tác phẩm.',404);
-  if(m[2]==='ai-summary'){if(!selected.aiSummary)fail(config,'Bản demo chưa có tóm tắt AI lưu sẵn.');return ok(config,{summary:selected.aiSummary,cached:true});}
+  if(m[2]==='ai-summary'){
+   const language=q.lang==='vi'?'vi':'en';
+   const summary=selected.translations?.aiSummaries?.[language]?.text||(language==='en'?selected.aiSummary:null);
+   if(!summary)fail(config,'Bản demo chưa có tóm tắt AI lưu sẵn cho ngôn ngữ này.');
+   return ok(config,{summary,cached:true,language});
+  }
   const similar=paintings.filter(p=>p.id!==selected.id&&(p.categoryId===selected.categoryId||(selected.styleId!=null&&p.styleId===selected.styleId)));
   return ok(config,order(similar,'trending').slice(0,6));
  }

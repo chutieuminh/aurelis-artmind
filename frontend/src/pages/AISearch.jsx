@@ -58,7 +58,7 @@ export default function AISearch() {
   }, [activeQuery]);
 
   const search = useQuery({
-    queryKey: ['ai-search', 'results', activeQuery],
+    queryKey: ['ai-search', 'results', activeQuery, isVi ? 'vi' : 'en'],
     queryFn: ({ signal }) => searchApi.nl(activeQuery, { limit: 12 }, signal),
     enabled: activeQuery.length >= 2,
     retry: false,
@@ -175,6 +175,10 @@ export default function AISearch() {
             </div>
           </div>
         </motion.div>
+
+        {result?.meta?.parser === 'fallback' && (
+          <p className="muted" role="status">{t('ai_search_parser_fallback')}</p>
+        )}
 
         {result && (
           <motion.div
