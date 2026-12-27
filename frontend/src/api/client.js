@@ -3,6 +3,7 @@ import { demoAdapter } from './demoAdapter.js';
 const demo = import.meta.env.VITE_DEMO_MODE === 'true';
 import { store } from '../app/store.js';
 import { setAccessToken, logout } from '../features/auth/authSlice.js';
+import i18n, { normalizeLanguage } from '../i18n';
 
 export const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || '/api',
@@ -11,8 +12,12 @@ export const api = axios.create({
   ...(demo ? { adapter: demoAdapter } : {}),
 });
 
-// Attach the access token to every request.
+// Attach the access token and active UI language to every request.
 api.interceptors.request.use((config) => {
+  const lang = normalizeLanguage(i18n.resolvedLanguage || i18n.language);
+  config.headers = config.headers || {};
+  config.headers['Accept-Language'] = lang;
+  config.headers['X-Lang'] = lang;
   if (demo) return config;
   const { accessToken: token, user } = store.getState().auth;
   config._sessionUserId ??= user?.id ?? null;

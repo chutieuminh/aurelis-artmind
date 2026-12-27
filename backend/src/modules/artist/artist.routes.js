@@ -7,6 +7,7 @@ import { uniqueSlug } from '../../utils/slug.js';
 import { requireAuth, requireAdmin } from '../../middleware/auth.js';
 import { validate } from '../../middleware/validate.js';
 import { getPagination, buildMeta } from '../../utils/pagination.js';
+import { buildArtistTranslations, getRequestLang, localizeArtist } from '../../utils/i18n.js';
 
 const router = Router();
 
@@ -47,6 +48,7 @@ function cleanArtistData(data) {
 }
 
 router.get('/', asyncHandler(async (req, res) => {
+  const lang = getRequestLang(req);
   const { page, limit, skip, take } = getPagination(req.query, 20);
   const [items, total] = await Promise.all([
     db.artist.findMany({
@@ -55,11 +57,12 @@ router.get('/', asyncHandler(async (req, res) => {
     }),
     db.artist.count(),
   ]);
-  res.json({ success: true, data: items, meta: buildMeta(page, limit, total) });
+  res.json({ success: true, data: items.map((a) => localizeArtist(a, lang)), meta: buildMeta(page, limit, total) });
 }));
 
 // Popular artists ranked by aggregate views across their paintings.
-router.get('/popular', asyncHandler(async (_req, res) => {
+router.get('/popular', asyncHandler(async (req, res) => {
+  const lang = getRequestLang(req);
   const rows = await db.painting.groupBy({
     by: ['artistId'],
     _sum: { viewCount: true },
@@ -69,30 +72,38 @@ router.get('/popular', asyncHandler(async (_req, res) => {
   const artists = await db.artist.findMany({
     where: { id: { in: rows.map((r) => r.artistId) } },
   });
-  const byId = new Map(artists.map((a) => [a.id, a]));
+  const byId = new Map(artists.map((a) => [a.id, localizeArtist(a, lang)]));
   const data = rows.map((r) => ({ ...byId.get(r.artistId), totalViews: r._sum.viewCount || 0 }));
   res.json({ success: true, data });
 }));
 
 router.get('/:slug', asyncHandler(async (req, res) => {
+  const lang = getRequestLang(req);
   const artist = await db.artist.findUnique({
     where: { slug: req.params.slug },
     include: { paintings: { include: { category: true, style: true } } },
   });
   if (!artist) throw ApiError.notFound('Artist not found');
-  res.json({ success: true, data: artist });
+  res.json({ success: true, data: localizeArtist(artist, lang) });
 }));
 
 router.post('/', requireAuth, requireAdmin, validate(bodySchema), asyncHandler(async (req, res) => {
   const clean = cleanArtistData(req.body);
   const slug = await uniqueSlug(clean.name, (s) =>
     db.artist.findUnique({ where: { slug: s } }).then(Boolean));
-  const artist = await db.artist.create({ data: { ...clean, slug } });
+  const translations = await buildArtistTranslations(clean);
+  const artist = await db.artist.create({ data: { ...clean, slug, translations } });
   res.status(201).json({ success: true, data: artist });
 }));
 
 router.patch('/:id', requireAuth, requireAdmin, validate(updateSchema), asyncHandler(async (req, res) => {
-  const artist = await db.artist.update({ where: { id: Number(req.params.id) }, data: cleanArtistData(req.body) });
+  const id = Number(req.params.id);
+  const clean = cleanArtistData(req.body);
+  if ('bio' in clean || 'nationality' in clean) {
+    const current = await db.artist.findUnique({ where: { id }, select: { translations: true } });
+    clean.translations = await buildArtistTranslations(clean, current?.translations);
+  }
+  const artist = await db.artist.update({ where: { id }, data: clean });
   res.json({ success: true, data: artist });
 }));
 

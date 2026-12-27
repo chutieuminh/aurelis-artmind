@@ -15,8 +15,9 @@ export const models = {
     fields: {
       id: 'id', name: 'name', slug: 'slug', nationality: 'nationality',
       bornYear: 'born_year', diedYear: 'died_year', bio: 'bio',
-      portraitUrl: 'portrait_url', createdAt: 'created_at',
+      portraitUrl: 'portrait_url', translations: 'translations', createdAt: 'created_at',
     },
+    json: ['translations'],
     relations: {
       paintings: { model: 'painting', local: 'id', foreign: 'artistId', many: true },
     },
@@ -42,11 +43,11 @@ export const models = {
       imageUrl: 'image_url', thumbnailUrl: 'thumbnail_url', artistId: 'artist_id',
       categoryId: 'category_id', styleId: 'style_id', year: 'year', medium: 'medium',
       surface: 'surface', widthCm: 'width_cm', heightCm: 'height_cm', price: 'price',
-      dominantColors: 'dominant_colors', aiSummary: 'ai_summary',
+      dominantColors: 'dominant_colors', aiSummary: 'ai_summary', translations: 'translations',
       viewCount: 'view_count', trendingScore: 'trending_score', featured: 'featured',
       uploadedById: 'uploaded_by_id', createdAt: 'created_at', updatedAt: 'updated_at',
     },
-    json: ['dominantColors'],
+    json: ['dominantColors', 'translations'],
     relations: {
       artist: { model: 'artist', local: 'artistId', foreign: 'id' },
       category: { model: 'category', local: 'categoryId', foreign: 'id' },

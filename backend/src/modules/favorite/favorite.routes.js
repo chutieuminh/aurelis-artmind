@@ -4,6 +4,7 @@ import { asyncHandler } from '../../utils/asyncHandler.js';
 import { ApiError } from '../../utils/ApiError.js';
 import { requireAuth, requireUser } from '../../middleware/auth.js';
 import { recommendationService } from '../recommendation/recommendation.service.js';
+import { getRequestLang, localizePainting } from '../../utils/i18n.js';
 
 const router = Router();
 router.use(requireAuth);
@@ -17,12 +18,13 @@ const publicPaintingWhere = {
 };
 
 router.get('/', asyncHandler(async (req, res) => {
+  const lang = getRequestLang(req);
   const favorites = await db.favorite.findMany({
     where: { userId: req.user.id, painting: publicPaintingWhere },
     orderBy: { createdAt: 'desc' },
     include: { painting: { include: { artist: true, style: true, category: true } } },
   });
-  res.json({ success: true, data: favorites.map((f) => ({ ...f.painting, isFavorited: true })) });
+  res.json({ success: true, data: favorites.map((f) => ({ ...localizePainting(f.painting, lang), isFavorited: true })) });
 }));
 
 // Toggle: favourite if absent, un-favourite if present. Recompute recs async.

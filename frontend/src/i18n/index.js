@@ -3,15 +3,12 @@ import { initReactI18next } from 'react-i18next';
 
 import vi from '../locales/vi.json';
 import en from '../locales/en.json';
-import fr from '../locales/fr.json';
-import ja from '../locales/ja.json';
-import ko from '../locales/ko.json';
 
-export const SUPPORTED_LANGUAGES = ['vi', 'en', 'fr', 'ja', 'ko'];
+export const SUPPORTED_LANGUAGES = ['vi', 'en'];
 
 export function normalizeLanguage(raw) {
   const code = String(raw || '').split('-')[0].toLowerCase();
-  return SUPPORTED_LANGUAGES.includes(code) ? code : 'vi';
+  return code === 'en' ? 'en' : 'vi';
 }
 
 function getInitialLanguage() {
@@ -32,9 +29,6 @@ i18n
     resources: {
       vi: { translation: vi },
       en: { translation: en },
-      fr: { translation: fr },
-      ja: { translation: ja },
-      ko: { translation: ko },
     },
     lng: initialLng,
     fallbackLng: 'en',

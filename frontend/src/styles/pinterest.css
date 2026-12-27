@@ -164,8 +164,7 @@
   color: #847b70;
 }
 
-.pin-search-bar__clear,
-.pin-search-bar__lens {
+.pin-search-bar__clear {
   width: 36px;
   height: 36px;
   border-radius: 50%;
@@ -180,8 +179,7 @@
   transition: background 0.18s ease, color 0.18s ease;
 }
 
-.pin-search-bar__clear:hover,
-.pin-search-bar__lens:hover {
+.pin-search-bar__clear:hover {
   background: rgba(158, 120, 56, 0.14);
   color: var(--navy);
 }
@@ -191,36 +189,6 @@
   align-items: center;
   gap: 10px;
   flex-shrink: 0;
-}
-
-.pin-lang-pill {
-  position: relative;
-  height: 42px;
-  padding: 0 12px;
-  border-radius: 999px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: #ffffff;
-  border: 1px solid #ddd5c7;
-  color: var(--dark-gray);
-  font-size: 0.78rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: border-color 0.2s ease;
-}
-
-.pin-lang-pill:hover {
-  border-color: var(--navy);
-}
-
-.pin-lang-pill select {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  cursor: pointer;
 }
 
 .pin-avatar-pill {
@@ -896,11 +864,6 @@
     height: 38px;
   }
 
-  .pin-lang-pill {
-    height: 38px;
-    padding: 0 9px;
-  }
-
   .pin-login-pill {
     height: 38px;
     padding: 0 14px;
@@ -1059,11 +1022,6 @@
   padding: 10px 14px;
   gap: 10px;
   min-height: 54px;
-}
-
-.ai-search-box > svg {
-  margin-top: 0;
-  flex-shrink: 0;
 }
 
 .ai-search-input {
@@ -1228,6 +1186,334 @@
   }
 }
 
+/* 1-Tap VI | EN Segmented Pill Language Switcher */
+.pin-lang-switch {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  height: 40px;
+  border-radius: 999px;
+  background: #efeae0;
+  border: 1px solid #ddd5c7;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.pin-lang-switch__btn {
+  height: 32px;
+  min-width: 38px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #5c5347;
+  font-family: var(--font-body);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.pin-lang-switch__btn:hover {
+  color: #1c1917;
+}
+
+.pin-lang-switch__btn.is-active {
+  background: #ffffff;
+  color: #1c1917;
+  box-shadow: 0 1px 4px rgba(28, 25, 23, 0.12);
+}
+
+@media (max-width: 600px) {
+  .pin-lang-switch {
+    height: 36px;
+    padding: 2px;
+  }
+
+  .pin-lang-switch__btn {
+    height: 30px;
+    min-width: 32px;
+    padding: 0 8px;
+    font-size: 0.7rem;
+  }
+}
+
+/* AI Recognition — Symmetrical Desktop & Mobile Gallery Layout */
+.recognition-layout {
+  max-width: 1120px;
+  margin-inline: auto;
+  grid-template-columns: minmax(0, 1.05fr) minmax(320px, 0.95fr);
+  gap: 32px;
+  align-items: start;
+}
+
+.recognition-dropzone {
+  min-height: 360px;
+  background: #ffffff;
+}
+
+.recognition-dropzone img {
+  max-height: 460px;
+  background: #f7f4ee;
+}
+
+.recognition-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.recognition-actions .btn {
+  height: 44px;
+  min-height: 44px;
+  padding: 0 20px;
+  white-space: nowrap;
+}
+
+.recognition-similar-wrap {
+  max-width: 1160px;
+  margin-inline: auto;
+}
+
+.recognition-similar-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 20px;
+  margin-bottom: 22px;
+}
+
+.recognition-similar-head h2 {
+  margin: 0;
+}
+
+.recognition-similar-head p {
+  margin: 0;
+  font-size: 0.92rem;
+}
+
+.recognition-similar-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.recognition-art-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 20px;
+  background: #ffffff;
+  border: 1px solid #ddd5c7;
+  box-shadow: 0 6px 20px rgba(28, 25, 23, 0.04);
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.recognition-art-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(158, 120, 56, 0.5);
+  box-shadow: 0 14px 30px rgba(28, 25, 23, 0.08);
+}
+
+.recognition-art-card__media {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #efeae0;
+}
+
+.recognition-art-card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.35s ease;
+}
+
+.recognition-art-card:hover .recognition-art-card__media img {
+  transform: scale(1.03);
+}
+
+.recognition-art-card__badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(247, 244, 238, 0.92);
+  border: 1px solid rgba(221, 213, 199, 0.9);
+  color: #1c1917;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.recognition-art-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 0 4px;
+  flex: 1;
+}
+
+.recognition-art-card__title {
+  text-decoration: none;
+  color: inherit;
+}
+
+.recognition-art-card__title h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.3;
+  color: #1c1917;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.recognition-art-card__artist {
+  margin: 0;
+  font-size: 0.85rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.recognition-art-card__actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 40px;
+  gap: 8px;
+  align-items: center;
+  padding: 2px 2px 0;
+}
+
+.recognition-art-card__detail {
+  height: 40px;
+  min-height: 40px;
+  padding: 0 14px;
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  width: 100%;
+  justify-content: center;
+}
+
+.recognition-art-card__fav {
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  border: 1px solid #ddd5c7;
+  background: #faf7f2;
+  color: #4a433b;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.recognition-art-card__fav:hover {
+  border-color: var(--navy);
+  color: var(--navy);
+}
+
+.recognition-art-card__fav.is-active {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: #ffffff;
+}
+
+@media (max-width: 960px) {
+  .recognition-layout {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .recognition-similar-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
+@media (max-width: 600px) {
+  .recognition-dropzone {
+    min-height: 260px;
+  }
+
+  .recognition-result {
+    min-height: auto;
+    padding: 18px;
+  }
+
+  .recognition-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .recognition-actions .btn:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .recognition-similar-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .recognition-art-card {
+    padding: 8px;
+    border-radius: 16px;
+    gap: 8px;
+  }
+
+  .recognition-art-card__media {
+    border-radius: 12px;
+  }
+
+  .recognition-art-card__badge {
+    top: 6px;
+    left: 6px;
+    padding: 3px 8px;
+    font-size: 0.62rem;
+  }
+
+  .recognition-art-card__title h3 {
+    font-size: 0.92rem;
+  }
+
+  .recognition-art-card__artist {
+    font-size: 0.78rem;
+  }
+
+  .recognition-art-card__actions {
+    grid-template-columns: minmax(0, 1fr) 36px;
+    gap: 6px;
+  }
+
+  .recognition-art-card__detail {
+    height: 36px;
+    min-height: 36px;
+    padding: 0 8px;
+    font-size: 0.68rem;
+    letter-spacing: 0.04em;
+  }
+
+  .recognition-art-card__fav {
+    width: 36px;
+    height: 36px;
+  }
+}
+
 /* Prevent artist / view-count awkward multi-line wrapping in 2-col mobile masonry */
 @media (max-width: 720px) {
   .pin-card__artist {
@@ -1269,24 +1555,6 @@
    ========================================================================== */
 
 /* Global Top Scroll Progress Hairline */
-.pin-scroll-progress {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 2.5px;
-  z-index: 99;
-  pointer-events: none;
-}
-
-.pin-scroll-progress span {
-  display: block;
-  width: 100%;
-  height: 100%;
-  transform-origin: left center;
-  background: linear-gradient(90deg, #7d5d27, #9e7838, #d4af5f);
-}
-
 /* Shared-Layout Active Indicator for Left Rail */
 .pin-rail__btn.is-active {
   background: transparent;
@@ -1336,29 +1604,6 @@
 }
 
 /* Shared-Layout Active Pill for Home Style Filter Bar */
-.pin-pill--animated {
-  position: relative;
-  overflow: hidden;
-}
-
-.pin-pill--animated.is-active {
-  background: transparent;
-  border-color: #1c1917;
-  color: #fbf8f1;
-}
-
-.pin-pill__active-bg {
-  position: absolute;
-  inset: 0;
-  border-radius: 999px;
-  background: #1c1917;
-  z-index: 0;
-}
-
-.pin-pill__label {
-  position: relative;
-  z-index: 1;
-}
 
 /* Fast Non-Blocking Route Entrance */
 @keyframes pinRouteFade {

@@ -2,12 +2,39 @@ import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
-import { Search, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { paintingApi, searchApi } from '../api/endpoints.js';
 import PaintingCard from '../components/PaintingCard.jsx';
 import MasonryGrid from '../components/MasonryGrid.jsx';
 import PageHero from '../components/PageHero.jsx';
+
+const FILTER_LABELS_VI = {
+  category: 'Thể loại',
+  style: 'Phong cách',
+  artist: 'Họa sĩ',
+  color: 'Màu sắc',
+  surface: 'Chất liệu',
+  sort: 'Sắp xếp',
+  search: 'Từ khóa',
+  mode: 'Chế độ',
+};
+
+const FILTER_LABELS_EN = {
+  category: 'Category',
+  style: 'Style',
+  artist: 'Artist',
+  color: 'Color',
+  surface: 'Surface',
+  sort: 'Sort',
+  search: 'Keyword',
+  mode: 'Mode',
+};
+
+const MODE_LABELS = {
+  'clip-visual': { vi: 'Ngữ nghĩa hình ảnh CLIP', en: 'CLIP Visual' },
+  'clip-hybrid': { vi: 'Kết hợp SQL + CLIP', en: 'Hybrid SQL + CLIP' },
+};
 
 const FALLBACK_PROMPT_KEYS = [
   'ai_fallback_blue_abstract',
@@ -16,7 +43,8 @@ const FALLBACK_PROMPT_KEYS = [
 ];
 
 export default function AISearch() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const isVi = (i18n.resolvedLanguage || i18n.language || 'vi').startsWith('vi');
   const location = useLocation();
   const navigate = useNavigate();
   const activeQuery = useMemo(
@@ -73,7 +101,16 @@ export default function AISearch() {
   const result = activeQuery.length >= 2 ? search.data : null;
   const lastQuery = activeQuery;
   const filters = result?.meta?.parsedFilters || {};
-  const activeFilters = Object.entries(filters).filter(([, value]) => value);
+  const labelMap = isVi ? FILTER_LABELS_VI : FILTER_LABELS_EN;
+  const activeFilters = Object.entries(filters)
+    .filter(([key, value]) => value && key !== 'relaxedFrom')
+    .map(([key, value]) => {
+      const label = labelMap[key] || key;
+      const formattedValue = key === 'mode' && MODE_LABELS[value]
+        ? MODE_LABELS[value][isVi ? 'vi' : 'en']
+        : String(value);
+      return [key, label, formattedValue];
+    });
 
   return (
     <>
@@ -101,7 +138,6 @@ export default function AISearch() {
         >
           <form className="ai-search-form" onSubmit={(e) => { e.preventDefault(); run(); }}>
             <div className="ai-search-box">
-              <Search size={19} />
               <textarea
                 className="ai-search-input"
                 rows={1}
@@ -154,8 +190,8 @@ export default function AISearch() {
             <div className="ai-search-filter-list">
               {activeFilters.length === 0 ? (
                 <span className="muted">{t('searching_titles')}</span>
-              ) : activeFilters.map(([key, value]) => (
-                <span key={key} className="tag">{key}: {String(value)}</span>
+              ) : activeFilters.map(([key, label, value]) => (
+                <span key={key} className="tag">{label}: {value}</span>
               ))}
             </div>
           </motion.div>

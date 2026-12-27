@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
-import { X, Heart, ExternalLink } from 'lucide-react';
+import { X } from 'lucide-react';
 import { favoriteApi } from '../../api/endpoints.js';
 import { selectIsAdmin, selectIsAuthed } from '../../features/auth/authSlice.js';
 
@@ -114,8 +114,9 @@ export default function ArtworkDetailModal({ painting, onClose }) {
               <button
                 type="button"
                 onClick={handleToggleFavorite}
+                aria-pressed={authed ? liked : undefined}
                 disabled={favoriteMutation.isPending}
-                className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition"
+                className="inline-flex items-center rounded-full px-5 py-2.5 text-sm font-semibold transition"
                 style={{
                   background: liked ? '#1c1917' : 'transparent',
                   color: liked ? '#ebd08c' : '#9e7838',
@@ -123,16 +124,14 @@ export default function ArtworkDetailModal({ painting, onClose }) {
                   cursor: 'pointer',
                 }}
               >
-                <Heart size={16} fill={liked ? 'currentColor' : 'none'} />
                 <span>{liked ? t('favorited') : t('favorite')}</span>
               </button>
             )}
             <Link
               to={detailHref}
-              className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition"
+              className="inline-flex items-center rounded-full px-5 py-2.5 text-sm font-semibold transition"
               style={{ background: '#9e7838', color: '#fbf8f1' }}
             >
-              <ExternalLink size={16} />
               <span>{t('museum_view_full')}</span>
             </Link>
           </div>

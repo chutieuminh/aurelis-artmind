@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
+import { useQueryClient } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import {
-  ChevronDown,
   Compass,
   Heart,
   Home,
@@ -27,6 +27,7 @@ export default function Navbar() {
   const user = useSelector(selectUser);
   const isAdmin = useSelector(selectIsAdmin);
   const dispatch = useDispatch();
+  const queryClient = useQueryClient();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -55,8 +56,11 @@ export default function Navbar() {
     }
   };
 
-  const changeLanguage = (lang) => {
-    i18n.changeLanguage(normalizeLanguage(lang));
+  const changeLanguage = async (lang) => {
+    const next = normalizeLanguage(lang);
+    if (next === currentLang) return;
+    await i18n.changeLanguage(next);
+    queryClient.invalidateQueries();
   };
 
   const onSearchSubmit = (e) => {
@@ -214,32 +218,25 @@ export default function Navbar() {
               <X size={16} />
             </button>
           )}
-          <Link
-            to="/ai-recognition"
-            className="pin-search-bar__lens"
-            aria-label={t('recognition')}
-            title={t('recognition')}
-          >
-            <ScanLine size={18} />
-          </Link>
         </form>
 
         <div className="pin-topbar__actions">
-          <label className="pin-lang-pill" title="Language">
-            <span>{currentLang.toUpperCase()}</span>
-            <ChevronDown size={14} />
-            <select
-              value={currentLang}
-              onChange={(e) => changeLanguage(e.target.value)}
-              aria-label="Language"
-            >
-              <option value="vi">VI</option>
-              <option value="en">EN</option>
-              <option value="fr">FR</option>
-              <option value="ja">JA</option>
-              <option value="ko">KO</option>
-            </select>
-          </label>
+          <div className="pin-lang-switch" role="group" aria-label="Language">
+            {['vi', 'en'].map((code) => {
+              const active = currentLang === code;
+              return (
+                <button
+                  key={code}
+                  type="button"
+                  className={`pin-lang-switch__btn ${active ? 'is-active' : ''}`}
+                  aria-pressed={active}
+                  onClick={() => changeLanguage(code)}
+                >
+                  {code.toUpperCase()}
+                </button>
+              );
+            })}
+          </div>
 
           {user ? (
             <Link to={isAdmin ? '/admin/dashboard' : '/profile'} className="pin-avatar-pill">

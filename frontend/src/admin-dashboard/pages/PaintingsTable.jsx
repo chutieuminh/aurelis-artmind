@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
-import { CheckCircle2, Clock3, Eye, Pencil, Trash2, XCircle } from 'lucide-react';
+import { CheckCircle2, Eye, Pencil, Trash2, XCircle } from 'lucide-react';
 
 import { artistApi, categoryApi, paintingApi } from '../../api/endpoints';
 import DataTable from '../components/ui/DataTable';
@@ -277,7 +277,7 @@ function getReviewLabel(painting) {
 
 function ReviewStatus({ painting }) {
   if (isPendingUpload(painting)) {
-    return <StatusBadge variant="amber"><Clock3 size={12} /> Pending review</StatusBadge>;
+    return <StatusBadge variant="amber">Pending review</StatusBadge>;
   }
   return <StatusBadge variant={painting.featured ? 'emerald' : 'gray'}>{painting.featured ? 'Published' : 'Hidden'}</StatusBadge>;
 }

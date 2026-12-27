@@ -5,6 +5,19 @@ import { ApiError } from '../../utils/ApiError.js';
 import { requireAuth, requireUser } from '../../middleware/auth.js';
 import { upload } from '../../middleware/upload.js';
 import { aiLimiter } from '../../middleware/rateLimit.js';
+import { getRequestLang, localizePainting, translateCategoryName, translateStyleName } from '../../utils/i18n.js';
+
+function localizeRecognition(result, lang) {
+  if (!result) return result;
+  return {
+    ...result,
+    style: result.style ? translateStyleName(result.style, result.style, lang) : result.style,
+    category: result.category ? translateCategoryName(result.category, result.category, lang) : result.category,
+    recommendations: Array.isArray(result.recommendations)
+      ? result.recommendations.map((p) => localizePainting(p, lang))
+      : result.recommendations,
+  };
+}
 
 const router = Router();
 
@@ -26,9 +39,10 @@ router.param('id', parseId);
 
 router.post('/', requireSessionIfRequested, aiLimiter, upload.single('image'), asyncHandler(async (req, res) => {
   if (!req.file) throw ApiError.badRequest('No image uploaded (field name: "image")');
+  const lang = getRequestLang(req);
   const userId = req.user?.role === 'ADMIN' ? undefined : req.user?.id;
   const result = await recognitionService.analyze(req.file.buffer, userId);
-  res.json({ success: true, data: result });
+  res.json({ success: true, data: localizeRecognition(result, lang) });
 }));
 
 router.use('/history', requireAuth, requireUser, (_req, res, next) => {
@@ -37,13 +51,17 @@ router.use('/history', requireAuth, requireUser, (_req, res, next) => {
 });
 
 router.get('/history', asyncHandler(async (req, res) => {
-  res.json({ success: true, data: await recognitionService.history(req.user.id) });
+  const lang = getRequestLang(req);
+  const items = await recognitionService.history(req.user.id);
+  res.json({ success: true, data: items.map((item) => localizeRecognition(item, lang)) });
 }));
 
 router.get('/history/:id', asyncHandler(async (req, res) => {
+  const lang = getRequestLang(req);
+  const item = await recognitionService.getHistoryItem(req.user.id, req.recognitionId);
   res.json({
     success: true,
-    data: await recognitionService.getHistoryItem(req.user.id, req.recognitionId),
+    data: localizeRecognition(item, lang),
   });
 }));
 

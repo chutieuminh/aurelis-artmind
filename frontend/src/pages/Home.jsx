@@ -2,7 +2,7 @@ import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { gsap } from 'gsap';
-import { ArrowRight, Compass, ScanLine, Sparkles } from 'lucide-react';
+import BrandLogo from '../components/BrandLogo.jsx';
 import { useHomeShowcaseData } from '../components/home/useHomeShowcaseData.js';
 import PaintingCard from '../components/PaintingCard.jsx';
 import MasonryGrid from '../components/MasonryGrid.jsx';
@@ -93,7 +93,7 @@ export default function Home() {
       <section ref={heroRef} className="pin-hero" aria-label="Aurelis Discovery Hero">
         <div className="pin-hero__header">
           <div className="museum-eyebrow pin-hero__reveal">
-            <Sparkles size={14} />
+            <BrandLogo variant="mark" size={18} />
             <span>{t('home_hero_eyebrow')}</span>
           </div>
 
@@ -104,14 +104,11 @@ export default function Home() {
           <div className="pin-hero__actions pin-hero__reveal">
             <a href="#discovery-feed" className="pin-hero__cta pin-hero__cta--primary">
               <span>{t('home_cta_explore')}</span>
-              <ArrowRight size={16} />
             </a>
             <Link to="/virtual-gallery" className="pin-hero__cta pin-hero__cta--secondary">
-              <Compass size={16} />
               <span>{t('home_cta_museum')}</span>
             </Link>
             <Link to="/ai-recognition" className="pin-hero__cta pin-hero__cta--secondary">
-              <ScanLine size={16} />
               <span>{t('recognition')}</span>
             </Link>
           </div>
@@ -211,7 +208,6 @@ export default function Home() {
         <div className="center" style={{ marginTop: 40 }}>
           <Link to="/gallery" className="pin-hero__cta pin-hero__cta--secondary">
             <span>{t('home_view_all')}</span>
-            <ArrowRight size={16} />
           </Link>
         </div>
       </section>

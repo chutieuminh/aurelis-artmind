@@ -1,14 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import {
-  ArrowLeft,
-  ChevronLeft,
-  ChevronRight,
-  Compass,
-  Eye,
-  Pause,
-  Play,
-} from 'lucide-react';
+import { ChevronLeft, ChevronRight, Eye } from 'lucide-react';
 
 export default function GalleryControlsOverlay({
   entered,
@@ -41,14 +33,13 @@ export default function GalleryControlsOverlay({
         <div className="absolute left-4 top-4 z-20 flex flex-col items-start gap-2">
           <Link
             to="/gallery"
-            className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold uppercase tracking-[0.12em] transition"
+            className="inline-flex items-center rounded-full px-4 py-2 text-xs font-semibold uppercase tracking-[0.12em] transition"
             style={{
               background: 'rgba(28, 25, 23, 0.86)',
               border: '1px solid rgba(196, 154, 82, 0.42)',
               color: '#f7f4ee',
             }}
           >
-            <ArrowLeft size={14} />
             <span>{t('museum_exit')}</span>
           </Link>
 
@@ -109,7 +100,7 @@ export default function GalleryControlsOverlay({
               <button
                 type="button"
                 onClick={onToggleTour}
-                className="inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-xs font-semibold uppercase tracking-[0.1em] transition"
+                className="inline-flex h-9 items-center rounded-full px-4 text-xs font-semibold uppercase tracking-[0.1em] transition"
                 style={{
                   background: tourPlaying ? '#ebd08c' : '#9e7838',
                   color: tourPlaying ? '#1c1917' : '#fbf8f1',
@@ -117,7 +108,6 @@ export default function GalleryControlsOverlay({
                   cursor: 'pointer',
                 }}
               >
-                {tourPlaying ? <Pause size={14} /> : <Play size={14} />}
                 <span>{tourPlaying ? t('museum_pause_tour') : t('museum_start_tour')}</span>
               </button>
 
@@ -141,7 +131,8 @@ export default function GalleryControlsOverlay({
                 <button
                   type="button"
                   onClick={onInspectActive}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold transition"
+                  aria-label={t('museum_inspect')}
+                  className="inline-flex h-9 items-center rounded-full px-3.5 text-xs font-semibold transition"
                   style={{
                     background: 'rgba(247, 244, 238, 0.12)',
                     border: '1px solid rgba(247, 244, 238, 0.3)',
@@ -149,7 +140,7 @@ export default function GalleryControlsOverlay({
                     cursor: 'pointer',
                   }}
                 >
-                  <Eye size={14} />
+                  <Eye size={14} className="sm:hidden" />
                   <span className="hidden sm:inline">{t('museum_inspect')}</span>
                 </button>
               )}
@@ -194,7 +185,7 @@ export default function GalleryControlsOverlay({
               <button
                 type="button"
                 onClick={onEnterFree}
-                className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full px-6 text-xs font-semibold uppercase tracking-[0.14em] transition"
+                className="inline-flex min-h-[52px] items-center justify-center rounded-full px-6 text-xs font-semibold uppercase tracking-[0.14em] transition"
                 style={{
                   background: 'linear-gradient(135deg, #9e7838 0%, #7d5d27 100%)',
                   color: '#fbf8f1',
@@ -202,14 +193,13 @@ export default function GalleryControlsOverlay({
                   cursor: 'pointer',
                 }}
               >
-                <Compass size={15} />
                 <span>{t('museum_free_walk')}</span>
               </button>
 
               <button
                 type="button"
                 onClick={onStartTour}
-                className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full px-6 text-xs font-semibold uppercase tracking-[0.14em] transition"
+                className="inline-flex min-h-[52px] items-center justify-center rounded-full px-6 text-xs font-semibold uppercase tracking-[0.14em] transition"
                 style={{
                   background: '#ffffff',
                   border: '1px solid rgba(158, 120, 56, 0.5)',
@@ -217,7 +207,6 @@ export default function GalleryControlsOverlay({
                   cursor: 'pointer',
                 }}
               >
-                <Play size={15} />
                 <span>{t('museum_start_tour')}</span>
               </button>
             </div>

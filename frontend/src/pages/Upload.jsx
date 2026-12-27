@@ -1,7 +1,7 @@
 import { useEffect, useState, useRef } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
-import { Clock3, UploadCloud, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { paintingApi, categoryApi } from '../api/endpoints.js';
 import PaintingCard from '../components/PaintingCard.jsx';
@@ -133,7 +133,6 @@ export default function Upload({ embedded = false }) {
               </>
             ) : (
               <div style={{ display: 'grid', justifyItems: 'center', gap: 10 }}>
-                <UploadCloud size={30} style={{ color: 'var(--navy)' }} />
                 <p style={{ fontWeight: 500 }}>{t('drop_image_here')}</p>
                 <p className="muted" style={{ fontSize: '0.85rem' }}>{t('click_to_browse')}</p>
               </div>
@@ -161,12 +160,9 @@ export default function Upload({ embedded = false }) {
           transition={{ duration: 0.65, delay: 0.1 }}
         >
           {submitted && (
-            <div className="upload-success">
-              <Clock3 size={20} />
-              <div>
-                <strong>{t('upload_waiting_approval', { title: submitted.title })}</strong>
-                <span>{t('upload_saved_review')}</span>
-              </div>
+            <div className="upload-success" role="status">
+              <strong>{t('upload_waiting_approval', { title: submitted.title })}</strong>
+              <span>{t('upload_saved_review')}</span>
             </div>
           )}
           {error && <div className="form-error">{error}</div>}

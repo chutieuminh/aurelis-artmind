@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useInView } from 'react-intersection-observer';
-import { SlidersHorizontal, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { paintingApi, categoryApi, artistApi } from '../api/endpoints.js';
 import PaintingCard from '../components/PaintingCard.jsx';
@@ -160,9 +159,8 @@ export default function Gallery() {
             type="button"
             className={`pin-pill ${moreFiltersOpen || activeFilterCount > 0 ? 'is-active' : ''}`}
             onClick={() => setMoreFiltersOpen((o) => !o)}
-            style={{ display: 'inline-flex', alignItems: 'center', gap: 7 }}
+            aria-expanded={moreFiltersOpen}
           >
-            <SlidersHorizontal size={14} />
             <span>
               {t('filters', { defaultValue: 'Filters' })}
               {activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}
@@ -174,9 +172,7 @@ export default function Gallery() {
               type="button"
               className="pin-pill"
               onClick={clearAll}
-              style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}
             >
-              <X size={13} />
               <span>{t('clear_all')}</span>
             </button>
           )}

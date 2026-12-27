@@ -2,7 +2,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { memo, useEffect, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useSelector } from 'react-redux';
-import { Check, Heart, Share2 } from 'lucide-react';
+import { Check, Share2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { favoriteApi } from '../api/endpoints.js';
 import { selectIsAdmin, selectIsAuthed } from '../features/auth/authSlice.js';
@@ -100,9 +100,9 @@ function PaintingCard({ painting, index = 0 }) {
                 type="button"
                 className={`pin-save-btn ${saved ? 'is-saved' : ''}`}
                 onClick={handleSave}
+                aria-pressed={authed ? saved : undefined}
                 disabled={toggleSave.isPending}
               >
-                <Heart size={14} fill={saved ? 'currentColor' : 'none'} />
                 <span>{saved ? t('favorited') : t('favorite')}</span>
               </button>
             )}

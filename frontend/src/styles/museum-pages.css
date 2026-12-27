@@ -612,10 +612,6 @@
   gap: 14px;
 }
 
-.museum-empty-state svg {
-  color: var(--navy);
-}
-
 /* Preserve horizontal container gutters on combined .section.container elements */
 .container.section,
 .container.section--tight {

@@ -1,6 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
-import { Heart } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { favoriteApi } from '../api/endpoints.js';
 import PaintingCard from '../components/PaintingCard.jsx';
@@ -32,7 +31,6 @@ export default function Favorites() {
           <div className="spinner" />
         ) : favorites.length === 0 ? (
           <div className="museum-empty-state" style={{ borderRadius: 22 }}>
-            <Heart size={28} />
             <p className="muted">{t('no_favorites_saved')}</p>
             <Link to="/gallery" className="pin-hero__cta pin-hero__cta--primary">
               {t('home_cta_explore')}

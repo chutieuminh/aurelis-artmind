@@ -2,7 +2,6 @@ import CountUp from 'react-countup';
 import Skeleton from 'react-loading-skeleton';
 import Tilt from 'react-parallax-tilt';
 import { motion } from 'framer-motion';
-import { TrendingDown, TrendingUp } from 'lucide-react';
 import { useInView } from 'react-intersection-observer';
 
 import { cn } from '../../lib/cn';
@@ -50,11 +49,10 @@ export default function MetricCard({ label, value, color = 'blue', trend, loadin
           {trend != null && (
             <div
               className={cn(
-                'flex items-center gap-1 text-xs font-medium',
+                'text-xs font-medium',
                 trend >= 0 ? 'text-[#6fbf73]' : 'text-[#e28b8b]',
               )}
             >
-              {trend >= 0 ? <TrendingUp size={12} /> : <TrendingDown size={12} />}
               {trend > 0 ? '+' : ''}
               {trend}% this month
             </div>

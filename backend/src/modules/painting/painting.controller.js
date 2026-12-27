@@ -5,12 +5,14 @@ import { extractDominantColors } from '../recognition/colorExtractor.js';
 import { ApiError } from '../../utils/ApiError.js';
 import { saveImage } from '../../utils/storage.js';
 import { getPagination, buildMeta } from '../../utils/pagination.js';
+import { getRequestLang, localizePainting } from '../../utils/i18n.js';
 
 export const paintingController = {
   list: asyncHandler(async (req, res) => {
+    const lang = getRequestLang(req);
     const { page, limit, skip, take } = getPagination(req.query);
     const { items, total } = await paintingService.list(req.query, { skip, take });
-    res.json({ success: true, data: items, meta: buildMeta(page, limit, total) });
+    res.json({ success: true, data: items.map((p) => localizePainting(p, lang)), meta: buildMeta(page, limit, total) });
   }),
 
   adminList: asyncHandler(async (req, res) => {
@@ -20,13 +22,15 @@ export const paintingController = {
   }),
 
   detail: asyncHandler(async (req, res) => {
+    const lang = getRequestLang(req);
     const painting = await paintingService.getBySlug(req.params.slug, req.user);
-    res.json({ success: true, data: painting });
+    res.json({ success: true, data: localizePainting(painting, lang) });
   }),
 
   similar: asyncHandler(async (req, res) => {
+    const lang = getRequestLang(req);
     const similar = await paintingService.getSimilar(Number(req.params.id));
-    res.json({ success: true, data: similar });
+    res.json({ success: true, data: similar.map((p) => localizePainting(p, lang)) });
   }),
 
   // Generates (and caches) an AI summary for a painting on demand.
@@ -70,7 +74,9 @@ export const paintingController = {
   }),
 
   mine: asyncHandler(async (req, res) => {
-    res.json({ success: true, data: await paintingService.listByUploader(req.user.id) });
+    const lang = getRequestLang(req);
+    const items = await paintingService.listByUploader(req.user.id);
+    res.json({ success: true, data: items.map((p) => localizePainting(p, lang)) });
   }),
 
   update: asyncHandler(async (req, res) => {

@@ -5,6 +5,7 @@ import { asyncHandler } from '../../utils/asyncHandler.js';
 import { uniqueSlug } from '../../utils/slug.js';
 import { requireAuth, requireAdmin } from '../../middleware/auth.js';
 import { validate } from '../../middleware/validate.js';
+import { getRequestLang, localizeCategory, localizeStyle, translateSurface } from '../../utils/i18n.js';
 
 const router = Router();
 const bodySchema = z.object({ body: z.object({ name: z.string().min(2) }) });
@@ -17,23 +18,26 @@ async function uniqueSlugForModel(model, name, currentId) {
 }
 
 // Categories with painting counts — drives the "Trending Categories" home section.
-router.get('/', asyncHandler(async (_req, res) => {
+router.get('/', asyncHandler(async (req, res) => {
+  const lang = getRequestLang(req);
   const items = await db.category.findMany({
     orderBy: { name: 'asc' },
     include: { _count: { select: { paintings: true } } },
   });
-  res.json({ success: true, data: items });
+  res.json({ success: true, data: items.map((c) => localizeCategory(c, lang)) });
 }));
 
-router.get('/styles', asyncHandler(async (_req, res) => {
+router.get('/styles', asyncHandler(async (req, res) => {
+  const lang = getRequestLang(req);
   const items = await db.style.findMany({
     orderBy: { name: 'asc' },
     include: { _count: { select: { paintings: true } } },
   });
-  res.json({ success: true, data: items });
+  res.json({ success: true, data: items.map((s) => localizeStyle(s, lang)) });
 }));
 
-router.get('/surfaces', asyncHandler(async (_req, res) => {
+router.get('/surfaces', asyncHandler(async (req, res) => {
+  const lang = getRequestLang(req);
   const groups = await db.painting.groupBy({
     by: ['surface'],
     where: { surface: { not: null } },
@@ -44,6 +48,7 @@ router.get('/surfaces', asyncHandler(async (_req, res) => {
     .filter((item) => item.surface?.trim())
     .map((item) => ({
       name: item.surface,
+      label: translateSurface(item.surface, lang),
       _count: { paintings: item._count.surface },
     }));
   res.json({ success: true, data: items });

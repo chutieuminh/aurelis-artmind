@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';
-import { ImagePlus } from 'lucide-react';
+import { Heart } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { favoriteApi, recognitionApi } from '../api/endpoints.js';
 import { selectUser } from '../features/auth/authSlice.js';
@@ -177,7 +177,6 @@ function NewRecognition({ user, canSave }) {
               <img src={preview} alt={t('upload_preview')} />
             ) : (
               <div style={{ display: 'grid', justifyItems: 'center', gap: 10 }}>
-                <ImagePlus size={30} style={{ color: 'var(--navy)' }} />
                 <p>{t('recognition_drop_image')}</p>
                 <p className="muted">{t('recognition_browse_hint')}</p>
               </div>
@@ -276,13 +275,15 @@ function Recommendations({ result, userId }) {
   const paintings = result.recommendations || [];
   return (
     <section className="section--tight detail-similar-band">
-      <div className="container">
-        <h2 style={{ marginBottom: 28 }}>{t('similar_artworks')}</h2>
-        {paintings.length > 0 && (
-          <p className="muted" style={{ marginBottom: 16 }}>
-            {t(result.recommendationMode === 'visual' ? 'recognition_matches_visual' : 'recognition_matches_palette')}
-          </p>
-        )}
+      <div className="container recognition-similar-wrap">
+        <div className="recognition-similar-head">
+          <h2>{t('similar_artworks')}</h2>
+          {paintings.length > 0 && (
+            <p className="muted">
+              {t(result.recommendationMode === 'visual' ? 'recognition_matches_visual' : 'recognition_matches_palette')}
+            </p>
+          )}
+        </div>
         {paintings.length ? (
           <div className="recognition-similar-grid">
             {paintings.map(painting => <SimilarArtworkCard key={painting.id} painting={painting} userId={userId} />)}
@@ -307,21 +308,44 @@ function SimilarArtworkCard({ painting, userId }) {
   });
   const favorited = favorite.data?.favorited ?? painting.isFavorited;
   return (
-    <article className="recognition-art-card museum-surface">
-      <img src={painting.thumbnailUrl || painting.imageUrl} alt={painting.title} loading="lazy" />
-      <div>
-        <h3>{painting.title}</h3>
-        <p className="muted">{painting.artist?.name || t('unknown_artist')}</p>
-        <p className="tag">{painting.category?.name || t('artwork')}</p>
+    <article className="recognition-art-card">
+      <Link to={'/paintings/' + painting.slug} className="recognition-art-card__media">
+        <img src={painting.thumbnailUrl || painting.imageUrl} alt={painting.title} loading="lazy" />
+        <span className="recognition-art-card__badge">{painting.category?.name || t('artwork')}</span>
+      </Link>
+      <div className="recognition-art-card__body">
+        <Link to={'/paintings/' + painting.slug} className="recognition-art-card__title">
+          <h3>{painting.title}</h3>
+        </Link>
+        <p className="recognition-art-card__artist muted">{painting.artist?.name || t('unknown_artist')}</p>
       </div>
       <div className="recognition-art-card__actions">
-        <Link className="btn btn--ghost" to={'/paintings/' + painting.slug}>{t('view_details')}</Link>
+        <Link className="btn btn--ghost recognition-art-card__detail" to={'/paintings/' + painting.slug}>
+          {t('view_details')}
+        </Link>
         {userId ? (
-          <button className="btn btn--ghost" type="button" aria-pressed={Boolean(favorited)}
-            onClick={() => favorite.mutate()} disabled={favorite.isPending}>
-            {favorited ? t('favorited') : t('favorite')}
+          <button
+            className={`recognition-art-card__fav ${favorited ? 'is-active' : ''}`}
+            type="button"
+            aria-pressed={Boolean(favorited)}
+            aria-label={favorited ? t('favorited') : t('favorite')}
+            title={favorited ? t('favorited') : t('favorite')}
+            onClick={() => favorite.mutate()}
+            disabled={favorite.isPending}
+          >
+            <Heart size={16} fill={favorited ? 'currentColor' : 'none'} />
           </button>
-        ) : <Link className="btn btn--ghost" to="/login">{t('favorite')}</Link>}
+        ) : (
+          <Link
+            className="recognition-art-card__fav"
+            to="/login"
+            state={{ from: '/ai-recognition' }}
+            aria-label={t('favorite')}
+            title={t('favorite')}
+          >
+            <Heart size={16} />
+          </Link>
+        )}
       </div>
       {favorite.isError && <p className="form-error" role="alert">{t('recognition_favorite_error')}</p>}
     </article>

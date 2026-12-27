@@ -26,12 +26,6 @@ function detectLanguageHint(message, history = []) {
   if (/\b(toi|ban|minh|hay|la|cua|tranh|nghe thuat|tieng viet)\b/.test(normalized)) {
     return 'Vietnamese';
   }
-  if (/[\u3040-\u30ff]/.test(normalized)) return 'Japanese';
-  if (/[\uac00-\ud7af]/.test(normalized)) return 'Korean';
-  if (/[àâçéèêëîïôûùüÿœæ]/i.test(normalized)) return 'French';
-  if (/\b(francais|français|bonjour|merci|tableau|peinture|artiste)\b/.test(normalized)) {
-    return 'French';
-  }
   return null;
 }
 

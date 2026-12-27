@@ -1,5 +1,4 @@
 import Skeleton from 'react-loading-skeleton';
-import { X } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { fadeUp } from '../../lib/animations';
 import GlassCard from './GlassCard';
@@ -24,8 +23,7 @@ export default function DataTable({ title, subtitle, head, rows, loading, error,
       </div>
 
       {error && (
-        <div className="flex items-center gap-3 p-4 rounded-xl bg-[#8b2e2e]/15 border border-[#8b2e2e]/40 text-[#e28b8b] text-sm">
-          <X size={16} className="flex-shrink-0" />
+        <div role="alert" className="p-4 rounded-xl bg-[#8b2e2e]/15 border border-[#8b2e2e]/40 text-[#e28b8b] text-sm">
           {error}
         </div>
       )}

@@ -4,11 +4,12 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
-import { ArrowLeft, Download, Heart, Share2, Sparkles } from 'lucide-react';
+import { ArrowLeft, Download, Share2 } from 'lucide-react';
 import { paintingApi, favoriteApi } from '../api/endpoints.js';
 import { selectIsAdmin, selectIsAuthed } from '../features/auth/authSlice.js';
 import PaintingCard from '../components/PaintingCard.jsx';
 import MasonryGrid from '../components/MasonryGrid.jsx';
+import BrandLogo from '../components/BrandLogo.jsx';
 
 export default function PaintingDetails() {
   const { t } = useTranslation();
@@ -173,8 +174,8 @@ export default function PaintingDetails() {
                   style={{ height: 44, padding: '0 22px', fontSize: '0.84rem' }}
                   onClick={() => favoriteMutation.mutate()}
                   disabled={favoriteMutation.isPending || !painting?.id}
+                  aria-pressed={favorited}
                 >
-                  <Heart size={15} fill={favorited ? 'currentColor' : 'none'} />
                   <span>{favorited ? t('in_favorites') : t('add_to_favorites')}</span>
                 </button>
               ) : !authed ? (
@@ -184,7 +185,6 @@ export default function PaintingDetails() {
                   className="pin-save-btn"
                   style={{ height: 44, padding: '0 22px', fontSize: '0.84rem' }}
                 >
-                  <Heart size={15} />
                   <span>{t('sign_in_to_favorite')}</span>
                 </Link>
               ) : null}
@@ -248,7 +248,7 @@ export default function PaintingDetails() {
 
             <div className="detail-ai-box" style={{ borderRadius: 18 }}>
               <div className="museum-eyebrow">
-                <Sparkles size={14} />
+                <BrandLogo variant="mark" size={18} />
                 <span>{t('ai_summary')}</span>
               </div>
               {aiSummary.data ? (

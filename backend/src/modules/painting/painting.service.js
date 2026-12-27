@@ -2,6 +2,7 @@ import { db } from '../../config/database.js';
 import { ApiError } from '../../utils/ApiError.js';
 import { uniqueSlug } from '../../utils/slug.js';
 import { extractDominantColors } from '../recognition/colorExtractor.js';
+import { buildPaintingTranslations } from '../../utils/i18n.js';
 
 const includeRefs = { artist: true, category: true, style: true };
 const PALETTE_TIMEOUT_MS = 4500;
@@ -258,8 +259,9 @@ export const paintingService = {
     const dominantColors = hasPalette(clean.dominantColors)
       ? data.dominantColors
       : await deriveDominantColorsFromUrl(clean.imageUrl);
+    const translations = await buildPaintingTranslations(clean);
     return db.painting.create({
-      data: { ...clean, slug, dominantColors },
+      data: { ...clean, slug, dominantColors, translations },
       include: includeRefs,
     });
   },
@@ -316,6 +318,10 @@ export const paintingService = {
     if (!hasPalette(nextData.dominantColors) && nextData.imageUrl) {
       const dominantColors = await deriveDominantColorsFromUrl(nextData.imageUrl);
       if (hasPalette(dominantColors)) nextData.dominantColors = dominantColors;
+    }
+    if ('description' in nextData || 'medium' in nextData || 'surface' in nextData) {
+      const current = await db.painting.findUnique({ where: { id }, select: { translations: true } });
+      nextData.translations = await buildPaintingTranslations(nextData, current?.translations);
     }
     return db.painting.update({ where: { id }, data: nextData, include: includeRefs });
   },

@@ -5,6 +5,7 @@ import { asyncHandler } from '../../utils/asyncHandler.js';
 import { validate } from '../../middleware/validate.js';
 import { getPagination, buildMeta } from '../../utils/pagination.js';
 import { aiLimiter } from '../../middleware/rateLimit.js';
+import { getRequestLang, localizePainting } from '../../utils/i18n.js';
 
 const router = Router();
 
@@ -13,11 +14,12 @@ const schema = z.object({
 });
 
 router.post('/', aiLimiter, validate(schema), asyncHandler(async (req, res) => {
+  const lang = getRequestLang(req);
   const { page, limit, skip, take } = getPagination(req.query);
   const { filters, items, total } = await searchService.search(req.body.query, { skip, take });
   res.json({
     success: true,
-    data: items,
+    data: items.map((p) => localizePainting(p, lang)),
     meta: { ...buildMeta(page, limit, total), parsedFilters: filters },
   });
 }));
