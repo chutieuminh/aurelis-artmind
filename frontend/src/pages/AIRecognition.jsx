@@ -2,9 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';
+import { motion } from 'framer-motion';
+import { ImagePlus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { favoriteApi, recognitionApi } from '../api/endpoints.js';
 import { selectIsAuthed } from '../features/auth/authSlice.js';
+import PageHero from '../components/PageHero.jsx';
 
 const MAX_BYTES = 5 * 1024 * 1024;
 const ACCEPTED_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
@@ -60,6 +63,10 @@ export default function AIRecognition() {
     return () => clearInterval(timer);
   }, [analyze.isPending]);
 
+  useEffect(() => () => {
+    if (preview && preview.startsWith('blob:')) URL.revokeObjectURL(preview);
+  }, [preview]);
+
   const pickFile = (nextFile) => {
     if (!nextFile) return;
     setError('');
@@ -74,7 +81,6 @@ export default function AIRecognition() {
       return;
     }
 
-    if (preview && preview.startsWith('blob:')) URL.revokeObjectURL(preview);
     setFile(nextFile);
     setPreview(URL.createObjectURL(nextFile));
   };
@@ -106,30 +112,37 @@ export default function AIRecognition() {
 
   return (
     <>
-      <div className="page-head">
-        <div className="container">
-          <div className="eyebrow">{t('recognition_page_eyebrow')}</div>
-          <h1>{t('recognition_title')}</h1>
-          <p className="muted" style={{ marginTop: 8, maxWidth: 620 }}>
-            {t('recognition_intro')}
-          </p>
-        </div>
-      </div>
+      <PageHero
+        eyebrow={t('recognition_page_eyebrow')}
+        title={t('recognition_title')}
+        description={t('recognition_intro')}
+        rightSlot={
+          <span className="museum-pill-badge">
+            <span>ArtMind Vision</span>
+          </span>
+        }
+      />
 
       <section className="section container recognition-layout">
-        <div>
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+        >
           <div
             className={`recognition-dropzone ${preview ? 'has-preview' : ''}`}
             onClick={() => !analyze.isPending && inputRef.current?.click()}
             onDragOver={(e) => e.preventDefault()}
             onDrop={onDrop}
           >
+            {analyze.isPending && <div className="recognition-scan-beam" aria-hidden="true" />}
             {preview ? (
               <img src={preview} alt={t('upload_preview')} />
             ) : (
-              <div>
+              <div style={{ display: 'grid', justifyItems: 'center', gap: 10 }}>
+                <ImagePlus size={30} style={{ color: 'var(--navy)' }} />
                 <p style={{ fontWeight: 500 }}>{t('recognition_drop_image')}</p>
-                <p className="muted" style={{ fontSize: '0.85rem', marginTop: 6 }}>
+                <p className="muted" style={{ fontSize: '0.85rem' }}>
                   {t('recognition_browse_hint')}
                 </p>
               </div>
@@ -145,16 +158,31 @@ export default function AIRecognition() {
           />
 
           <div className="recognition-actions">
-            <button className="btn btn--ghost" type="button" onClick={() => inputRef.current?.click()} disabled={analyze.isPending}>
-              {preview ? t('replace_image') : t('browse_image')}
+            <button
+              className="btn btn--ghost"
+              type="button"
+              onClick={() => inputRef.current?.click()}
+              disabled={analyze.isPending}
+            >
+              <span>{preview ? t('replace_image') : t('browse_image')}</span>
             </button>
             {preview && (
-              <button className="btn btn--ghost" type="button" onClick={removeImage} disabled={analyze.isPending}>
-                {t('remove_image')}
+              <button
+                className="btn btn--ghost"
+                type="button"
+                onClick={removeImage}
+                disabled={analyze.isPending}
+              >
+                <span>{t('remove_image')}</span>
               </button>
             )}
-            <button className="btn" type="button" onClick={onAnalyze} disabled={analyze.isPending || !file}>
-              {analyze.isPending ? t('analyzing') : t('analyze_artwork')}
+            <button
+              className="btn"
+              type="button"
+              onClick={onAnalyze}
+              disabled={analyze.isPending || !file}
+            >
+              <span>{analyze.isPending ? t('analyzing') : t('analyze_artwork')}</span>
             </button>
           </div>
 
@@ -168,15 +196,15 @@ export default function AIRecognition() {
               <p className="muted">{t('recognition_analyzing_note')}</p>
             </div>
           )}
-        </div>
+        </motion.div>
 
         <RecognitionResult result={result} preview={preview} />
       </section>
 
       {result?.recommendations?.length > 0 && (
-        <section className="section--tight" style={{ background: 'var(--light-gray)' }}>
+        <section className="section--tight detail-similar-band">
           <div className="container">
-            <div className="eyebrow">{t('similar_artworks')}</div>
+            <div className="museum-eyebrow">{t('similar_artworks')}</div>
             <h2 style={{ marginBottom: 28 }}>{t('similar_character_works')}</h2>
             <div className="recognition-similar-grid">
               {result.recommendations.map((p) => (
@@ -194,15 +222,27 @@ function RecognitionResult({ result, preview }) {
   const { t } = useTranslation();
   if (!result) {
     return (
-      <div className="recognition-result recognition-result--empty">
+      <motion.div
+        className="recognition-result recognition-result--empty"
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.65, delay: 0.1 }}
+      >
         <p className="muted">{t('recognition_empty_result')}</p>
-      </div>
+      </motion.div>
     );
   }
 
   return (
-    <div className="recognition-result">
-      <div className="eyebrow">{t('recognition_result_eyebrow')}</div>
+    <motion.div
+      className="recognition-result"
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.55 }}
+    >
+      <div className="museum-eyebrow">
+        <span>{t('recognition_result_eyebrow')}</span>
+      </div>
       <h2>{t('detected_attributes')}</h2>
 
       {preview && <img className="recognition-result__image" src={preview} alt={t('uploaded_artwork')} />}
@@ -228,7 +268,7 @@ function RecognitionResult({ result, preview }) {
         <div className="recognition-label">{t('ai_summary')}</div>
         <p className="muted">{result.summary || t('no_summary_available')}</p>
       </div>
-    </div>
+    </motion.div>
   );
 }
 
@@ -239,13 +279,14 @@ function SimilarArtworkCard({ painting, isAuthed }) {
   useEffect(() => {
     setFavorited(Boolean(painting.isFavorited));
   }, [painting.id, painting.isFavorited]);
+
   const favorite = useMutation({
     mutationFn: () => favoriteApi.toggle(painting.id),
     onSuccess: (res) => setFavorited(res.favorited),
   });
 
   return (
-    <article className="recognition-art-card">
+    <article className="recognition-art-card museum-surface">
       <img src={painting.thumbnailUrl || painting.imageUrl} alt={painting.title} />
       <div>
         <h3>{painting.title}</h3>
@@ -255,7 +296,12 @@ function SimilarArtworkCard({ painting, isAuthed }) {
       <div className="recognition-art-card__actions">
         <Link className="btn btn--ghost" to={`/paintings/${painting.slug}`}>{t('view_details')}</Link>
         {isAuthed ? (
-          <button className="btn btn--ghost" type="button" onClick={() => favorite.mutate()} disabled={favorite.isPending}>
+          <button
+            className="btn btn--ghost"
+            type="button"
+            onClick={() => favorite.mutate()}
+            disabled={favorite.isPending}
+          >
             {favorited ? t('favorited') : t('favorite')}
           </button>
         ) : (

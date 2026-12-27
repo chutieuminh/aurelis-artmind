@@ -1,12 +1,10 @@
 import { useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { useNavigate, Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { authApi } from '../api/endpoints.js';
 import { setCredentials } from '../features/auth/authSlice.js';
-
-const REGISTER_ART_IMAGE =
-  'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSoZQGYC_0abqBO0BksQIvkBFheG_wB6rHbDsl3bNXGL_YTAALhGYvx1Uk&s=10';
 
 export default function Register() {
   const { t } = useTranslation();
@@ -44,21 +42,31 @@ export default function Register() {
       dispatch(setCredentials({ user, accessToken }));
       navigate('/dashboard', { replace: true });
     } catch (err) {
-      setError(err?.response?.data?.message || t('auth_register_error'));
+      setError(err?.message || t('auth_register_error'));
     } finally {
       setSubmitting(false);
     }
   };
 
+  const artImage = `${import.meta.env.BASE_URL}scene2.webp`;
+
   return (
     <section className="auth-page">
       <div className="container auth-shell auth-shell--register">
-        <aside className="auth-art auth-art--register" aria-label="Aurelis membership preview">
+        <motion.aside
+          className="auth-art auth-art--register"
+          aria-label="Aurelis membership preview"
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+        >
           <div className="auth-art__frame">
-            <img className="auth-art__image" src={REGISTER_ART_IMAGE} alt="Museum wall with framed artwork" />
+            <img className="auth-art__image" src={artImage} alt="Aurelis art library" />
           </div>
           <div className="auth-art__caption">
-            <span>{t('auth_register_art_label')}</span>
+            <span className="museum-eyebrow" style={{ marginBottom: 6 }}>
+              <span>{t('auth_register_art_label')}</span>
+            </span>
             <strong>{t('auth_register_art_caption')}</strong>
           </div>
           <div className="auth-art__meta">
@@ -66,10 +74,17 @@ export default function Register() {
             <span>{t('upload_art')}</span>
             <span>{t('recognition')}</span>
           </div>
-        </aside>
+        </motion.aside>
 
-        <div className="auth-panel">
-          <div className="eyebrow">{t('join_gallery')}</div>
+        <motion.div
+          className="auth-panel"
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+        >
+          <div className="museum-eyebrow">
+            <span>{t('join_gallery')}</span>
+          </div>
           <h1>{t('auth_register_title')}</h1>
           <p className="muted auth-panel__intro">
             {t('auth_register_intro')}
@@ -80,26 +95,54 @@ export default function Register() {
           <form onSubmit={onSubmit}>
             <div className="field">
               <label htmlFor="name">{t('full_name')}</label>
-              <input id="name" name="name" type="text" autoComplete="name"
-                value={form.name} onChange={onChange} required />
+              <input
+                id="name"
+                name="name"
+                type="text"
+                autoComplete="name"
+                value={form.name}
+                onChange={onChange}
+                required
+              />
             </div>
             <div className="field">
               <label htmlFor="email">{t('email')}</label>
-              <input id="email" name="email" type="email" autoComplete="email"
-                value={form.email} onChange={onChange} required />
+              <input
+                id="email"
+                name="email"
+                type="email"
+                autoComplete="email"
+                value={form.email}
+                onChange={onChange}
+                required
+              />
             </div>
             <div className="field">
               <label htmlFor="password">{t('password')}</label>
-              <input id="password" name="password" type="password" autoComplete="new-password"
-                value={form.password} onChange={onChange} required />
+              <input
+                id="password"
+                name="password"
+                type="password"
+                autoComplete="new-password"
+                value={form.password}
+                onChange={onChange}
+                required
+              />
               <span className="auth-panel__hint">
                 {t('password_hint')}
               </span>
             </div>
             <div className="field">
               <label htmlFor="confirmPassword">{t('confirm_password')}</label>
-              <input id="confirmPassword" name="confirmPassword" type="password" autoComplete="new-password"
-                value={form.confirmPassword} onChange={onChange} required />
+              <input
+                id="confirmPassword"
+                name="confirmPassword"
+                type="password"
+                autoComplete="new-password"
+                value={form.confirmPassword}
+                onChange={onChange}
+                required
+              />
             </div>
             <button className="btn btn--block" disabled={submitting}>
               {submitting ? t('creating_account') : t('create_account')}
@@ -109,7 +152,7 @@ export default function Register() {
           <p className="muted auth-panel__note">
             {t('already_member')} <Link to="/login">{t('sign_in')}</Link>
           </p>
-        </div>
+        </motion.div>
       </div>
     </section>
   );

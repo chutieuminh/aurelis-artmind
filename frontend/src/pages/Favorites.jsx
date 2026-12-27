@@ -1,55 +1,48 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
+import { Heart } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { favoriteApi } from '../api/endpoints.js';
 import PaintingCard from '../components/PaintingCard.jsx';
+import MasonryGrid from '../components/MasonryGrid.jsx';
+import PageHero from '../components/PageHero.jsx';
 
 export default function Favorites() {
-  const qc = useQueryClient();
+  const { t } = useTranslation();
   const { data: favorites = [], isLoading } = useQuery({
     queryKey: ['favorites'],
     queryFn: favoriteApi.list,
   });
-  const removeFavorite = useMutation({
-    mutationFn: (paintingId) => favoriteApi.toggle(paintingId),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['favorites'] });
-      qc.invalidateQueries({ queryKey: ['dashboard'] });
-    },
-  });
 
   return (
     <>
-      <div className="page-head">
-        <div className="container">
-          <div className="eyebrow">Saved works</div>
-          <h1>Your favorites</h1>
-        </div>
-      </div>
+      <PageHero
+        eyebrow={t('private_favorites')}
+        title={t('favorites')}
+        description={t('works_count', { count: favorites.length })}
+        rightSlot={
+          <Link to="/gallery" className="pin-pill">
+            {t('gallery')}
+          </Link>
+        }
+      />
 
-      <section className="section container">
+      <section className="pin-feed-container" style={{ paddingTop: 28, paddingBottom: 64 }}>
         {isLoading ? (
           <div className="spinner" />
         ) : favorites.length === 0 ? (
-          <div className="center" style={{ padding: '48px 0' }}>
-            <p className="muted" style={{ marginBottom: 20 }}>You haven't saved any works yet.</p>
-            <Link to="/gallery" className="btn">Explore the gallery</Link>
+          <div className="museum-empty-state" style={{ borderRadius: 22 }}>
+            <Heart size={28} />
+            <p className="muted">{t('no_favorites_saved')}</p>
+            <Link to="/gallery" className="pin-hero__cta pin-hero__cta--primary">
+              {t('home_cta_explore')}
+            </Link>
           </div>
         ) : (
-          <div className="grid grid--cards">
-            {favorites.map((p, i) => (
-              <div key={p.id} className="favorite-card">
-                <PaintingCard painting={p} index={i} />
-                <button
-                  type="button"
-                  className="btn btn--ghost favorite-card__remove"
-                  onClick={() => removeFavorite.mutate(p.id)}
-                  disabled={removeFavorite.isPending}
-                >
-                  Remove favorite
-                </button>
-              </div>
-            ))}
-          </div>
+          <MasonryGrid
+            items={favorites}
+            renderItem={(p, i) => <PaintingCard painting={{ ...p, isFavorited: true }} index={i} />}
+          />
         )}
       </section>
     </>

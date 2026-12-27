@@ -1,24 +1,24 @@
-import { useState, useRef, useEffect } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
-import { gsap } from 'gsap';
+import { motion } from 'framer-motion';
+import { ArrowLeft, Download, Heart, Share2, Sparkles } from 'lucide-react';
 import { paintingApi, favoriteApi } from '../api/endpoints.js';
 import { selectIsAdmin, selectIsAuthed } from '../features/auth/authSlice.js';
 import PaintingCard from '../components/PaintingCard.jsx';
+import MasonryGrid from '../components/MasonryGrid.jsx';
 
 export default function PaintingDetails() {
   const { t } = useTranslation();
   const { slug } = useParams();
+  const navigate = useNavigate();
   const qc = useQueryClient();
   const authed = useSelector(selectIsAuthed);
   const isAdmin = useSelector(selectIsAdmin);
   const [favorited, setFavorited] = useState(false);
   const [shareNote, setShareNote] = useState('');
-
-  const imgContainerRef = useRef(null);
-  const infoRef = useRef(null);
 
   const { data: painting, isLoading } = useQuery({
     queryKey: ['painting', slug],
@@ -26,15 +26,8 @@ export default function PaintingDetails() {
   });
 
   useEffect(() => {
-    if (painting) {
-      gsap.fromTo(imgContainerRef.current,
-        { opacity: 0, x: -40 },
-        { opacity: 1, x: 0, duration: 0.8, ease: 'power3.out' });
-      gsap.fromTo(infoRef.current,
-        { opacity: 0, x: 40 },
-        { opacity: 1, x: 0, duration: 0.8, ease: 'power3.out', delay: 0.15 });
-    }
-  }, [painting]);
+    window.scrollTo(0, 0);
+  }, [slug]);
 
   const similar = useQuery({
     queryKey: ['painting', painting?.id, 'similar'],
@@ -46,6 +39,7 @@ export default function PaintingDetails() {
     queryKey: ['painting', slug, 'ai-summary'],
     queryFn: () => paintingApi.aiSummary(slug),
     enabled: false,
+    retry: false,
   });
 
   useEffect(() => {
@@ -126,96 +120,179 @@ export default function PaintingDetails() {
 
   return (
     <>
-      <section className="section container painting-detail-layout">
-        <div ref={imgContainerRef} style={{ background: 'var(--light-gray)', opacity: 0 }}>
-          <img src={painting.imageUrl} alt={painting.title} decoding="async" fetchPriority="high"
-            style={{ width: '100%', objectFit: 'contain' }} />
-        </div>
+      <div className="pin-detail-wrap">
+        <button
+          type="button"
+          className="pin-pill"
+          onClick={() => navigate(-1)}
+          style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginBottom: 18 }}
+        >
+          <ArrowLeft size={15} />
+          <span>{t('gallery')}</span>
+        </button>
 
-        <div ref={infoRef} style={{ opacity: 0 }}>
-          <div className="eyebrow">{painting.category?.name}</div>
-          <h1 style={{ fontSize: 'clamp(1.8rem, 3vw, 2.6rem)' }}>{painting.title}</h1>
-          <p className="muted" style={{ fontSize: '1.05rem', marginTop: 6 }}>
-            <Link to={`/gallery?artist=${painting.artist?.slug}`} style={{ color: 'var(--navy)' }}>
-              {painting.artist?.name}
-            </Link>
-            {painting.year ? `, ${painting.year}` : ''}
-          </p>
-
-          <p style={{ margin: '24px 0', lineHeight: 1.8 }}>{painting.description}</p>
-
-          <div className="divider" style={{ margin: '24px 0' }} />
-
-          <dl className="painting-specs">
-            <Spec label={t('style')} value={painting.style?.name} />
-            <Spec label={t('medium')} value={painting.medium} />
-            <Spec label={t('surface')} value={painting.surface} />
-            {painting.widthCm && painting.heightCm &&
-              <Spec label={t('dimensions')} value={`${painting.heightCm} x ${painting.widthCm} cm`} />}
-            <Spec label={t('views')} value={painting.viewCount?.toLocaleString()} />
-          </dl>
-
-          {colors.length > 0 && (
-            <div style={{ marginTop: 24 }}>
-              <div style={{ fontSize: '0.72rem', letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--muted)', marginBottom: 10 }}>{t('dominant_colors')}</div>
-              <div className="painting-swatches">
-                {colors.map((hex) => (
-                  <div key={hex} title={hex}
-                    style={{ width: 40, height: 40, background: hex, border: '1px solid var(--border)' }} />
-                ))}
-              </div>
-            </div>
-          )}
-
-          <div className="painting-actions">
-            {authed && !isAdmin ? (
-              <button className="btn" onClick={() => favoriteMutation.mutate()} disabled={favoriteMutation.isPending || !painting?.id}>
-                {favorited ? t('in_favorites') : t('add_to_favorites')}
-              </button>
-            ) : !authed ? (
-              <Link to="/login" state={{ from: `/paintings/${slug}` }} className="btn">{t('sign_in_to_favorite')}</Link>
-            ) : null}
-            <button className="btn btn--ghost" disabled={pdf.isPending} onClick={() => pdf.mutate()}>
-              {pdf.isPending ? t('loading') : t('download_pdf')}
-            </button>
-            <button className="btn btn--ghost" onClick={share}>{t('share')}</button>
+        <motion.div
+          className="pin-detail-card"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+        >
+          <div className="pin-detail-media">
+            <img src={painting.imageUrl} alt={painting.title} decoding="async" />
           </div>
-          {pdf.isError && <p className="form-error" role="alert">{t('download_pdf_error', { defaultValue: 'Could not download the PDF.' })}</p>}
-          {shareNote && <p className="muted" style={{ marginTop: 10, fontSize: '0.85rem' }}>{shareNote}</p>}
 
-          <div style={{ marginTop: 36, padding: 24, background: 'var(--light-gray)' }}>
-            <div className="eyebrow">{t('ai_summary')}</div>
-            {aiSummary.data ? (
-              <p style={{ lineHeight: 1.8 }}>{aiSummary.data.summary}</p>
-            ) : (
-              <>
-                <p className="muted" style={{ fontSize: '0.9rem', marginBottom: 14 }}>
-                  {t('ai_summary_intro')}
-                </p>
-                <button className="btn btn--ghost" onClick={() => aiSummary.refetch()} disabled={aiSummary.isFetching}>
-                  {aiSummary.isFetching ? t('generating') : t('generate_summary')}
+          <div className="pin-detail-body">
+            {/* Pinterest-style Top Action Bar inside Pin Detail */}
+            <div className="pin-detail-topbar">
+              <div className="pin-detail-topbar__icons">
+                <button
+                  type="button"
+                  className="pin-circle-btn"
+                  onClick={share}
+                  aria-label={t('share')}
+                  title={t('share')}
+                >
+                  <Share2 size={17} />
                 </button>
-                {aiSummary.isError && (
-                  <p className="form-error" style={{ marginTop: 10 }}>
-                    {t('summary_unavailable')}
-                  </p>
-                )}
-              </>
-            )}
-          </div>
-        </div>
-      </section>
+                <button
+                  type="button"
+                  className="pin-circle-btn"
+                  disabled={pdf.isPending}
+                  onClick={() => pdf.mutate()}
+                  aria-label={t('download_pdf')}
+                  title={t('download_pdf')}
+                >
+                  <Download size={17} />
+                </button>
+              </div>
 
-      <section className="section--tight" style={{ background: 'var(--light-gray)' }}>
-        <div className="container">
-          <div className="eyebrow">{t('you_may_also_like')}</div>
-          <h2 style={{ marginBottom: 28 }}>{t('similar_works')}</h2>
-          {similar.isLoading ? <div className="spinner" /> : (
-            <div className="grid grid--cards">
-              {(similar.data || []).map((p, i) => <PaintingCard key={p.id} painting={p} index={i} />)}
+              {authed && !isAdmin ? (
+                <button
+                  type="button"
+                  className={`pin-save-btn ${favorited ? 'is-saved' : ''}`}
+                  style={{ height: 44, padding: '0 22px', fontSize: '0.84rem' }}
+                  onClick={() => favoriteMutation.mutate()}
+                  disabled={favoriteMutation.isPending || !painting?.id}
+                >
+                  <Heart size={15} fill={favorited ? 'currentColor' : 'none'} />
+                  <span>{favorited ? t('in_favorites') : t('add_to_favorites')}</span>
+                </button>
+              ) : !authed ? (
+                <Link
+                  to="/login"
+                  state={{ from: `/paintings/${slug}` }}
+                  className="pin-save-btn"
+                  style={{ height: 44, padding: '0 22px', fontSize: '0.84rem' }}
+                >
+                  <Heart size={15} />
+                  <span>{t('sign_in_to_favorite')}</span>
+                </Link>
+              ) : null}
             </div>
-          )}
+
+            {shareNote && <p className="muted" style={{ fontSize: '0.82rem', marginBottom: 10 }}>{shareNote}</p>}
+            {pdf.isError && (
+              <p className="form-error" role="alert">
+                {t('download_pdf_error', { defaultValue: 'Could not download the PDF.' })}
+              </p>
+            )}
+
+            <div className="museum-eyebrow" style={{ marginBottom: 6 }}>
+              {painting.category?.name || t('artwork')}
+            </div>
+            <h1 className="detail-plaque__title">{painting.title}</h1>
+            <p className="detail-plaque__artist">
+              <Link to={`/gallery?artist=${painting.artist?.slug}`}>
+                {painting.artist?.name}
+              </Link>
+              {painting.year ? `, ${painting.year}` : ''}
+            </p>
+
+            <p className="detail-plaque__desc">{painting.description}</p>
+
+            <dl className="painting-specs" style={{ marginTop: 4 }}>
+              <Spec label={t('style')} value={painting.style?.name} />
+              <Spec label={t('medium')} value={painting.medium} />
+              <Spec label={t('surface')} value={painting.surface} />
+              {painting.widthCm && painting.heightCm && (
+                <Spec label={t('dimensions')} value={`${painting.heightCm} x ${painting.widthCm} cm`} />
+              )}
+              <Spec label={t('views')} value={painting.viewCount?.toLocaleString()} />
+            </dl>
+
+            {colors.length > 0 && (
+              <div style={{ marginTop: 22 }}>
+                <div className="gallery-filter-group__label">{t('dominant_colors')}</div>
+                <div className="painting-swatches">
+                  {colors.map((hex, i) => (
+                    <motion.div
+                      key={hex}
+                      title={hex}
+                      initial={{ opacity: 0, scale: 0.6 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      whileHover={{ scale: 1.18, y: -2 }}
+                      transition={{ duration: 0.35, delay: 0.08 + i * 0.05 }}
+                      style={{
+                        width: 34,
+                        height: 34,
+                        borderRadius: '50%',
+                        background: hex,
+                        border: '1px solid #d5ccbc',
+                        cursor: 'default',
+                      }}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="detail-ai-box" style={{ borderRadius: 18 }}>
+              <div className="museum-eyebrow">
+                <Sparkles size={14} />
+                <span>{t('ai_summary')}</span>
+              </div>
+              {aiSummary.data ? (
+                <p style={{ lineHeight: 1.75 }}>{aiSummary.data.summary}</p>
+              ) : (
+                <>
+                  <p className="muted" style={{ fontSize: '0.88rem', marginBottom: 14 }}>
+                    {t('ai_summary_intro')}
+                  </p>
+                  <button
+                    type="button"
+                    className="pin-pill"
+                    onClick={() => aiSummary.refetch()}
+                    disabled={aiSummary.isFetching}
+                  >
+                    {aiSummary.isFetching ? t('generating') : t('generate_summary')}
+                  </button>
+                  {aiSummary.isError && (
+                    <p className="form-error" style={{ marginTop: 10 }}>
+                      {t('summary_unavailable')}
+                    </p>
+                  )}
+                </>
+              )}
+            </div>
+          </div>
+        </motion.div>
+      </div>
+
+      {/* Pinterest-style "More Like This" Masonry Waterfall */}
+      <section className="pin-feed-container" style={{ paddingTop: 12, paddingBottom: 64 }}>
+        <div className="center" style={{ marginBottom: 24 }}>
+          <div className="museum-eyebrow">{t('you_may_also_like')}</div>
+          <h2 style={{ fontSize: 'clamp(1.6rem, 2.8vw, 2.2rem)' }}>{t('similar_works')}</h2>
         </div>
+
+        {similar.isLoading ? (
+          <div className="spinner" />
+        ) : (
+          <MasonryGrid
+            items={similar.data || []}
+            renderItem={(p, i) => <PaintingCard painting={p} index={i} />}
+          />
+        )}
       </section>
     </>
   );
@@ -225,7 +302,9 @@ function Spec({ label, value }) {
   if (!value) return null;
   return (
     <>
-      <dt className="muted" style={{ textTransform: 'uppercase', fontSize: '0.72rem', letterSpacing: '0.1em', paddingTop: 2 }}>{label}</dt>
+      <dt className="muted" style={{ textTransform: 'uppercase', fontSize: '0.72rem', letterSpacing: '0.12em', paddingTop: 2 }}>
+        {label}
+      </dt>
       <dd>{value}</dd>
     </>
   );

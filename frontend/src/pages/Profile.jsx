@@ -1,12 +1,30 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, lazy, Suspense } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
+import { useSearchParams } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import { categoryApi, userApi } from '../api/endpoints.js';
 import { selectUser, setCredentials } from '../features/auth/authSlice.js';
+import PageHero from '../components/PageHero.jsx';
+
+const Dashboard = lazy(() => import('./Dashboard.jsx'));
+const Upload = lazy(() => import('./Upload.jsx'));
 
 const emptyPassword = { currentPassword: '', newPassword: '', confirmPassword: '' };
+const VALID_TABS = ['profile', 'dashboard', 'upload'];
 
 export default function Profile() {
+  const { t } = useTranslation();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const rawTab = searchParams.get('tab') || 'profile';
+  const activeTab = VALID_TABS.includes(rawTab) ? rawTab : 'profile';
+
+  const setTab = (tab) => {
+    setSearchParams(tab === 'profile' ? {} : { tab }, { replace: true });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const dispatch = useDispatch();
   const qc = useQueryClient();
   const cachedUser = useSelector(selectUser);
@@ -57,9 +75,9 @@ export default function Profile() {
     onSuccess: (updated) => {
       dispatch(setCredentials({ user: updated, accessToken }));
       qc.invalidateQueries({ queryKey: ['me'] });
-      flash('Profile updated.');
+      flash(t('profile_updated'));
     },
-    onError: (err) => setError(err.message || 'Could not update profile.'),
+    onError: (err) => setError(err.message || t('profile_update_error')),
   });
 
   const uploadAvatar = useMutation({
@@ -71,9 +89,9 @@ export default function Profile() {
     onSuccess: (updated) => {
       dispatch(setCredentials({ user: updated, accessToken }));
       qc.invalidateQueries({ queryKey: ['me'] });
-      flash('Avatar uploaded.');
+      flash(t('profile_avatar_uploaded'));
     },
-    onError: (err) => setError(err.message || 'Could not upload avatar.'),
+    onError: (err) => setError(err.message || t('profile_avatar_error')),
   });
 
   const changePassword = useMutation({
@@ -83,137 +101,209 @@ export default function Profile() {
     }),
     onSuccess: () => {
       setPassword(emptyPassword);
-      flash('Password changed.');
+      flash(t('profile_password_changed'));
     },
-    onError: (err) => setError(err.message || 'Could not change password.'),
+    onError: (err) => setError(err.message || t('profile_password_error')),
   });
 
   const savePreferences = () => {
     localStorage.setItem(preferenceKey, JSON.stringify(preferences));
-    flash('Preferences saved.');
+    flash(t('profile_preferences_saved'));
   };
 
   const avatarInitial = (profile.name || profile.email || '?').charAt(0).toUpperCase();
 
+  const heroMeta = {
+    profile: { eyebrow: t('account'), title: t('profile') },
+    dashboard: {
+      eyebrow: t('your_space'),
+      title: t('welcome_back_user', { name: profile?.name?.split(' ')[0] || t('collector') }),
+    },
+    upload: {
+      eyebrow: t('contribute'),
+      title: t('upload_title'),
+      description: t('upload_intro'),
+    },
+  }[activeTab];
+
+  const tabs = [
+    { id: 'profile', label: t('profile') },
+    { id: 'dashboard', label: t('dashboard') },
+    { id: 'upload', label: t('upload') },
+  ];
+
   return (
     <>
-      <div className="page-head">
+      <PageHero
+        eyebrow={heroMeta.eyebrow}
+        title={heroMeta.title}
+        description={heroMeta.description}
+      />
+
+      <div className="profile-tabs-bar">
         <div className="container">
-          <div className="eyebrow">Account</div>
-          <h1>User Profile</h1>
+          <div className="profile-tabs" role="tablist" aria-label={t('account')}>
+            {tabs.map((tab) => {
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  className={`profile-tab ${isActive ? 'is-active' : ''}`}
+                  onClick={() => setTab(tab.id)}
+                >
+                  <span>{tab.label}</span>
+                  {isActive && (
+                    <motion.span
+                      layoutId="profileTabLine"
+                      className="profile-tab__line"
+                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                    />
+                  )}
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
 
-      <section className="section container profile-layout">
-        <aside className="profile-summary">
-          {form.avatarUrl ? (
-            <img src={form.avatarUrl} alt="" className="profile-avatar" />
-          ) : (
-            <div className="profile-avatar profile-avatar--initial">{avatarInitial}</div>
-          )}
-          <h2>{profile.name}</h2>
-          <p className="muted">{profile.email}</p>
-          {profile.role === 'ADMIN' && <span className="tag">Administrator</span>}
-        </aside>
+      {activeTab === 'profile' && (
+        <section className="section container profile-layout">
+          <motion.aside
+            className="profile-summary"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.65 }}
+          >
+            {form.avatarUrl ? (
+              <img src={form.avatarUrl} alt="" className="profile-avatar" />
+            ) : (
+              <div className="profile-avatar profile-avatar--initial">{avatarInitial}</div>
+            )}
+            <h2>{profile.name}</h2>
+            <p className="muted">{profile.email}</p>
+            {profile.role === 'ADMIN' && <span className="tag">{t('profile_administrator')}</span>}
+          </motion.aside>
 
-        <div className="profile-stack">
-          {(note || error) && (
-            <div className={error ? 'profile-alert profile-alert--error' : 'profile-alert'}>
-              {error || note}
-            </div>
-          )}
+          <div className="profile-stack">
+            {(note || error) && (
+              <div className={error ? 'profile-alert profile-alert--error' : 'profile-alert'}>
+                {error || note}
+              </div>
+            )}
 
-          <ProfileCard title="Edit Profile">
-            <form className="profile-form" onSubmit={(e) => { e.preventDefault(); updateProfile.mutate(); }}>
-              <div className="field">
-                <label htmlFor="name">Name</label>
-                <input id="name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required minLength={2} />
-              </div>
-              <div className="field">
-                <label htmlFor="email">Email</label>
-                <input id="email" value={form.email} disabled />
-              </div>
-              <div className="field profile-form__wide">
-                <label htmlFor="avatarFile">Upload avatar</label>
-                <input
-                  id="avatarFile"
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    if (file) uploadAvatar.mutate(file);
-                  }}
-                />
-              </div>
-              <div className="field profile-form__wide">
-                <label htmlFor="avatarUrl">Avatar URL</label>
-                <input id="avatarUrl" value={form.avatarUrl} onChange={(e) => setForm({ ...form, avatarUrl: e.target.value })} placeholder="https://..." />
-                {uploadAvatar.isPending && <p className="muted profile-help">Uploading avatar...</p>}
-              </div>
-              <div className="field profile-form__wide">
-                <label htmlFor="bio">Bio</label>
-                <textarea id="bio" value={form.bio} onChange={(e) => setForm({ ...form, bio: e.target.value })} rows={4} />
-              </div>
-              <button className="btn" disabled={updateProfile.isPending}>
-                {updateProfile.isPending ? 'Saving...' : 'Save profile'}
-              </button>
-            </form>
-          </ProfileCard>
+            <ProfileCard title={t('profile_edit_title')}>
+              <form className="profile-form" onSubmit={(e) => { e.preventDefault(); updateProfile.mutate(); }}>
+                <div className="field">
+                  <label htmlFor="name">{t('full_name')}</label>
+                  <input id="name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required minLength={2} />
+                </div>
+                <div className="field">
+                  <label htmlFor="email">{t('email')}</label>
+                  <input id="email" value={form.email} disabled />
+                </div>
+                <div className="field profile-form__wide">
+                  <label htmlFor="avatarFile">{t('profile_upload_avatar')}</label>
+                  <input
+                    id="avatarFile"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) uploadAvatar.mutate(file);
+                    }}
+                  />
+                </div>
+                <div className="field profile-form__wide">
+                  <label htmlFor="avatarUrl">{t('profile_avatar_url')}</label>
+                  <input id="avatarUrl" value={form.avatarUrl} onChange={(e) => setForm({ ...form, avatarUrl: e.target.value })} placeholder="https://..." />
+                  {uploadAvatar.isPending && <p className="muted profile-help">{t('profile_uploading_avatar')}</p>}
+                </div>
+                <div className="field profile-form__wide">
+                  <label htmlFor="bio">{t('profile_bio')}</label>
+                  <textarea id="bio" value={form.bio} onChange={(e) => setForm({ ...form, bio: e.target.value })} rows={4} />
+                </div>
+                <button className="btn" disabled={updateProfile.isPending}>
+                  {updateProfile.isPending ? t('profile_saving') : t('profile_save')}
+                </button>
+              </form>
+            </ProfileCard>
 
-          <ProfileCard title="Change Password">
-            <form className="profile-form" onSubmit={(e) => {
-              e.preventDefault();
-              if (password.newPassword !== password.confirmPassword) {
-                setError('New password and confirmation do not match.');
-                return;
-              }
-              changePassword.mutate();
-            }}>
-              <div className="field">
-                <label htmlFor="currentPassword">Current password</label>
-                <input id="currentPassword" type="password" value={password.currentPassword} onChange={(e) => setPassword({ ...password, currentPassword: e.target.value })} required />
-              </div>
-              <div className="field">
-                <label htmlFor="newPassword">New password</label>
-                <input id="newPassword" type="password" value={password.newPassword} onChange={(e) => setPassword({ ...password, newPassword: e.target.value })} required minLength={8} />
-              </div>
-              <div className="field">
-                <label htmlFor="confirmPassword">Confirm password</label>
-                <input id="confirmPassword" type="password" value={password.confirmPassword} onChange={(e) => setPassword({ ...password, confirmPassword: e.target.value })} required minLength={8} />
-              </div>
-              <button className="btn btn--ghost" disabled={changePassword.isPending}>
-                {changePassword.isPending ? 'Updating...' : 'Change password'}
-              </button>
-            </form>
-          </ProfileCard>
+            <ProfileCard title={t('profile_change_password')}>
+              <form className="profile-form" onSubmit={(e) => {
+                e.preventDefault();
+                if (password.newPassword !== password.confirmPassword) {
+                  setError(t('password_match_error'));
+                  return;
+                }
+                changePassword.mutate();
+              }}>
+                <div className="field">
+                  <label htmlFor="currentPassword">{t('profile_current_password')}</label>
+                  <input id="currentPassword" type="password" value={password.currentPassword} onChange={(e) => setPassword({ ...password, currentPassword: e.target.value })} required />
+                </div>
+                <div className="field">
+                  <label htmlFor="newPassword">{t('profile_new_password')}</label>
+                  <input id="newPassword" type="password" value={password.newPassword} onChange={(e) => setPassword({ ...password, newPassword: e.target.value })} required minLength={8} />
+                </div>
+                <div className="field">
+                  <label htmlFor="confirmPassword">{t('confirm_password')}</label>
+                  <input id="confirmPassword" type="password" value={password.confirmPassword} onChange={(e) => setPassword({ ...password, confirmPassword: e.target.value })} required minLength={8} />
+                </div>
+                <button className="btn btn--ghost" disabled={changePassword.isPending}>
+                  {changePassword.isPending ? t('profile_updating') : t('profile_change_password')}
+                </button>
+              </form>
+            </ProfileCard>
 
-          <ProfileCard title="Manage Preferences">
-            <PreferenceGroup
-              title="Favorite Categories"
-              items={categories.data || []}
-              selected={preferences.categories}
-              onToggle={(id) => togglePreference('categories', id, preferences, setPreferences)}
-            />
-            <PreferenceGroup
-              title="Favorite Styles"
-              items={styles.data || []}
-              selected={preferences.styles}
-              onToggle={(id) => togglePreference('styles', id, preferences, setPreferences)}
-            />
-            <button className="btn" onClick={savePreferences}>Save preferences</button>
-          </ProfileCard>
-        </div>
-      </section>
+            <ProfileCard title={t('profile_preferences_title')}>
+              <PreferenceGroup
+                title={t('profile_favorite_categories')}
+                items={categories.data || []}
+                selected={preferences.categories}
+                onToggle={(id) => togglePreference('categories', id, preferences, setPreferences)}
+              />
+              <PreferenceGroup
+                title={t('profile_favorite_styles')}
+                items={styles.data || []}
+                selected={preferences.styles}
+                onToggle={(id) => togglePreference('styles', id, preferences, setPreferences)}
+              />
+              <button className="btn" onClick={savePreferences}>{t('profile_save_preferences')}</button>
+            </ProfileCard>
+          </div>
+        </section>
+      )}
+
+      {activeTab === 'dashboard' && (
+        <Suspense fallback={<div className="spinner" />}>
+          <Dashboard embedded />
+        </Suspense>
+      )}
+
+      {activeTab === 'upload' && (
+        <Suspense fallback={<div className="spinner" />}>
+          <Upload embedded />
+        </Suspense>
+      )}
     </>
   );
 }
 
 function ProfileCard({ title, children }) {
   return (
-    <section className="profile-card">
+    <motion.section
+      className="profile-card"
+      initial={{ opacity: 0, y: 18 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.15 }}
+      transition={{ duration: 0.55 }}
+    >
       <h2>{title}</h2>
       {children}
-    </section>
+    </motion.section>
   );
 }
 

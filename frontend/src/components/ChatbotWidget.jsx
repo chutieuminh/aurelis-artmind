@@ -1,17 +1,20 @@
 import { useState, useRef, useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import { chatbotApi } from '../api/endpoints.js';
 
 export default function ChatbotWidget() {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
-  const [messages, setMessages] = useState([
-    { role: 'assistant', content: 'I am your AI Art Assistant. I can help you discover artworks, explore painting styles, learn about artists, and find pieces that match your interests.' },
-  ]);
+  const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
   const endRef = useRef(null);
 
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [messages, open]);
+
+  const greeting = { role: 'assistant', content: t('chatbot_greeting') };
+  const displayedMessages = [greeting, ...messages];
 
   const send = async () => {
     const text = input.trim();
@@ -21,11 +24,11 @@ export default function ChatbotWidget() {
     setInput('');
     setBusy(true);
     try {
-      const history = next.filter((m) => m.role !== 'system').slice(-8);
+      const history = [greeting, ...next].filter((m) => m.role !== 'system').slice(-8);
       const { reply } = await chatbotApi.send(text, history);
       setMessages((m) => [...m, { role: 'assistant', content: reply }]);
     } catch (e) {
-      setMessages((m) => [...m, { role: 'assistant', content: `Sorry - ${e.message}` }]);
+      setMessages((m) => [...m, { role: 'assistant', content: `${e.message}` }]);
     } finally {
       setBusy(false);
     }
@@ -35,7 +38,7 @@ export default function ChatbotWidget() {
     <>
       <button
         onClick={() => setOpen((o) => !o)}
-        aria-label="Open art concierge"
+        aria-label={t('chatbot_title')}
         className="chatbot-launcher"
       >
         {open ? (
@@ -57,18 +60,18 @@ export default function ChatbotWidget() {
             <div className="chatbot-panel__header">
               <div>
                 <div className="chatbot-panel__eyebrow">Aurelis</div>
-                <div className="chatbot-panel__title">Art Concierge</div>
+                <div className="chatbot-panel__title">{t('chatbot_title')}</div>
               </div>
-              <span className="chatbot-panel__status">Online</span>
+              <span className="chatbot-panel__status">{t('chatbot_online')}</span>
             </div>
 
             <div className="chatbot-panel__messages">
-              {messages.map((m, i) => (
+              {displayedMessages.map((m, i) => (
                 <div key={i} className={`chatbot-message chatbot-message--${m.role}`}>
                   {m.content}
                 </div>
               ))}
-              {busy && <div className="chatbot-thinking">Thinking...</div>}
+              {busy && <div className="chatbot-thinking">{t('chatbot_thinking')}</div>}
               <div ref={endRef} />
             </div>
 
@@ -77,9 +80,9 @@ export default function ChatbotWidget() {
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && send()}
-                placeholder="Ask about art..."
+                placeholder={t('chatbot_placeholder')}
               />
-              <button onClick={send} disabled={busy}>Send</button>
+              <button onClick={send} disabled={busy}>{t('chatbot_send')}</button>
             </div>
           </motion.div>
         )}

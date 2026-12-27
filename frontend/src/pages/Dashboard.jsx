@@ -1,10 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSelector } from 'react-redux';
 import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { favoriteApi, paintingApi, recognitionApi, userApi } from '../api/endpoints.js';
 import { selectUser } from '../features/auth/authSlice.js';
 import PaintingCard from '../components/PaintingCard.jsx';
+import PageHero from '../components/PageHero.jsx';
 
 const dashboardMenu = [
   ['overview', 'overview'],
@@ -15,7 +17,7 @@ const dashboardMenu = [
   ['recognition-history', 'recognition_history'],
 ];
 
-export default function Dashboard() {
+export default function Dashboard({ embedded = false }) {
   const { t } = useTranslation();
   const user = useSelector(selectUser);
   const qc = useQueryClient();
@@ -47,12 +49,22 @@ export default function Dashboard() {
 
   return (
     <>
-      <div className="page-head">
-        <div className="container">
-          <div className="eyebrow">{t('your_space')}</div>
-          <h1>{t('welcome_back_user', { name: user?.name?.split(' ')[0] || t('collector') })}</h1>
-        </div>
-      </div>
+      {!embedded && (
+        <PageHero
+          eyebrow={t('your_space')}
+          title={t('welcome_back_user', { name: user?.name?.split(' ')[0] || t('collector') })}
+          rightSlot={
+            <>
+              <Link to="/profile?tab=upload" className="btn btn--ghost">
+                <span>{t('upload')}</span>
+              </Link>
+              <Link to="/virtual-gallery" className="btn">
+                <span>{t('virtual_gallery', { defaultValue: 'Virtual Museum' })}</span>
+              </Link>
+            </>
+          }
+        />
+      )}
 
       <section className="section container dashboard-shell">
         <aside className="dashboard-menu" aria-label="Dashboard sections">
@@ -69,10 +81,10 @@ export default function Dashboard() {
               <h2>{t('overview')}</h2>
             </div>
             <div className="dashboard-stats">
-              <Stat label={t('favorites')} value={favorites.length} />
-              <Stat label={t('recently_viewed')} value={recentlyViewed.length} />
-              <Stat label={t('recommendations')} value={recommendations.length} />
-              <Stat label={t('my_uploads')} value={myUploads.length} />
+              <Stat label={t('favorites')} value={favorites.length} index={0} />
+              <Stat label={t('recently_viewed')} value={recentlyViewed.length} index={1} />
+              <Stat label={t('recommendations')} value={recommendations.length} index={2} />
+              <Stat label={t('my_uploads')} value={myUploads.length} index={3} />
             </div>
 
             <div className="dashboard-collections">
@@ -139,7 +151,9 @@ export default function Dashboard() {
           <section id="recognition-history" className="dashboard-section">
             <div className="dashboard-section__head">
               <h2>{t('recognition_history')}</h2>
-              <Link to="/ai-recognition" className="muted">{t('run_recognition')} -&gt;</Link>
+              <Link to="/ai-recognition" className="home-text-link">
+                <span>{t('run_recognition')}</span>
+              </Link>
             </div>
             <RecognitionHistory
               items={recognitionHistory.data || []}
@@ -151,16 +165,16 @@ export default function Dashboard() {
         </div>
 
         <aside className="dashboard-activity">
-          <h4 style={{ fontWeight: 500, marginBottom: 16 }}>{t('activity')}</h4>
+          <div className="museum-eyebrow" style={{ marginBottom: 14 }}>{t('activity')}</div>
           {activity.length === 0 ? (
             <p className="muted" style={{ fontSize: '0.85rem' }}>{t('no_recent_activity')}</p>
           ) : (
-            <ul style={{ listStyle: 'none', borderLeft: '1px solid var(--border)', paddingLeft: 18 }}>
+            <ul style={{ listStyle: 'none', borderLeft: '1px solid rgba(212, 175, 95, 0.25)', paddingLeft: 18 }}>
               {activity.map((a) => (
                 <li key={a.id} style={{ marginBottom: 18, position: 'relative' }}>
                   <span style={{
                     position: 'absolute',
-                    left: -23,
+                    left: -22,
                     top: 6,
                     width: 7,
                     height: 7,
@@ -184,12 +198,18 @@ export default function Dashboard() {
   );
 }
 
-function Stat({ label, value }) {
+function Stat({ label, value, index = 0 }) {
   return (
-    <div className="dashboard-stat">
+    <motion.div
+      className="dashboard-stat"
+      initial={{ opacity: 0, y: 16 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true }}
+      transition={{ duration: 0.5, delay: index * 0.06 }}
+    >
       <span>{label}</span>
       <strong>{value}</strong>
-    </div>
+    </motion.div>
   );
 }
 
@@ -201,7 +221,7 @@ function RecognitionHistory({ items, isLoading, onDelete, isDeleting }) {
   return (
     <div className="recognition-history-list">
       {items.map((item) => (
-        <article key={item.id} className="recognition-history-row">
+        <article key={item.id} className="recognition-history-row museum-surface">
           <img src={item.thumbnailUrl || item.imageUrl} alt="" />
           <div>
             <h3>{item.style || t('unknown_style')}</h3>
@@ -227,7 +247,11 @@ function Row({ title, items, empty, link, linkLabel, renderAction }) {
     <div>
       <div className="dashboard-row-head">
         <h2>{title}</h2>
-        {link && <Link to={link} className="muted" style={{ fontSize: '0.85rem' }}>{linkLabel} -&gt;</Link>}
+        {link && (
+          <Link to={link} className="home-text-link">
+            <span>{linkLabel}</span>
+          </Link>
+        )}
       </div>
       {items.length === 0 ? (
         <p className="muted">{empty}</p>

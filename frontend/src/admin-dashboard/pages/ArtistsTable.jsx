@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
-import { Eye, Palette, Pencil, Plus, Trash2 } from 'lucide-react';
+import { Eye, Pencil, Trash2 } from 'lucide-react';
 
 import { artistApi } from '../../api/endpoints';
 import DataTable from '../components/ui/DataTable';
@@ -101,11 +101,10 @@ export default function ArtistsTable() {
       <DataTable
         title="Artist Management"
         subtitle={`${artists.length} artists`}
-        icon={<Palette size={16} />}
         head={['Profile Image', 'Name', 'Nationality', 'Number of Paintings', 'Biography', 'Actions']}
         loading={isLoading}
         error={err}
-        actions={<GlassButton primary icon={<Plus size={16} />} onClick={openCreate}>Add Artist</GlassButton>}
+        actions={<GlassButton primary onClick={openCreate}>Add Artist</GlassButton>}
         rows={artists.map((artist, i) => {
           const paintingsCount = artist._count?.paintings ?? 0;
 

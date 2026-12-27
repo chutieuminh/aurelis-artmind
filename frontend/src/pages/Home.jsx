@@ -1,290 +1,220 @@
-import { useState, useEffect, useRef } from 'react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { gsap } from 'gsap';
+import { ArrowRight, Compass, ScanLine, Sparkles } from 'lucide-react';
+import { useHomeShowcaseData } from '../components/home/useHomeShowcaseData.js';
+import PaintingCard from '../components/PaintingCard.jsx';
+import MasonryGrid from '../components/MasonryGrid.jsx';
 
-const TRACK_H = 200;
-const THUMB_H = 44;
-const CF_A = { s: 0.28, e: 0.37 };
-const CF_B = { s: 0.67, e: 0.76 };
-const SC = [
-  { s: 0, e: 0.30, ss: 1.00, se: 1.35 },
-  { s: 0.30, e: 0.70, ss: 1.10, se: 1.40 },
-  { s: 0.70, e: 1.00, ss: 1.00, se: 1.30 },
-];
-
-function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
-function inv(a, b, v) { return clamp((v - a) / (b - a), 0, 1); }
-function lerp(a, b, t) { return a + (b - a) * t; }
-function getActive(p) { return p < 0.35 ? 0 : p < 0.72 ? 1 : 2; }
-
-export default function Home() {
-  const { t } = useTranslation();
-
-  const SCENES_DATA = [
-    {
-      tag: t('home_tag_1'),
-      title: 'AURELIS',
-      sub: t('home_sub_1'),
-      image: import.meta.env.BASE_URL + 'scene0.webp',
-      mobileImage: import.meta.env.BASE_URL + 'scene0-mobile.webp',
-      width: 1672,
-    },
-    {
-      tag: t('home_tag_2'),
-      title: t('home_title_2'),
-      sub: t('home_sub_2'),
-      image: import.meta.env.BASE_URL + 'scene1.webp',
-      mobileImage: import.meta.env.BASE_URL + 'scene1-mobile.webp',
-      width: 1376,
-      ctaLink: '/virtual-gallery',
-      ctaLabel: t('enter_virtual_gallery', { defaultValue: 'Enter the Museum' }),
-    },
-    {
-      tag: t('home_tag_3'),
-      title: t('home_title_3'),
-      sub: t('home_sub_3'),
-      image: import.meta.env.BASE_URL + 'scene2.webp',
-      mobileImage: import.meta.env.BASE_URL + 'scene2-mobile.webp',
-      width: 1376,
-      ctaLink: '/ai-search',
-      ctaLabel: t('try_ai_search'),
-    },
-  ];
-
-  const LABELS = [t('aurelis'), t('gallery'), t('library')];
-
-  const navigate = useNavigate();
-  const location = useLocation();
-  const fromGallery = location.state?.fromGallery;
-  const initialScene = fromGallery ? 2 : 0;
-  const [activeIdx, setActiveIdx] = useState(initialScene);
-  const [loadOtherScenes, setLoadOtherScenes] = useState(false);
-
-  const rootRef = useRef(null);
-  const trackRef = useRef(null);
-  const thumbRef = useRef(null);
-  const hintRef = useRef(null);
-  const pctRef = useRef(null);
-  const sceneRefs = useRef([]);
-  const imgRefs = useRef([]);
-
-  const scrollPctRef = useRef(fromGallery ? 1 : 0);
-  const targetPctRef = useRef(fromGallery ? 1 : 0);
-  const currentActiveRef = useRef(fromGallery ? 2 : 0);
-  const animateToTargetRef = useRef(() => {});
-  const loadRemainingScenes = () => setLoadOtherScenes(true);
+const HeroRotatingTitle = memo(function HeroRotatingTitle({ line1, themes }) {
+  const [themeIdx, setThemeIdx] = useState(0);
 
   useEffect(() => {
-    const root = rootRef.current;
-    if (!root) return;
-
-    let lastPercent = -1;
-    const lastOpacities = [];
-    const lastScales = [];
-    const renderSlider = (p) => {
-      const o0 = p <= CF_A.s ? 1 : p <= CF_A.e ? 1 - inv(CF_A.s, CF_A.e, p) : 0;
-      const o1 =
-        p >= CF_A.s && p <= CF_A.e
-          ? inv(CF_A.s, CF_A.e, p)
-          : p > CF_A.e && p <= CF_B.s
-          ? 1
-          : p >= CF_B.s && p <= CF_B.e
-          ? 1 - inv(CF_B.s, CF_B.e, p)
-          : 0;
-      const o2 = p >= CF_B.s && p <= CF_B.e ? inv(CF_B.s, CF_B.e, p) : p > CF_B.e ? 1 : 0;
-
-      [o0, o1, o2].forEach((opacity, i) => {
-        const scene = sceneRefs.current[i];
-        if (scene && lastOpacities[i] !== opacity) {
-          scene.style.opacity = opacity;
-          lastOpacities[i] = opacity;
-        }
-        const { s, e, ss, se } = SC[i];
-        const scale = lerp(ss, se, inv(s, e, p));
-        if (imgRefs.current[i] && lastScales[i] !== scale) {
-          imgRefs.current[i].style.transform = `scale(${scale})`;
-          lastScales[i] = scale;
-        }
-      });
-
-      if (thumbRef.current) {
-        thumbRef.current.style.transform = `translateY(${p * (TRACK_H - THUMB_H)}px)`;
-      }
-
-      const active = getActive(p);
-      if (active !== currentActiveRef.current) {
-        currentActiveRef.current = active;
-        setActiveIdx(active);
-      }
-      const percent = Math.round(p * 100);
-      if (percent !== lastPercent) {
-        if (hintRef.current) hintRef.current.style.opacity = p < 0.04 ? 1 : 0;
-        if (pctRef.current) pctRef.current.textContent = `${percent}%`;
-        lastPercent = percent;
-      }
-    };
-
-    let animationFrameId = 0;
-    let previousFrame = 0;
-
-    const loop = (time) => {
-      const elapsed = previousFrame ? Math.min(time - previousFrame, 64) : 1000 / 60;
-      previousFrame = time;
-      const easing = 1 - Math.pow(1 - 0.072, elapsed / (1000 / 60));
-      scrollPctRef.current += (targetPctRef.current - scrollPctRef.current) * easing;
-      const settled = Math.abs(targetPctRef.current - scrollPctRef.current) < 0.001;
-      if (settled) {
-        scrollPctRef.current = targetPctRef.current;
-      }
-      renderSlider(scrollPctRef.current);
-      if (settled) {
-        animationFrameId = 0;
-        return;
-      }
-      animationFrameId = requestAnimationFrame(loop);
-    };
-
-    const startLoop = () => {
-      if (animationFrameId || targetPctRef.current === scrollPctRef.current) return;
-      loadRemainingScenes();
-      previousFrame = 0;
-      animationFrameId = requestAnimationFrame(loop);
-    };
-    animateToTargetRef.current = startLoop;
-
-    const handleWheel = (e) => {
-      e.preventDefault();
-      const delta = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? root.clientHeight : 1);
-      if (targetPctRef.current === 1 && delta > 0) { navigate('/gallery'); return; }
-      targetPctRef.current = clamp(targetPctRef.current + delta / 2000, 0, 1);
-      startLoop();
-    };
-
-    let ts = 0, tp = 0;
-    const handleTouchStart = (e) => { ts = e.touches[0].clientY; tp = targetPctRef.current; };
-    const handleTouchMove = (e) => {
-      const deltaY = ts - e.touches[0].clientY;
-      if (targetPctRef.current === 1 && deltaY > 40) { navigate('/gallery'); return; }
-      targetPctRef.current = clamp(tp + deltaY / 600, 0, 1);
-      startLoop();
-      if (e.cancelable) e.preventDefault();
-    };
-
-    let dr = false, dy0 = 0, dp0 = 0;
-    const handleMouseDown = (e) => { dr = true; dy0 = e.clientY; dp0 = targetPctRef.current; };
-    const handleMouseMove = (e) => {
-      if (!dr) return;
-      if (targetPctRef.current === 1 && e.clientY - dy0 < -60) { navigate('/gallery'); return; }
-      targetPctRef.current = clamp(dp0 + (e.clientY - dy0) / 600, 0, 1);
-      startLoop();
-    };
-    const handleMouseUp = () => { dr = false; };
-
-    const handleKeyDown = (e) => {
-      if (e.key === 'ArrowDown' || e.key === 's') {
-        if (targetPctRef.current === 1) { navigate('/gallery'); return; }
-        targetPctRef.current = clamp(targetPctRef.current + 0.05, 0, 1);
-        startLoop();
-      }
-      if (e.key === 'ArrowUp' || e.key === 'w') {
-        targetPctRef.current = clamp(targetPctRef.current - 0.05, 0, 1);
-        startLoop();
-      }
-      if (e.key === '1') { targetPctRef.current = 0; startLoop(); }
-      if (e.key === '2') { targetPctRef.current = 0.35; startLoop(); }
-      if (e.key === '3') { targetPctRef.current = 0.72; startLoop(); }
-    };
-
-    root.addEventListener('wheel', handleWheel, { passive: false });
-    root.addEventListener('touchstart', handleTouchStart, { passive: true });
-    root.addEventListener('touchmove', handleTouchMove, { passive: false });
-    root.addEventListener('mousedown', handleMouseDown);
-    window.addEventListener('mousemove', handleMouseMove);
-    window.addEventListener('mouseup', handleMouseUp);
-    window.addEventListener('keydown', handleKeyDown);
-
-    renderSlider(fromGallery ? 1 : 0);
-
-    return () => {
-      cancelAnimationFrame(animationFrameId);
-      root.removeEventListener('wheel', handleWheel);
-      root.removeEventListener('touchstart', handleTouchStart);
-      root.removeEventListener('touchmove', handleTouchMove);
-      root.removeEventListener('mousedown', handleMouseDown);
-      window.removeEventListener('mousemove', handleMouseMove);
-      window.removeEventListener('mouseup', handleMouseUp);
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, []);
-
-  const handleDotClick = (index) => {
-    const targets = [0, 0.35, 0.72];
-    targetPctRef.current = targets[index];
-    animateToTargetRef.current();
-  };
-
-  const handleTrackClick = (e) => {
-    if (!trackRef.current) return;
-    const r = trackRef.current.getBoundingClientRect();
-    targetPctRef.current = clamp((e.clientY - r.top) / r.height, 0, 1);
-    animateToTargetRef.current();
-  };
+    const timer = setInterval(() => {
+      setThemeIdx((idx) => (idx + 1) % themes.length);
+    }, 4500);
+    return () => clearInterval(timer);
+  }, [themes.length]);
 
   return (
-    <div className="slider-root" ref={rootRef}>
-      {SCENES_DATA.map((scene, i) => (
-        <div
-          key={i}
-          ref={(el) => (sceneRefs.current[i] = el)}
-          className={`slider-scene ${activeIdx === i ? 'active-scene' : ''}`}
-        >
-          <img
-            ref={(el) => (imgRefs.current[i] = el)}
-            src={i === initialScene || loadOtherScenes ? scene.image : undefined}
-            srcSet={i === initialScene || loadOtherScenes ? `${scene.mobileImage} 800w, ${scene.image} ${scene.width}w` : undefined}
-            sizes="100vw"
-            alt={scene.title}
-            decoding="async"
-            fetchPriority={i === initialScene ? 'high' : 'low'}
-            onLoad={i === initialScene ? loadRemainingScenes : undefined}
-            onError={i === initialScene ? loadRemainingScenes : undefined}
-          />
-          <div className="slider-overlay" />
-          <div className="slider-label">
-            <div className="tag">{scene.tag}</div>
-            <div className="title">{scene.title}</div>
-            <div className="sub">{scene.sub}</div>
-            {scene.ctaLink && (
-              <div className="slider-cta">
-                <Link to={scene.ctaLink} className="btn">{scene.ctaLabel}</Link>
-              </div>
-            )}
-          </div>
-        </div>
-      ))}
+    <>
+      <h1 className="pin-hero__title pin-hero__reveal">
+        {line1}
+        <span key={themeIdx} className="pin-hero__rotating pin-hero__rotating-fade">
+          {themes[themeIdx]}
+        </span>
+      </h1>
 
-      <div id="progress-track" ref={trackRef} onClick={handleTrackClick}>
-        <div id="progress-thumb" ref={thumbRef} />
-      </div>
-
-      <div id="scene-dots">
-        {LABELS.map((_, i) => (
-          <div
-            key={i}
-            className={`dot ${activeIdx === i ? 'active' : ''}`}
-            onClick={() => handleDotClick(i)}
+      <div className="pin-hero__dots pin-hero__reveal" role="tablist" aria-label="Featured themes">
+        {themes.map((_, idx) => (
+          <button
+            key={idx}
+            type="button"
+            className={`pin-hero__dot ${idx === themeIdx ? 'is-active' : ''}`}
+            onClick={() => setThemeIdx(idx)}
+            aria-label={`Theme ${idx + 1}`}
           />
         ))}
       </div>
+    </>
+  );
+});
 
-      <div className="dot-label">{LABELS[activeIdx]}</div>
+export default function Home() {
+  const { t } = useTranslation();
+  const { paintings, movements } = useHomeShowcaseData();
+  const [selectedStyle, setSelectedStyle] = useState('');
+  const heroRef = useRef(null);
 
-      <div id="scroll-hint" ref={hintRef}>
-        <div className="arrow">&#8595;</div>
-        <span>{t('scroll_to_explore')}</span>
-      </div>
+  const heroThemes = useMemo(
+    () => [
+      t('home_hero_line_2'),
+      t('home_curated_title'),
+      t('home_museum_title'),
+      t('home_ai_title'),
+    ],
+    [t]
+  );
 
-      <div id="pct-display" ref={pctRef}>0%</div>
+  // One-shot lightweight entrance on mount
+  useEffect(() => {
+    if (!heroRef.current) return undefined;
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        '.pin-hero__reveal',
+        { y: 14, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.45, stagger: 0.06, ease: 'power2.out' }
+      );
+    }, heroRef);
+    return () => ctx.revert();
+  }, []);
+
+  // Split 10 paintings across 5 staggered columns for the Pinterest Hero Wall
+  const heroColumns = useMemo(() => {
+    const cols = [[], [], [], [], []];
+    paintings.slice(0, 10).forEach((p, idx) => {
+      cols[idx % 5].push(p);
+    });
+    return cols;
+  }, [paintings]);
+
+  // Cap initial Home feed to 16 artworks for fast decode & silky scrolling
+  const feedPaintings = useMemo(() => {
+    const list = selectedStyle
+      ? paintings.filter((p) => p.style?.slug === selectedStyle)
+      : paintings;
+    return list.slice(0, 16);
+  }, [paintings, selectedStyle]);
+
+  return (
+    <div className="home-page">
+      {/* 1. Pinterest-Style Masonry Hero */}
+      <section ref={heroRef} className="pin-hero" aria-label="Aurelis Discovery Hero">
+        <div className="pin-hero__header">
+          <div className="museum-eyebrow pin-hero__reveal">
+            <Sparkles size={14} />
+            <span>{t('home_hero_eyebrow')}</span>
+          </div>
+
+          <HeroRotatingTitle line1={t('home_hero_line_1')} themes={heroThemes} />
+
+          <p className="pin-hero__sub pin-hero__reveal">{t('home_hero_desc')}</p>
+
+          <div className="pin-hero__actions pin-hero__reveal">
+            <a href="#discovery-feed" className="pin-hero__cta pin-hero__cta--primary">
+              <span>{t('home_cta_explore')}</span>
+              <ArrowRight size={16} />
+            </a>
+            <Link to="/virtual-gallery" className="pin-hero__cta pin-hero__cta--secondary">
+              <Compass size={16} />
+              <span>{t('home_cta_museum')}</span>
+            </Link>
+            <Link to="/ai-recognition" className="pin-hero__cta pin-hero__cta--secondary">
+              <ScanLine size={16} />
+              <span>{t('recognition')}</span>
+            </Link>
+          </div>
+        </div>
+
+        <div className="pin-hero__wall-wrap">
+          <div className="pin-hero__wall">
+            {heroColumns.map((col, colIdx) => {
+              const offsetClass =
+                colIdx === 1
+                  ? 'pin-hero__col--offset-1'
+                  : colIdx === 2
+                  ? 'pin-hero__col--offset-2'
+                  : colIdx === 3
+                  ? 'pin-hero__col--offset-3'
+                  : '';
+              return (
+                <div key={colIdx} className={`pin-hero__col ${offsetClass}`}>
+                  {col.map((painting) => (
+                    <Link
+                      key={painting.id || painting.slug}
+                      to={`/paintings/${painting.slug}`}
+                      className="pin-hero__tile"
+                      aria-label={painting.title}
+                    >
+                      <img
+                        src={painting.thumbnailUrl || painting.imageUrl}
+                        alt={painting.title}
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </Link>
+                  ))}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* 2. Live Interactive Pinterest Masonry Discovery Feed */}
+      <section id="discovery-feed" className="pin-feed-container" style={{ paddingTop: 12, paddingBottom: 64 }}>
+        <div className="pin-pills-bar" role="tablist" aria-label={t('style')}>
+          <button
+            type="button"
+            className={`pin-pill ${selectedStyle === '' ? 'is-active' : ''}`}
+            onClick={() => setSelectedStyle('')}
+          >
+            {t('explore')}
+          </button>
+          {movements.map((m) => {
+            const active = selectedStyle === m.slug;
+            return (
+              <button
+                key={m.slug}
+                type="button"
+                className={`pin-pill ${active ? 'is-active' : ''}`}
+                onClick={() => setSelectedStyle(active ? '' : m.slug)}
+              >
+                {m.name}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Compact 2-Card Feature Spotlight (3D Museum & AI Lens) */}
+        <div className="pin-feature-strip">
+          <Link to="/virtual-gallery" className="pin-feature-card">
+            <div>
+              <div className="pin-feature-card__eyebrow">{t('home_museum_eyebrow')}</div>
+              <h3>{t('virtual_gallery', { defaultValue: 'Virtual Museum' })}</h3>
+              <p>{t('home_museum_title')}</p>
+            </div>
+            <div className="pin-feature-card__thumb">
+              <img src={`${import.meta.env.BASE_URL}scene1-mobile.webp`} alt="" loading="lazy" decoding="async" />
+            </div>
+          </Link>
+
+          <Link to="/ai-recognition" className="pin-feature-card">
+            <div>
+              <div className="pin-feature-card__eyebrow">{t('home_ai_rec_badge')}</div>
+              <h3>{t('home_ai_rec_title')}</h3>
+              <p>{t('home_ai_eyebrow')}</p>
+            </div>
+            <div className="pin-feature-card__thumb">
+              <img src={`${import.meta.env.BASE_URL}scene2-mobile.webp`} alt="" loading="lazy" decoding="async" />
+            </div>
+          </Link>
+        </div>
+
+        {/* True Multi-Column Flexbox/Grid Masonry (Zero Column-Reflow Jank) */}
+        <MasonryGrid
+          items={feedPaintings}
+          renderItem={(painting, idx) => <PaintingCard painting={painting} index={idx} />}
+        />
+
+        <div className="center" style={{ marginTop: 40 }}>
+          <Link to="/gallery" className="pin-hero__cta pin-hero__cta--secondary">
+            <span>{t('home_view_all')}</span>
+            <ArrowRight size={16} />
+          </Link>
+        </div>
+      </section>
     </div>
   );
 }

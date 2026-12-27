@@ -1,6 +1,6 @@
 import { memo } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ChevronLeft, ChevronRight, LogOut, Palette } from 'lucide-react';
+import { ChevronLeft, ChevronRight, LogOut } from 'lucide-react';
 import { useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 
@@ -9,6 +9,7 @@ import { cn } from '../lib/cn';
 import { slideLeft } from '../lib/animations';
 import { authApi } from '../../api/endpoints';
 import { logout } from '../../features/auth/authSlice';
+import BrandLogo from '../../components/BrandLogo.jsx';
 
 const Sidebar = memo(({ tab, setTab, open, setOpen, darkMode }) => {
   const dispatch = useDispatch();
@@ -47,9 +48,7 @@ const Sidebar = memo(({ tab, setTab, open, setOpen, darkMode }) => {
       animate={slideLeft.visible}
     >
       <div className="flex items-center gap-3 px-5 py-6 border-b border-[#242424]/80">
-        <div className="flex-shrink-0 w-9 h-9 rounded-xl bg-gradient-to-br from-[#d4af5f] to-[#c39e4e] flex items-center justify-center shadow-lg shadow-[#d4af5f]/30">
-          <Palette size={18} className="text-[#070707]" />
-        </div>
+        <BrandLogo variant="mark" size={36} />
 
         <AnimatePresence>
           {open && (
@@ -72,6 +71,8 @@ const Sidebar = memo(({ tab, setTab, open, setOpen, darkMode }) => {
 
       <button
         onClick={() => setOpen(!open)}
+        aria-label={open ? 'Collapse sidebar' : 'Expand sidebar'}
+        aria-expanded={open}
         className="hidden lg:flex absolute -right-3 top-20 w-6 h-6 rounded-full bg-[#121212] border border-[#242424] items-center justify-center shadow-md hover:shadow-lg transition-all z-10"
       >
         {open ? (
@@ -88,6 +89,8 @@ const Sidebar = memo(({ tab, setTab, open, setOpen, darkMode }) => {
           return (
             <motion.button
               key={id}
+              aria-label={label}
+              aria-current={active ? 'page' : undefined}
               onClick={() => {
                 setTab(id);
                 if (window.innerWidth < 1024) setOpen(false);
@@ -101,10 +104,7 @@ const Sidebar = memo(({ tab, setTab, open, setOpen, darkMode }) => {
                   : 'text-[#8a8a8a] hover:text-[#f0e6c8] hover:bg-[#1a1a1a]/80',
               )}
             >
-              <Icon
-                size={18}
-                className={cn('flex-shrink-0', active ? 'text-[#070707]' : '')}
-              />
+              {!open && <Icon size={18} className="flex-shrink-0" />}
 
               <AnimatePresence>
                 {open && (
@@ -134,11 +134,12 @@ const Sidebar = memo(({ tab, setTab, open, setOpen, darkMode }) => {
         <motion.button
           type="button"
           onClick={handleLogout}
+          aria-label="Logout"
           whileHover={{ x: 2 }}
           whileTap={{ scale: 0.97 }}
           className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-[#e28b8b] hover:bg-[#8b2e2e]/15 transition-all"
         >
-          <LogOut size={18} className="flex-shrink-0" />
+          {!open && <LogOut size={18} className="flex-shrink-0" />}
           {open && <span>Logout</span>}
         </motion.button>
 

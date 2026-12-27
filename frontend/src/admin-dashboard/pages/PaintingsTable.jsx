@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
-import { CheckCircle2, Clock3, Eye, ImageIcon, Pencil, Plus, Trash2, XCircle } from 'lucide-react';
+import { CheckCircle2, Clock3, Eye, Pencil, Trash2, XCircle } from 'lucide-react';
 
 import { artistApi, categoryApi, paintingApi } from '../../api/endpoints';
 import DataTable from '../components/ui/DataTable';
@@ -138,7 +138,6 @@ export default function PaintingsTable() {
       <DataTable
         title="Painting Management"
         subtitle={`${rows.length} paintings · ${pendingCount} pending · ${approvedCount} published`}
-        icon={<ImageIcon size={16} />}
         className="admin-paintings-table"
         head={['Image', 'Painting Name', 'Artist', 'Category', 'Style', 'Surface Type', 'Color Medium', 'Status', 'Created Date', 'Actions']}
         loading={paintings.isLoading}
@@ -149,7 +148,7 @@ export default function PaintingsTable() {
             <FilterButton active={status === 'pending'} onClick={() => setStatus('pending')}>Pending</FilterButton>
             <FilterButton active={status === 'approved'} onClick={() => setStatus('approved')}>Published</FilterButton>
             <FilterButton active={status === 'system'} onClick={() => setStatus('system')}>Curated</FilterButton>
-            <GlassButton primary icon={<Plus size={16} />} onClick={openCreate}>Add Painting</GlassButton>
+            <GlassButton primary onClick={openCreate}>Add Painting</GlassButton>
           </div>
         )}
         rows={rows.map((painting, i) => (

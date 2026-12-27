@@ -1,17 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { Bar, Doughnut, Line } from 'react-chartjs-2';
 import { motion } from 'framer-motion';
-import {
-  Activity,
-  BarChart2,
-  Bot,
-  Eye,
-  ImageIcon,
-  Palette,
-  TrendingUp,
-  Users,
-  Zap,
-} from 'lucide-react';
 
 import { analyticsApi } from '../../api/endpoints';
 import { chartOptionsBase } from '../lib/chartConfig';
@@ -22,12 +11,12 @@ import ChartCard from '../components/ui/ChartCard';
 import MetricCard from '../components/ui/MetricCard';
 
 const buildMetrics = overview => [
-  { label: 'Total Users', value: overview?.users, icon: Users, color: 'blue', trend: overview?.trends?.users },
-  { label: 'Paintings', value: overview?.paintings, icon: ImageIcon, color: 'indigo', trend: overview?.trends?.paintings },
-  { label: 'Artists', value: overview?.artists, icon: Palette, color: 'violet', trend: overview?.trends?.artists },
-  { label: 'Total Views', value: overview?.totalViews, icon: Eye, color: 'cyan', trend: overview?.trends?.totalViews },
-  { label: 'AI Searches', value: overview?.searches, icon: Bot, color: 'emerald', trend: overview?.trends?.searches },
-  { label: 'Recognitions', value: overview?.recognitions, icon: Zap, color: 'amber', trend: overview?.trends?.recognitions },
+  { label: 'Total Users', value: overview?.users, color: 'blue', trend: overview?.trends?.users },
+  { label: 'Paintings', value: overview?.paintings, color: 'indigo', trend: overview?.trends?.paintings },
+  { label: 'Artists', value: overview?.artists, color: 'violet', trend: overview?.trends?.artists },
+  { label: 'Total Views', value: overview?.totalViews, color: 'cyan', trend: overview?.trends?.totalViews },
+  { label: 'AI Searches', value: overview?.searches, color: 'emerald', trend: overview?.trends?.searches },
+  { label: 'Recognitions', value: overview?.recognitions, color: 'amber', trend: overview?.trends?.recognitions },
 ];
 
 export default function Overview() {
@@ -63,7 +52,6 @@ export default function Overview() {
           <ChartCard
             title="Most Viewed Paintings"
             subtitle="Top paintings by view count"
-            icon={<Eye size={16} />}
           >
             <Bar
               data={{
@@ -86,7 +74,6 @@ export default function Overview() {
           <ChartCard
             title="User Growth"
             subtitle="New registrations over 30 days"
-            icon={<TrendingUp size={16} />}
           >
             <Line
               data={{
@@ -112,7 +99,6 @@ export default function Overview() {
           <ChartCard
             title="Popular Categories"
             subtitle="Distribution by view count"
-            icon={<BarChart2 size={16} />}
           >
             <Doughnut
               data={{
@@ -144,7 +130,6 @@ export default function Overview() {
           <ChartCard
             title="Trending Styles"
             subtitle="Average trending score by style"
-            icon={<Activity size={16} />}
           >
             <Bar
               data={{

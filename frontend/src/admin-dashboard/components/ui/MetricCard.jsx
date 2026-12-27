@@ -8,7 +8,7 @@ import { useInView } from 'react-intersection-observer';
 import { cn } from '../../lib/cn';
 import { colorMap } from '../../theme/dashboardTheme';
 
-export default function MetricCard({ label, value, icon: Icon, color = 'blue', trend, loading }) {
+export default function MetricCard({ label, value, color = 'blue', trend, loading }) {
   const { ref, inView } = useInView({ triggerOnce: true });
   const c = colorMap[color] || colorMap.blue;
 
@@ -32,10 +32,6 @@ export default function MetricCard({ label, value, icon: Icon, color = 'blue', t
               c.grad,
             )}
           />
-
-          <div className={cn('w-9 h-9 rounded-xl flex items-center justify-center mb-3', c.bg)}>
-            <Icon size={18} className={c.icon} />
-          </div>
 
           <div className="text-2xl font-bold text-[#f0e6c8] leading-none mb-1">
             {loading ? (

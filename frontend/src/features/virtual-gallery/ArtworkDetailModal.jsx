@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { X, Heart, ExternalLink } from 'lucide-react';
+import { X, Heart } from 'lucide-react';
 
 export default function ArtworkDetailModal({ painting, onClose }) {
   const [liked, setLiked] = useState(false);
@@ -82,7 +82,6 @@ export default function ArtworkDetailModal({ painting, onClose }) {
               className="inline-flex items-center gap-2 rounded-md px-4 py-2 text-sm font-medium transition"
               style={{ background: '#d9b23a', color: '#1a1f30' }}
             >
-              <ExternalLink size={16} />
               View full detail
             </Link>
           </div>

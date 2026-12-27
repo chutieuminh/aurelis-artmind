@@ -1,45 +1,43 @@
-import { useRef, useEffect } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
+import { motion } from 'framer-motion';
+import {
+  ChevronDown,
+  Compass,
+  Heart,
+  Home,
+  LayoutGrid,
+  LogOut,
+  PlusSquare,
+  ScanLine,
+  Search,
+  Shield,
+  User,
+  X,
+} from 'lucide-react';
 import { selectUser, selectIsAdmin, logout } from '../features/auth/authSlice.js';
 import { authApi } from '../api/endpoints.js';
-import { gsap } from 'gsap';
 import { useTranslation } from 'react-i18next';
-import i18n from '../i18n';
+import { normalizeLanguage } from '../i18n';
+import BrandLogo from './BrandLogo.jsx';
 
 export default function Navbar() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const user = useSelector(selectUser);
   const isAdmin = useSelector(selectIsAdmin);
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const location = useLocation();
 
-  const logoRef = useRef(null);
-  const linksRef = useRef([]);
-
-  const links = [
-    { to: '/gallery', label: t('gallery'), icon: 'gallery' },
-    { to: '/virtual-gallery', label: t('virtual_gallery', { defaultValue: 'Virtual Museum' }), icon: 'museum' },
-    { to: '/ai-search', label: t('ai_search'), icon: 'spark-search' },
-    { to: '/ai-recognition', label: t('recognition'), icon: 'scan' },
-  ];
-
-  const userLinks = [
-    { to: '/upload', label: t('upload'), icon: 'upload' },
-    { to: '/dashboard', label: t('dashboard'), icon: 'dashboard' },
-    { to: '/profile', label: t('profile'), icon: 'profile' },
-  ];
+  const [searchText, setSearchText] = useState('');
 
   useEffect(() => {
-    gsap.fromTo(logoRef.current,
-      { opacity: 0, x: -30 },
-      { opacity: 1, x: 0, duration: 0.8, ease: 'power3.out' }
-    );
-    gsap.fromTo(linksRef.current.filter(Boolean),
-      { opacity: 0, y: -15 },
-      { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out', stagger: 0.08, delay: 0.15 }
-    );
-  }, [user, isAdmin]);
+    if (location.pathname === '/ai-search') {
+      const q = new URLSearchParams(location.search).get('q') || '';
+      setSearchText(q);
+    }
+  }, [location.pathname, location.search]);
 
   const handleLogout = async () => {
     try {
@@ -53,95 +51,181 @@ export default function Navbar() {
   };
 
   const changeLanguage = (lang) => {
-    i18n.changeLanguage(lang);
-    localStorage.setItem('language', lang);
+    i18n.changeLanguage(normalizeLanguage(lang));
   };
 
-  const navLinkStyle = ({ isActive }) => ({
-    color: isActive ? 'var(--navy)' : 'var(--dark-gray)',
-    borderBottomColor: isActive ? 'var(--navy)' : 'transparent',
-  });
+  const onSearchSubmit = (e) => {
+    e.preventDefault();
+    const q = searchText.trim();
+    if (q.length >= 2) {
+      navigate(`/ai-search?q=${encodeURIComponent(q)}`);
+    } else {
+      navigate('/ai-search');
+    }
+  };
+
+  const currentLang = normalizeLanguage(i18n.resolvedLanguage || i18n.language);
+  const initial = (user?.name || user?.email || 'A').charAt(0).toUpperCase();
+
+  const railLinks = [
+    { to: '/', label: t('explore'), icon: Home, end: true },
+    { to: '/gallery', label: t('gallery'), icon: LayoutGrid },
+    { to: '/virtual-gallery', label: t('virtual_gallery', { defaultValue: 'Virtual Museum' }), icon: Compass },
+    { to: '/ai-recognition', label: t('recognition'), icon: ScanLine },
+    ...(user && !isAdmin
+      ? [
+          { to: '/profile?tab=upload', label: t('upload'), icon: PlusSquare },
+          { to: '/favorites', label: t('favorites'), icon: Heart },
+        ]
+      : []),
+    ...(isAdmin ? [{ to: '/admin/dashboard', label: t('admin'), icon: Shield }] : []),
+  ];
+
+  const bottomLinks = [
+    { to: '/', label: t('explore'), icon: Home, end: true },
+    { to: '/gallery', label: t('gallery'), icon: LayoutGrid },
+    { to: '/virtual-gallery', label: '3D', icon: Compass },
+    { to: '/ai-recognition', label: 'Lens', icon: ScanLine },
+    user
+      ? { to: isAdmin ? '/admin/dashboard' : '/profile', label: isAdmin ? t('admin') : t('profile'), icon: User }
+      : { to: '/login', label: t('login'), icon: User },
+  ];
 
   return (
-    <header className="site-header">
-      <div className="container site-header__inner">
-        <Link
-          ref={logoRef}
-          to="/"
-          className="site-header__logo"
-          style={{ opacity: 0 }}
-        >
-          AURELIS
+    <>
+      {/* Desktop Fixed Left Icon Rail (Pinterest-style) */}
+      <aside className="pin-rail" aria-label="Primary navigation">
+        <div className="pin-rail__top">
+          <Link to="/" className="pin-rail__logo" aria-label="Aurelis Home">
+            <BrandLogo variant="mark" size={44} />
+          </Link>
+
+          {railLinks.map((item) => {
+            const Icon = item.icon;
+            const isUploadLink = item.to === '/profile?tab=upload';
+            const currentTab = new URLSearchParams(location.search).get('tab');
+            return (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.end}
+                className={({ isActive }) => {
+                  const active = isUploadLink
+                    ? location.pathname === '/profile' && currentTab === 'upload'
+                    : isActive;
+                  return `pin-rail__btn ${active ? 'is-active' : ''}`;
+                }}
+                aria-label={item.label}
+              >
+                {({ isActive }) => {
+                  const active = isUploadLink
+                    ? location.pathname === '/profile' && currentTab === 'upload'
+                    : isActive;
+                  return (
+                    <>
+                      {active && (
+                        <motion.span
+                          layoutId="pinRailActivePill"
+                          className="pin-rail__active-bg"
+                          transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                        />
+                      )}
+                      <Icon size={21} strokeWidth={1.9} className="pin-rail__icon" />
+                      <span className="pin-rail__tooltip">{item.label}</span>
+                    </>
+                  );
+                }}
+              </NavLink>
+            );
+          })}
+        </div>
+
+        <div className="pin-rail__bottom">
+          {user && !isAdmin && (
+            <NavLink
+              to="/profile"
+              className={() => {
+                const currentTab = new URLSearchParams(location.search).get('tab');
+                const active = location.pathname === '/profile' && currentTab !== 'upload';
+                return `pin-rail__btn ${active ? 'is-active' : ''}`;
+              }}
+              aria-label={t('profile')}
+            >
+              {() => {
+                const currentTab = new URLSearchParams(location.search).get('tab');
+                const active = location.pathname === '/profile' && currentTab !== 'upload';
+                return (
+                  <>
+                    {active && (
+                      <motion.span
+                        layoutId="pinRailActivePill"
+                        className="pin-rail__active-bg"
+                        transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                      />
+                    )}
+                    <User size={21} strokeWidth={1.9} className="pin-rail__icon" />
+                    <span className="pin-rail__tooltip">{t('profile')}</span>
+                  </>
+                );
+              }}
+            </NavLink>
+          )}
+          {user && (
+            <button
+              type="button"
+              className="pin-rail__btn"
+              onClick={handleLogout}
+              aria-label={t('logout')}
+            >
+              <LogOut size={20} strokeWidth={1.9} />
+              <span className="pin-rail__tooltip">{t('logout')}</span>
+            </button>
+          )}
+        </div>
+      </aside>
+
+      {/* Sticky Top Global AI Search & Quick Actions Bar */}
+      <header className="pin-topbar">
+        <Link to="/" className="pin-topbar__mobile-logo" aria-label="Aurelis Home">
+          <BrandLogo variant="mark" size={36} />
         </Link>
 
-        <nav className="site-header__nav" aria-label="Primary navigation">
-          {links.map((link, index) => (
-            <NavLink
-              key={link.to}
-              to={link.to}
-              ref={(el) => (linksRef.current[index] = el)}
-              className="site-header__link"
-              style={navLinkStyle}
+        <form className="pin-search-bar" onSubmit={onSearchSubmit} role="search">
+          <Search size={18} className="pin-search-bar__icon" />
+          <input
+            type="text"
+            value={searchText}
+            onChange={(e) => setSearchText(e.target.value)}
+            placeholder={t('ai_search_placeholder')}
+            aria-label={t('ai_search')}
+          />
+          {searchText && (
+            <button
+              type="button"
+              className="pin-search-bar__clear"
+              onClick={() => setSearchText('')}
+              aria-label={t('clear')}
             >
-              <Icon name={link.icon} />
-              <span>{link.label}</span>
-            </NavLink>
-          ))}
-
-          {user && !isAdmin && (
-            <>
-              {userLinks.map((link, index) => (
-                <NavLink
-                  key={link.to}
-                  to={link.to}
-                  ref={(el) => (linksRef.current[links.length + index] = el)}
-                  className="site-header__link"
-                  style={navLinkStyle}
-                >
-                  <Icon name={link.icon} />
-                  <span>{link.label}</span>
-                </NavLink>
-              ))}
-            </>
+              <X size={16} />
+            </button>
           )}
-          {isAdmin && (
-            <NavLink
-              to="/admin/dashboard"
-              ref={(el) => (linksRef.current[links.length] = el)}
-              className="site-header__link"
-              style={navLinkStyle}
-            >
-              <Icon name="dashboard" />
-              <span>{t('admin')}</span>
-            </NavLink>
-          )}
-        </nav>
+          <Link
+            to="/ai-recognition"
+            className="pin-search-bar__lens"
+            aria-label={t('recognition')}
+            title={t('recognition')}
+          >
+            <ScanLine size={18} />
+          </Link>
+        </form>
 
-        <div className="site-header__actions">
-          {user ? (
-            <div ref={(el) => (linksRef.current[links.length + 4] = el)} style={{ opacity: 0 }}>
-              <button type="button" className="btn btn--ghost site-header__button" onClick={handleLogout}>
-                <Icon name="logout" />
-                <span>{t('logout')}</span>
-              </button>
-            </div>
-          ) : (
-            <div ref={(el) => (linksRef.current[links.length] = el)} style={{ opacity: 0 }}>
-              <Link to="/login" className="btn site-header__button">
-                <Icon name="login" />
-                <span>{t('login')}</span>
-              </Link>
-            </div>
-          )}
-
-          <label className="site-header__language-wrap">
-            <Icon name="globe" />
-            <span className="site-header__language-current">{i18n.language.toUpperCase()}</span>
-            <Icon name="chevron-down" />
+        <div className="pin-topbar__actions">
+          <label className="pin-lang-pill" title="Language">
+            <span>{currentLang.toUpperCase()}</span>
+            <ChevronDown size={14} />
             <select
-              value={i18n.language}
+              value={currentLang}
               onChange={(e) => changeLanguage(e.target.value)}
-              className="site-header__language"
               aria-label="Language"
             >
               <option value="vi">VI</option>
@@ -151,38 +235,50 @@ export default function Navbar() {
               <option value="ko">KO</option>
             </select>
           </label>
+
+          {user ? (
+            <Link to={isAdmin ? '/admin/dashboard' : '/profile'} className="pin-avatar-pill">
+              <span className="pin-avatar-pill__dot">
+                {user.avatarUrl ? <img src={user.avatarUrl} alt="" /> : initial}
+              </span>
+              <span className="pin-avatar-pill__name">{user.name?.split(' ')[0] || t('profile')}</span>
+            </Link>
+          ) : (
+            <Link to="/login" className="pin-login-pill">
+              {t('login')}
+            </Link>
+          )}
         </div>
-      </div>
-    </header>
+      </header>
+
+      {/* Mobile Fixed Bottom Navigation Bar */}
+      <nav className="pin-bottom-nav" aria-label="Mobile navigation">
+        {bottomLinks.map((item) => {
+          const Icon = item.icon;
+          return (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.end}
+              className={({ isActive }) => `pin-bottom-nav__item ${isActive ? 'is-active' : ''}`}
+            >
+              {({ isActive }) => (
+                <>
+                  {isActive && (
+                    <motion.span
+                      layoutId="pinBottomActiveLine"
+                      className="pin-bottom-nav__indicator"
+                      transition={{ type: 'spring', stiffness: 450, damping: 32 }}
+                    />
+                  )}
+                  <Icon size={20} strokeWidth={1.9} />
+                  <span>{item.label}</span>
+                </>
+              )}
+            </NavLink>
+          );
+        })}
+      </nav>
+    </>
   );
-}
-
-function Icon({ name }) {
-  const common = {
-    width: 18,
-    height: 18,
-    viewBox: '0 0 24 24',
-    fill: 'none',
-    stroke: 'currentColor',
-    strokeWidth: 1.8,
-    strokeLinecap: 'round',
-    strokeLinejoin: 'round',
-    'aria-hidden': 'true',
-  };
-
-  const paths = {
-    gallery: <><rect x="4" y="5" width="16" height="14" rx="1.5" /><path d="M8 13l2.5-2.5L15 15l1.5-1.5L20 17" /><circle cx="15.5" cy="9.5" r="1" /></>,
-    museum: <><path d="M4 9.5l8-4.5 8 4.5" /><path d="M5 9.5h14" /><rect x="5.5" y="9.5" width="13" height="9.5" rx="1.2" /><path d="M8 9.5v9.5M12 9.5v9.5M16 9.5v9.5" /></>,
-    'spark-search': <><circle cx="10.5" cy="10.5" r="5.5" /><path d="M16 16l4 4" /><path d="M19 3v4" /><path d="M21 5h-4" /></>,
-    scan: <><path d="M4 8V5a1 1 0 0 1 1-1h3" /><path d="M16 4h3a1 1 0 0 1 1 1v3" /><path d="M20 16v3a1 1 0 0 1-1 1h-3" /><path d="M8 20H5a1 1 0 0 1-1-1v-3" /><path d="M8 12h8" /></>,
-    upload: <><path d="M12 16V4" /><path d="M7 9l5-5 5 5" /><path d="M5 20h14" /></>,
-    dashboard: <><rect x="4" y="4" width="6" height="7" rx="1" /><rect x="14" y="4" width="6" height="5" rx="1" /><rect x="14" y="13" width="6" height="7" rx="1" /><rect x="4" y="15" width="6" height="5" rx="1" /></>,
-    profile: <><circle cx="12" cy="8" r="4" /><path d="M5 20a7 7 0 0 1 14 0" /></>,
-    logout: <><path d="M10 6H6v12h4" /><path d="M13 16l4-4-4-4" /><path d="M17 12H9" /></>,
-    login: <><path d="M14 6h4v12h-4" /><path d="M11 16l4-4-4-4" /><path d="M15 12H5" /></>,
-    globe: <><circle cx="12" cy="12" r="9" /><path d="M3 12h18" /><path d="M12 3a13.5 13.5 0 0 1 0 18" /><path d="M12 3a13.5 13.5 0 0 0 0 18" /></>,
-    'chevron-down': <path d="M6 9l6 6 6-6" />,
-  };
-
-  return <svg {...common}>{paths[name]}</svg>;
 }

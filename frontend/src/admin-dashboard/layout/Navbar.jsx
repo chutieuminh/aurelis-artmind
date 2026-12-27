@@ -1,15 +1,6 @@
 import { memo } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import {
-  Activity,
-  Bell,
-  ChevronRight,
-  Menu,
-  Moon,
-  Search,
-  Sun,
-  X,
-} from 'lucide-react';
+import { Bell, ChevronRight, Menu, Moon, Search, Sun, X } from 'lucide-react';
 
 import { NAV_ITEMS } from '../config/navItems';
 import { fadeIn } from '../lib/animations';
@@ -105,9 +96,6 @@ const Navbar = memo(({
                       key={i}
                       className="flex gap-3 p-2 rounded-xl hover:bg-[#0c0c0c] transition-colors cursor-pointer"
                     >
-                      <div className="w-8 h-8 rounded-lg bg-[#d4af5f]/10 flex items-center justify-center flex-shrink-0">
-                        <Activity size={14} className="text-[#d4af5f]" />
-                      </div>
                       <div>
                         <div className="text-sm text-[#f0e6c8]">{n}</div>
                         <div className="text-xs text-[#8a8a8a] mt-0.5">{i + 1}h ago</div>

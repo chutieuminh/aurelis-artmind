@@ -1,14 +1,16 @@
 import { useEffect, useState, useRef } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { CheckCircle2, Clock3, ImagePlus, ShieldCheck, UploadCloud, X } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Clock3, UploadCloud, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { paintingApi, categoryApi } from '../api/endpoints.js';
 import PaintingCard from '../components/PaintingCard.jsx';
+import PageHero from '../components/PageHero.jsx';
 
 const MAX_BYTES = 5 * 1024 * 1024;
 const ACCEPTED_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
 
-export default function Upload() {
+export default function Upload({ embedded = false }) {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const inputRef = useRef(null);
@@ -30,7 +32,7 @@ export default function Upload() {
   const onChange = (e) => setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
 
   useEffect(() => () => {
-    if (preview) URL.revokeObjectURL(preview);
+    if (preview && preview.startsWith('blob:')) URL.revokeObjectURL(preview);
   }, [preview]);
 
   const pickFile = (f) => {
@@ -40,18 +42,13 @@ export default function Upload() {
       return;
     }
     if (f.size > MAX_BYTES) { setError(t('upload_file_size_error')); return; }
-    if (preview && preview.startsWith('blob:')) URL.revokeObjectURL(preview);
     setError('');
     setFile(f);
     setSubmitted(null);
-    setPreview((old) => {
-      if (old) URL.revokeObjectURL(old);
-      return URL.createObjectURL(f);
-    });
+    setPreview(URL.createObjectURL(f));
   };
 
   const clearFile = () => {
-    if (preview) URL.revokeObjectURL(preview);
     setFile(null);
     setPreview('');
   };
@@ -93,22 +90,25 @@ export default function Upload() {
 
   return (
     <>
-      <div className="page-head">
-        <div className="container">
-          <div className="eyebrow">{t('contribute')}</div>
-          <h1>{t('upload_title')}</h1>
-          <p className="muted" style={{ marginTop: 8, maxWidth: 620 }}>
-            {t('upload_intro')}
-          </p>
-        </div>
-      </div>
+      {!embedded && (
+        <PageHero
+          eyebrow={t('contribute')}
+          title={t('upload_title')}
+          description={t('upload_intro')}
+        />
+      )}
 
       <section className="section container upload-layout">
-        <div className="upload-left">
+        <motion.div
+          className="upload-left"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.65 }}
+        >
           <div className="upload-steps">
-            <div><ImagePlus size={18} /><span>{t('select_image')}</span></div>
-            <div><ShieldCheck size={18} /><span>{t('admin_review')}</span></div>
-            <div><CheckCircle2 size={18} /><span>{t('publish')}</span></div>
+            <div><span>{t('select_image')}</span></div>
+            <div><span>{t('admin_review')}</span></div>
+            <div><span>{t('publish')}</span></div>
           </div>
           <div
             className={`upload-dropzone ${preview ? 'has-preview' : ''} ${isDragging ? 'is-dragging' : ''}`}
@@ -132,23 +132,34 @@ export default function Upload() {
                 </button>
               </>
             ) : (
-              <div>
+              <div style={{ display: 'grid', justifyItems: 'center', gap: 10 }}>
+                <UploadCloud size={30} style={{ color: 'var(--navy)' }} />
                 <p style={{ fontWeight: 500 }}>{t('drop_image_here')}</p>
-                <p className="muted" style={{ fontSize: '0.85rem', marginTop: 6 }}>{t('click_to_browse')}</p>
+                <p className="muted" style={{ fontSize: '0.85rem' }}>{t('click_to_browse')}</p>
               </div>
             )}
           </div>
-          <input ref={inputRef} type="file" accept="image/jpeg,image/png,image/webp" hidden
-            onChange={(e) => pickFile(e.target.files?.[0])} />
+          <input
+            ref={inputRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            hidden
+            onChange={(e) => pickFile(e.target.files?.[0])}
+          />
           {file && (
             <div className="upload-file-meta">
               <strong>{file.name}</strong>
               <span>{(file.size / (1024 * 1024)).toFixed(2)} MB</span>
             </div>
           )}
-        </div>
+        </motion.div>
 
-        <div className="upload-panel">
+        <motion.div
+          className="upload-panel"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.65, delay: 0.1 }}
+        >
           {submitted && (
             <div className="upload-success">
               <Clock3 size={20} />
@@ -166,8 +177,14 @@ export default function Upload() {
             </div>
             <div className="field">
               <label htmlFor="artistName">{t('artist')} *</label>
-              <input id="artistName" name="artistName" value={form.artistName} onChange={onChange}
-                placeholder={t('artist_placeholder')} required />
+              <input
+                id="artistName"
+                name="artistName"
+                value={form.artistName}
+                onChange={onChange}
+                placeholder={t('artist_placeholder')}
+                required
+              />
             </div>
             <div className="field">
               <label htmlFor="description">{t('description')} *</label>
@@ -207,17 +224,17 @@ export default function Upload() {
               {upload.isPending ? t('uploading') : t('submit_for_review')}
             </button>
           </form>
-        </div>
+        </motion.div>
       </section>
 
       {(mine.data || []).length > 0 && (
-        <section className="section--tight" style={{ background: 'var(--light-gray)' }}>
+        <section className="section--tight detail-similar-band">
           <div className="container">
-            <div className="eyebrow">{t('your_uploads')}</div>
+            <div className="museum-eyebrow">{t('your_uploads')}</div>
             <h2 style={{ marginBottom: 28 }}>{t('works_you_added')}</h2>
             <div className="upload-status-list">
               {mine.data.map((p) => (
-                <div key={p.id} className="upload-status-row">
+                <div key={p.id} className="upload-status-row museum-surface">
                   <img src={p.thumbnailUrl || p.imageUrl} alt="" />
                   <div>
                     <strong>{p.title}</strong>

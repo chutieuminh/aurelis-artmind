@@ -1,9 +1,12 @@
-import { memo, useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { useInView } from 'react-intersection-observer';
+import { SlidersHorizontal, X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { paintingApi, categoryApi, artistApi } from '../api/endpoints.js';
 import PaintingCard from '../components/PaintingCard.jsx';
-import { useTranslation } from 'react-i18next';
+import MasonryGrid from '../components/MasonryGrid.jsx';
 
 const SORTS = [
   { value: 'newest', key: 'newest' },
@@ -19,17 +22,20 @@ const SURFACES = [
   { value: 'board', label: 'Board' },
 ];
 
-const PAGE_SIZE = 12;
+const PAGE_SIZE = 16;
 const TAXONOMY_STALE_TIME = 5 * 60 * 1000;
 
 export default function Gallery() {
   const { t } = useTranslation();
   const [search, setSearch] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
-  const [filters, setFilters] = useState({ category: '', style: '', artist: '', surface: '' });
+  const [filters, setFilters] = useState({ category: '', style: '', artist: '', surface: '', color: '' });
   const [sort, setSort] = useState('newest');
+  const [moreFiltersOpen, setMoreFiltersOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
+
+  const { ref: loadMoreRef, inView } = useInView({ rootMargin: '240px' });
 
   useEffect(() => {
     const params = new URLSearchParams(location.search);
@@ -46,48 +52,6 @@ export default function Gallery() {
     const nextSort = params.get('sort');
     if (nextSort && SORTS.some((item) => item.value === nextSort)) setSort(nextSort);
   }, [location.search]);
-
-  useEffect(() => {
-    let ts = 0;
-    const passive = { passive: true };
-    
-    const handleWheel = (e) => {
-      if (window.scrollY === 0 && e.deltaY < 0) {
-        navigate('/', { state: { fromGallery: true } });
-      }
-    };
-
-    const handleTouchStart = (e) => {
-      ts = e.touches[0].clientY;
-    };
-
-    const handleTouchMove = (e) => {
-      const deltaY = e.touches[0].clientY - ts;
-      if (window.scrollY === 0 && deltaY > 40) {
-        navigate('/', { state: { fromGallery: true } });
-      }
-    };
-
-    const handleKeyDown = (e) => {
-      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.isComposing
-        || e.target?.isContentEditable || e.target?.closest?.('input, textarea, select')) return;
-      if (window.scrollY === 0 && (e.key === 'ArrowUp' || e.key === 'w')) {
-        navigate('/', { state: { fromGallery: true } });
-      }
-    };
-
-    window.addEventListener('wheel', handleWheel, passive);
-    window.addEventListener('touchstart', handleTouchStart, passive);
-    window.addEventListener('touchmove', handleTouchMove, passive);
-    window.addEventListener('keydown', handleKeyDown);
-
-    return () => {
-      window.removeEventListener('wheel', handleWheel, passive);
-      window.removeEventListener('touchstart', handleTouchStart, passive);
-      window.removeEventListener('touchmove', handleTouchMove, passive);
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [navigate]);
 
   const categories = useQuery({ queryKey: ['categories'], queryFn: categoryApi.list, staleTime: TAXONOMY_STALE_TIME });
   const styles = useQuery({ queryKey: ['styles'], queryFn: categoryApi.styles, staleTime: TAXONOMY_STALE_TIME });
@@ -112,142 +76,225 @@ export default function Gallery() {
     },
   });
 
+  useEffect(() => {
+    if (inView && hasNextPage && !isFetchingNextPage) {
+      fetchNextPage();
+    }
+  }, [inView, hasNextPage, isFetchingNextPage, fetchNextPage]);
+
   const paintings = useMemo(() => data?.pages.flatMap((pg) => pg.data) || [], [data]);
   const total = data?.pages[0]?.meta?.total ?? 0;
 
-  const scrollToTop = useCallback(() => {
-    window.requestAnimationFrame(() => {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
-  }, []);
+  const activeFilterCount = useMemo(
+    () => Object.values(filters).filter(Boolean).length + (searchTerm ? 1 : 0),
+    [filters, searchTerm]
+  );
 
   const updateFilter = useCallback((key, value) => {
     setFilters((f) => ({ ...f, [key]: f[key] === value ? '' : value }));
-    scrollToTop();
-  }, [scrollToTop]);
-
-  const onSearchSubmit = useCallback((e) => {
-    e.preventDefault();
-    setSearchTerm(search.trim());
-    scrollToTop();
-  }, [scrollToTop, search]);
+  }, []);
 
   const clearAll = useCallback(() => {
-    setFilters({ category: '', style: '', artist: '', surface: '' });
-    setSearch(''); setSearchTerm(''); setSort('newest');
+    setFilters({ category: '', style: '', artist: '', surface: '', color: '' });
+    setSearch('');
+    setSearchTerm('');
+    setSort('newest');
     navigate('/gallery', { replace: true });
   }, [navigate]);
 
   return (
-    <>
-      <div className="page-head gallery-reveal">
-        <div className="container">
-          <div className="eyebrow">{t('collection')}</div>
-          <h1>{t('gallery')}</h1>
-          <p className="muted" style={{ marginTop: 8 }}>
-            {total.toLocaleString()} {t('works_available')}
-          </p>
+    <section className="pin-feed-container" style={{ paddingTop: 12, paddingBottom: 64 }}>
+      {/* Pinterest-style Horizontal Style & Category Pills */}
+      <div className="pin-pills-bar" role="tablist" aria-label={t('style')}>
+        <button
+          type="button"
+          className={`pin-pill ${!filters.style && !filters.category ? 'is-active' : ''}`}
+          onClick={clearAll}
+        >
+          {t('gallery')} ({total.toLocaleString()})
+        </button>
+
+        {(styles.data || []).map((s) => (
+          <button
+            key={`style-${s.id}`}
+            type="button"
+            className={`pin-pill ${filters.style === s.slug ? 'is-active' : ''}`}
+            onClick={() => updateFilter('style', s.slug)}
+          >
+            {s.name}
+          </button>
+        ))}
+
+        {(categories.data || [])
+          .filter((c) => {
+            const nameLower = String(c.name || '').trim().toLowerCase();
+            return !(styles.data || []).some(
+              (s) => String(s.name || '').trim().toLowerCase() === nameLower
+            );
+          })
+          .map((c) => (
+            <button
+              key={`cat-${c.id}`}
+              type="button"
+              className={`pin-pill ${filters.category === c.slug ? 'is-active' : ''}`}
+              onClick={() => updateFilter('category', c.slug)}
+            >
+              {c.name}
+            </button>
+          ))}
+      </div>
+
+      {/* Compact Filter & Sort Controls Row */}
+      <div
+        style={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          gap: 12,
+          marginBottom: 18,
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+          <button
+            type="button"
+            className={`pin-pill ${moreFiltersOpen || activeFilterCount > 0 ? 'is-active' : ''}`}
+            onClick={() => setMoreFiltersOpen((o) => !o)}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 7 }}
+          >
+            <SlidersHorizontal size={14} />
+            <span>
+              {t('filters', { defaultValue: 'Filters' })}
+              {activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}
+            </span>
+          </button>
+
+          {activeFilterCount > 0 && (
+            <button
+              type="button"
+              className="pin-pill"
+              onClick={clearAll}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}
+            >
+              <X size={13} />
+              <span>{t('clear_all')}</span>
+            </button>
+          )}
+        </div>
+
+        <div className="gallery-sort-wrap">
+          <span className="muted" style={{ fontSize: '0.82rem' }}>{t('sort_by')}</span>
+          <select
+            value={sort}
+            onChange={(e) => setSort(e.target.value)}
+            className="gallery-sort-select"
+            style={{ borderRadius: 999, padding: '7px 14px' }}
+          >
+            {SORTS.map((s) => <option key={s.value} value={s.value}>{t(s.key)}</option>)}
+          </select>
         </div>
       </div>
 
-      <section className="section container gallery-layout">
-        {/* Filter rail */}
-        <aside
-          className="gallery-filters gallery-reveal gallery-reveal--delay"
+      {/* Expandable Granular Filter Tray */}
+      {moreFiltersOpen && (
+        <div
+          className="museum-surface"
+          style={{
+            borderRadius: 20,
+            padding: 20,
+            marginBottom: 24,
+            display: 'grid',
+            gap: 18,
+          }}
         >
-          <form onSubmit={onSearchSubmit} className="field">
-            <label>{t('search')}</label>
-            <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('title_or_description')} />
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              setSearchTerm(search.trim());
+            }}
+            style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}
+          >
+            <input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder={t('title_or_description')}
+              style={{
+                flex: '1 1 240px',
+                padding: '10px 16px',
+                borderRadius: 999,
+                border: '1px solid #d5ccbc',
+                background: '#faf7f2',
+                color: 'var(--dark-gray)',
+              }}
+            />
+            <button type="submit" className="pin-login-pill" style={{ border: 0, cursor: 'pointer' }}>
+              {t('search')}
+            </button>
           </form>
 
-          <FilterGroup label={t('category')}>
-            {(categories.data || []).map((c) => (
-              <FilterChip key={c.id} active={filters.category === c.slug}
-                onClick={() => updateFilter('category', c.slug)}>{c.name}</FilterChip>
-            ))}
-          </FilterGroup>
-
-          <FilterGroup label={t('style')}>
-            {(styles.data || []).map((s) => (
-              <FilterChip key={s.id} active={filters.style === s.slug}
-                onClick={() => updateFilter('style', s.slug)}>{s.name}</FilterChip>
-            ))}
-          </FilterGroup>
-
-          <FilterGroup label={t('artist')}>
-            {(artists.data?.data || []).map((a) => (
-              <FilterChip key={a.id} active={filters.artist === a.slug}
-                onClick={() => updateFilter('artist', a.slug)}>{a.name}</FilterChip>
-            ))}
-          </FilterGroup>
-
-          <FilterGroup label={t('surface')}>
-            {SURFACES.map((s) => (
-              <FilterChip key={s.value} active={filters.surface === s.value}
-                onClick={() => updateFilter('surface', s.value)}>{s.label}</FilterChip>
-            ))}
-          </FilterGroup>
-
-          <button type="button" className="btn btn--ghost btn--block" onClick={clearAll}
-            style={{ marginTop: 8 }}>{t('clear_all')}</button>
-        </aside>
-
-        {/* Results */}
-        <div>
-          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 12, marginBottom: 24 }}>
-            <Link to="/virtual-gallery" className="btn btn--ghost">
-              {t('virtual_gallery', { defaultValue: 'Virtual Museum' })}
-            </Link>
-            <span className="muted" style={{ fontSize: '0.85rem' }}>{t('sort_by')}</span>
-            <select value={sort} onChange={(e) => { setSort(e.target.value); scrollToTop(); }}
-              style={{ padding: '8px 12px', border: '1px solid var(--border)', fontFamily: 'var(--font-body)', background: 'var(--white)', color: 'var(--dark-gray)' }}>
-              {SORTS.map((s) => <option key={s.value} value={s.value}>{t(s.key)}</option>)}
-            </select>
+          <div>
+            <div className="gallery-filter-group__label">{t('artist')}</div>
+            <div className="gallery-filter-chips">
+              {(artists.data?.data || []).slice(0, 18).map((a) => (
+                <button
+                  key={a.id}
+                  type="button"
+                  className={`pin-pill ${filters.artist === a.slug ? 'is-active' : ''}`}
+                  style={{ height: 32, padding: '0 13px', fontSize: '0.78rem' }}
+                  onClick={() => updateFilter('artist', a.slug)}
+                >
+                  {a.name}
+                </button>
+              ))}
+            </div>
           </div>
 
-          {isLoading ? (
-            <div className="spinner" />
-          ) : paintings.length === 0 ? (
-            <p className="muted center" style={{ padding: '48px 0' }}>{t('no_results')}</p>
-          ) : (
-            <>
-              <div className="grid grid--cards">
-                {paintings.map((p, i) => <PaintingCard key={p.id} painting={p} index={i} />)}
-              </div>
-              <div className="center" style={{ marginTop: 40 }}>
-                {hasNextPage && (
-                  <button className="btn btn--ghost" onClick={() => fetchNextPage()} disabled={isFetchingNextPage}>
-                    {isFetchingNextPage ? t('loading') : t('load_more')}
-                  </button>
-                )}
-              </div>
-            </>
-          )}
+          <div>
+            <div className="gallery-filter-group__label">{t('surface')}</div>
+            <div className="gallery-filter-chips">
+              {SURFACES.map((s) => (
+                <button
+                  key={s.value}
+                  type="button"
+                  className={`pin-pill ${filters.surface === s.value ? 'is-active' : ''}`}
+                  style={{ height: 32, padding: '0 13px', fontSize: '0.78rem' }}
+                  onClick={() => updateFilter('surface', s.value)}
+                >
+                  {s.label}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
-      </section>
+      )}
 
-    </>
+      {/* Masonry Waterfall */}
+      {isLoading ? (
+        <div className="spinner" />
+      ) : paintings.length === 0 ? (
+        <div className="museum-empty-state" style={{ borderRadius: 22 }}>
+          <p className="muted">{t('no_results')}</p>
+          <button type="button" className="pin-pill is-active" onClick={clearAll}>
+            {t('clear_all')}
+          </button>
+        </div>
+      ) : (
+        <>
+          <MasonryGrid
+            items={paintings}
+            renderItem={(p, i) => <PaintingCard painting={p} index={i} />}
+          />
+
+          <div ref={loadMoreRef} className="center" style={{ marginTop: 32, minHeight: 40 }}>
+            {isFetchingNextPage && <div className="spinner" />}
+            {!isFetchingNextPage && hasNextPage && (
+              <button type="button" className="pin-pill" onClick={() => fetchNextPage()}>
+                {t('load_more')}
+              </button>
+            )}
+          </div>
+        </>
+      )}
+    </section>
   );
 }
-
-const FilterGroup = memo(function FilterGroup({ label, children }) {
-  return (
-    <div style={{ marginBottom: 22 }}>
-      <div style={{ fontSize: '0.72rem', letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--dark-gray)', fontWeight: 600, marginBottom: 10 }}>{label}</div>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>{children}</div>
-    </div>
-  );
-});
-
-const FilterChip = memo(function FilterChip({ active, onClick, children }) {
-  return (
-    <button type="button" onClick={(e) => { e.currentTarget.blur(); onClick(); }}
-      style={{
-        fontSize: '0.78rem', padding: '5px 11px', cursor: 'pointer',
-        border: `1px solid ${active ? 'var(--navy)' : 'var(--border)'}`,
-        background: active ? 'var(--navy)' : 'transparent',
-        color: active ? 'var(--white)' : 'var(--muted)',
-        transition: 'all 0.15s ease',
-      }}>{children}</button>
-  );
-});

@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useInView } from 'react-intersection-observer';
 import { scaleIn } from '../../lib/animations';
 
-export default function ChartCard({ title, subtitle, icon, children }) {
+export default function ChartCard({ title, subtitle, children }) {
   const { ref, inView } = useInView({ triggerOnce: true });
 
   return (
@@ -18,7 +18,6 @@ export default function ChartCard({ title, subtitle, icon, children }) {
             <div className="flex items-start justify-between mb-5">
               <div>
                 <div className="flex items-center gap-2 text-[#f0e6c8] font-semibold text-sm">
-                  {icon}
                   {title}
                 </div>
                 {subtitle && (

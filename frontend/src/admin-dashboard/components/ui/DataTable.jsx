@@ -6,13 +6,12 @@ import GlassCard from './GlassCard';
 
 import { cn } from '../../lib/cn';
 
-export default function DataTable({ title, subtitle, icon, head, rows, loading, error, actions, className }) {
+export default function DataTable({ title, subtitle, head, rows, loading, error, actions, className }) {
   return (
     <motion.div variants={fadeUp} initial="hidden" animate="visible" className={cn('space-y-4', className)}>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
           <div className="flex items-center gap-2 text-[#f0e6c8] font-semibold">
-            {icon}
             <span className="truncate">{title}</span>
           </div>
           {subtitle && (

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { format } from 'date-fns';
 import { AnimatePresence, motion } from 'framer-motion';
-import { BarChart2, Zap, X, Activity, Database, HardDrive, Clock, Loader2 } from 'lucide-react';
+import { X, Loader2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 import { fadeUp } from '../lib/animations';
@@ -108,10 +108,10 @@ export default function DashboardHeader() {
         </div>
 
         <div className="flex flex-wrap gap-2">
-          <GlassButton icon={<Zap size={14} />} onClick={openModal}>
+          <GlassButton onClick={openModal}>
             Quick Actions
           </GlassButton>
-          <GlassButton icon={isExporting ? <Loader2 className="animate-spin" size={14} /> : <BarChart2 size={14} />} primary onClick={handleExportReport} disabled={isExporting}>
+          <GlassButton icon={isExporting ? <Loader2 className="animate-spin" size={14} /> : null} primary onClick={handleExportReport} disabled={isExporting}>
             {isExporting ? 'Exporting...' : 'Export Report'}
           </GlassButton>
         </div>
@@ -130,7 +130,6 @@ export default function DashboardHeader() {
               {/* Header */}
               <div className="flex items-center justify-between border-b border-[#242424] px-6 py-4">
                 <div className="flex items-center gap-2 text-[#f0e6c8]">
-                  <Zap size={18} className="text-[#d4af5f]" />
                   <h2 className="text-lg font-semibold">Quick Actions & Health Panel</h2>
                 </div>
                 <button onClick={closeModal} className="p-1 rounded-lg hover:bg-[#1a1a1a] transition-colors text-[#8a8a8a] hover:text-[#f0e6c8]">
@@ -151,17 +150,17 @@ export default function DashboardHeader() {
                   ) : healthData ? (
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                       <div className="bg-[#0c0c0c] border border-[#1e1e1e] rounded-xl p-3 flex flex-col justify-between">
-                        <span className="text-xs text-[#8a8a8a] flex items-center gap-1.5"><Database size={13} /> DB Connection</span>
+                        <span className="text-xs text-[#8a8a8a]">DB Connection</span>
                         <strong className={`text-sm mt-1.5 ${healthData.dbStatus === 'Connected' ? 'text-[#6fbf73]' : 'text-[#e28b8b]'}`}>
                           {healthData.dbStatus}
                         </strong>
                       </div>
                       <div className="bg-[#0c0c0c] border border-[#1e1e1e] rounded-xl p-3 flex flex-col justify-between">
-                        <span className="text-xs text-[#8a8a8a] flex items-center gap-1.5"><Clock size={13} /> System Uptime</span>
+                        <span className="text-xs text-[#8a8a8a]">System Uptime</span>
                         <strong className="text-sm text-[#f0e6c8] mt-1.5">{formatUptime(healthData.uptime)}</strong>
                       </div>
                       <div className="bg-[#0c0c0c] border border-[#1e1e1e] rounded-xl p-3 flex flex-col justify-between">
-                        <span className="text-xs text-[#8a8a8a] flex items-center gap-1.5"><HardDrive size={13} /> Storage (Uploads)</span>
+                        <span className="text-xs text-[#8a8a8a]">Storage (Uploads)</span>
                         <strong className="text-sm text-[#f0e6c8] mt-1.5">
                           {healthData.uploadCount} files ({healthData.uploadSizeMb} MB)
                         </strong>

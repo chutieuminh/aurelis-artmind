@@ -1,9 +1,13 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { BrainCircuit, Search, Sparkles, X } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Search, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { paintingApi, searchApi } from '../api/endpoints.js';
 import PaintingCard from '../components/PaintingCard.jsx';
+import MasonryGrid from '../components/MasonryGrid.jsx';
+import PageHero from '../components/PageHero.jsx';
 
 const FALLBACK_PROMPT_KEYS = [
   'ai_fallback_blue_abstract',
@@ -13,12 +17,25 @@ const FALLBACK_PROMPT_KEYS = [
 
 export default function AISearch() {
   const { t } = useTranslation();
+  const location = useLocation();
+  const navigate = useNavigate();
   const [query, setQuery] = useState('');
   const [lastQuery, setLastQuery] = useState('');
+  const lastAutoQueryRef = useRef('');
 
   const search = useMutation({
     mutationFn: (value) => searchApi.nl(value, { limit: 12 }),
   });
+
+  useEffect(() => {
+    const q = new URLSearchParams(location.search).get('q')?.trim();
+    if (q && q.length >= 2 && lastAutoQueryRef.current !== q) {
+      lastAutoQueryRef.current = q;
+      setQuery(q);
+      setLastQuery(q);
+      search.mutate(q);
+    }
+  }, [location.search]);
 
   const collection = useQuery({
     queryKey: ['ai-search', 'simple-prompts'],
@@ -39,14 +56,18 @@ export default function AISearch() {
   const run = (nextQuery) => {
     const value = (nextQuery ?? query).trim();
     if (value.length < 2) return;
+    lastAutoQueryRef.current = value;
     setQuery(value);
     setLastQuery(value);
+    navigate(`/ai-search?q=${encodeURIComponent(value)}`, { replace: true });
     search.mutate(value);
   };
 
   const reset = () => {
+    lastAutoQueryRef.current = '';
     setQuery('');
     setLastQuery('');
+    navigate('/ai-search', { replace: true });
     search.reset();
   };
 
@@ -56,17 +77,28 @@ export default function AISearch() {
 
   return (
     <>
-      <div className="page-head ai-search-head">
-        <div className="container">
-          <div className="eyebrow">{t('ai_search')}</div>
-          <h1>{t('ai_search_title')}</h1>
-          <p className="muted">{t('ai_search_intro')}</p>
-          {import.meta.env.VITE_DEMO_MODE === 'true' && <p className="muted">Demo: keyword matching in the saved catalogue, not live AI.</p>}
-        </div>
-      </div>
+      <PageHero
+        eyebrow={t('ai_search')}
+        title={t('ai_search_title')}
+        description={t('ai_search_intro')}
+        rightSlot={
+          import.meta.env.VITE_DEMO_MODE === 'true' ? (
+            <span className="museum-pill-badge">Demo Keyword Mode</span>
+          ) : (
+            <span className="museum-pill-badge">
+              <span>ArtMind AI</span>
+            </span>
+          )
+        }
+      />
 
       <section className="section container ai-search-shell ai-search-shell--simple">
-        <div className="ai-search-panel ai-search-panel--simple">
+        <motion.div
+          className="ai-search-panel ai-search-panel--simple"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+        >
           <form className="ai-search-form" onSubmit={(e) => { e.preventDefault(); run(); }}>
             <div className="ai-search-box">
               <Search size={19} />
@@ -86,26 +118,31 @@ export default function AISearch() {
 
             <div className="ai-search-actions">
               <button className="btn" disabled={search.isPending || query.trim().length < 2}>
-                {search.isPending ? t('searching') : t('search')}
+                <span>{search.isPending ? t('searching') : t('search')}</span>
               </button>
               {result && <button type="button" className="btn btn--ghost" onClick={reset}>{t('reset')}</button>}
             </div>
           </form>
 
           <div className="ai-search-simple-suggestions">
-            <div className="ai-search-label"><Sparkles size={14} /> {t('suggestions')}</div>
+            <div className="ai-search-label">{t('suggestions')}</div>
             <div className="ai-search-chips">
               {suggestions.map((item) => (
                 <button key={item} type="button" onClick={() => run(item)}>{item}</button>
               ))}
             </div>
           </div>
-        </div>
+        </motion.div>
 
         {result && (
-          <div className="ai-search-interpretation ai-search-interpretation--simple">
+          <motion.div
+            className="ai-search-interpretation ai-search-interpretation--simple"
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45 }}
+          >
             <div>
-              <div className="eyebrow">{t('understood')}</div>
+              <div className="museum-eyebrow">{t('understood')}</div>
               <p className="muted">{lastQuery}</p>
             </div>
             <div className="ai-search-filter-list">
@@ -115,7 +152,7 @@ export default function AISearch() {
                 <span key={key} className="tag">{key}: {String(value)}</span>
               ))}
             </div>
-          </div>
+          </motion.div>
         )}
 
         <div className="ai-search-results">
@@ -126,7 +163,6 @@ export default function AISearch() {
           ) : result ? (
             result.data.length === 0 ? (
               <div className="ai-search-empty">
-                <BrainCircuit size={28} />
                 <h2>{t('no_matching_works')}</h2>
                 <p className="muted">{t('try_broader_search')}</p>
               </div>
@@ -134,20 +170,18 @@ export default function AISearch() {
               <>
                 <div className="ai-search-result-head">
                   <div>
-                    <div className="eyebrow">{t('results')}</div>
+                    <div className="museum-eyebrow">{t('results')}</div>
                     <h2>{t('works_count', { count: result.meta.total })}</h2>
                   </div>
                 </div>
-                <div className="grid grid--cards">
-                  {result.data.map((painting, index) => (
-                    <PaintingCard key={painting.id} painting={painting} index={index} />
-                  ))}
-                </div>
+                <MasonryGrid
+                  items={result.data}
+                  renderItem={(painting, index) => <PaintingCard painting={painting} index={index} />}
+                />
               </>
             )
           ) : (
             <div className="ai-search-empty">
-              <Sparkles size={28} />
               <h2>{t('ai_search_empty_title')}</h2>
               <p className="muted">{t('ai_search_empty_example')}</p>
             </div>

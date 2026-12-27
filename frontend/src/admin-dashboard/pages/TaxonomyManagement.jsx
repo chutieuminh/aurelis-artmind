@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
-import { Layers, Pencil, Plus, Tags, Trash2 } from 'lucide-react';
+import { Pencil, Trash2 } from 'lucide-react';
 
 import { categoryApi } from '../../api/endpoints';
 import DataTable from '../components/ui/DataTable';
@@ -145,7 +145,6 @@ export default function TaxonomyManagement() {
       <TaxonomyTable
         title="Category Management"
         subtitle={`${categories.data?.length || 0} categories`}
-        icon={<Tags size={16} />}
         loading={categories.isLoading}
         error={error}
         rows={categories.data || []}
@@ -158,7 +157,6 @@ export default function TaxonomyManagement() {
       <TaxonomyTable
         title="Style Management"
         subtitle={`${styles.data?.length || 0} styles`}
-        icon={<Layers size={16} />}
         loading={styles.isLoading}
         rows={styles.data || []}
         onCreate={() => openCreate('style')}
@@ -203,16 +201,15 @@ export default function TaxonomyManagement() {
   );
 }
 
-function TaxonomyTable({ title, subtitle, icon, rows, loading, error, onCreate, onEdit, onDelete, addLabel }) {
+function TaxonomyTable({ title, subtitle, rows, loading, error, onCreate, onEdit, onDelete, addLabel }) {
   return (
     <DataTable
       title={title}
       subtitle={subtitle}
-      icon={icon}
       head={['Name', 'Slug', 'Paintings', 'Actions']}
       loading={loading}
       error={error}
-      actions={<GlassButton primary icon={<Plus size={16} />} onClick={onCreate}>{addLabel}</GlassButton>}
+      actions={<GlassButton primary onClick={onCreate}>{addLabel}</GlassButton>}
       rows={rows.map((item, i) => (
         <TableRow key={item.id} i={i}>
           <TableCell className="font-medium text-[#f0e6c8]">{item.name}</TableCell>
@@ -239,7 +236,6 @@ function SurfaceTable({ rows, loading, onEdit, onDelete }) {
     <DataTable
       title="Surface Management"
       subtitle={`${rows.length} surfaces in use`}
-      icon={<Layers size={16} />}
       head={['Name', 'Paintings', 'Actions']}
       loading={loading}
       rows={rows.map((item, i) => (

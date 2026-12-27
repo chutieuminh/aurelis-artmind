@@ -1,0 +1,1226 @@
+/* ==========================================================================
+   AURELIS — Pinterest-Inspired Luxury Art Discovery UI (Louvre Daylight)
+   Warm Alabaster (#F7F4EE) · Ivory (#FFFFFF) · Charcoal (#1C1917) · Antique Bronze (#9E7838)
+   ========================================================================== */
+
+:root {
+  --pin-rail-w: 76px;
+  --pin-topbar-h: 72px;
+  --pin-bottombar-h: 62px;
+  --pin-radius-sm: 12px;
+  --pin-radius-md: 18px;
+  --pin-radius-lg: 28px;
+}
+
+/* ==========================================================================
+   App Shell: Fixed Left Icon Rail + Sticky Global Search Bar + Bottom Nav
+   ========================================================================== */
+.pin-rail {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: var(--pin-rail-w);
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 0 18px;
+  background: #f7f4ee;
+  border-right: 1px solid #e2dacb;
+}
+
+.pin-rail__top,
+.pin-rail__bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.pin-rail__logo {
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 12px;
+  border-radius: 10px;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.pin-rail__logo:hover {
+  transform: translateY(-1px);
+  opacity: 0.92;
+}
+
+.pin-rail__btn {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #4a433b;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+
+.pin-rail__btn:hover {
+  background: #efeae0;
+  color: #1c1917;
+}
+
+.pin-rail__btn.is-active {
+  background: #1c1917;
+  color: #fbf8f1;
+}
+
+.pin-rail__tooltip {
+  position: absolute;
+  left: calc(100% + 12px);
+  top: 50%;
+  transform: translateY(-50%) translateX(-4px);
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: #1c1917;
+  color: #fbf8f1;
+  font-size: 0.76rem;
+  font-weight: 500;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow: 0 8px 22px rgba(28, 25, 23, 0.2);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+  z-index: 95;
+}
+
+.pin-rail__btn:hover .pin-rail__tooltip {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
+}
+
+/* Sticky Top Global Search Bar */
+.pin-topbar {
+  position: fixed;
+  top: 0;
+  left: var(--pin-rail-w);
+  right: 0;
+  height: var(--pin-topbar-h);
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 24px;
+  background: rgba(247, 244, 238, 0.98);
+  border-bottom: 1px solid rgba(221, 213, 199, 0.85);
+}
+
+.pin-topbar__mobile-logo {
+  display: none;
+}
+
+.pin-search-bar {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 8px 0 18px;
+  border-radius: 999px;
+  background: #efeae0;
+  border: 1px solid transparent;
+  transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.pin-search-bar:focus-within {
+  background: #ffffff;
+  border-color: var(--navy);
+  box-shadow: 0 0 0 3px rgba(158, 120, 56, 0.14);
+}
+
+.pin-search-bar__icon {
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+.pin-search-bar input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--dark-gray);
+  font-family: var(--font-body);
+  font-size: 0.94rem;
+  outline: none;
+}
+
+.pin-search-bar input::placeholder {
+  color: #847b70;
+}
+
+.pin-search-bar__clear,
+.pin-search-bar__lens {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  color: #4a433b;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.pin-search-bar__clear:hover,
+.pin-search-bar__lens:hover {
+  background: rgba(158, 120, 56, 0.14);
+  color: var(--navy);
+}
+
+.pin-topbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.pin-lang-pill {
+  position: relative;
+  height: 42px;
+  padding: 0 12px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #ffffff;
+  border: 1px solid #ddd5c7;
+  color: var(--dark-gray);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s ease;
+}
+
+.pin-lang-pill:hover {
+  border-color: var(--navy);
+}
+
+.pin-lang-pill select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.pin-avatar-pill {
+  height: 42px;
+  padding: 0 14px 0 6px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  background: #ffffff;
+  border: 1px solid #ddd5c7;
+  color: var(--dark-gray);
+  font-size: 0.84rem;
+  font-weight: 600;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.pin-avatar-pill:hover {
+  border-color: var(--navy);
+  background: #faf7f2;
+}
+
+.pin-avatar-pill__dot {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #9e7838 0%, #7d5d27 100%);
+  color: #fbf8f1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.82rem;
+  font-weight: 700;
+  overflow: hidden;
+}
+
+.pin-avatar-pill__dot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pin-login-pill {
+  height: 42px;
+  padding: 0 20px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #9e7838 0%, #7d5d27 100%);
+  color: #fbf8f1;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.pin-login-pill:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(158, 120, 56, 0.28);
+}
+
+/* Main Content Offset for Pinterest Shell */
+.pin-main {
+  margin-left: var(--pin-rail-w);
+  padding-top: var(--pin-topbar-h);
+  min-height: 100svh;
+}
+
+.pin-footer-wrap {
+  margin-left: var(--pin-rail-w);
+}
+
+/* Mobile Bottom Navigation Bar */
+.pin-bottom-nav {
+  display: none;
+}
+
+/* ==========================================================================
+   Pinterest Masonry Waterfall Grid & Pin Cards
+   ========================================================================== */
+.pin-feed-container {
+  max-width: 1640px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.pin-pills-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 14px 0 18px;
+  scrollbar-width: none;
+}
+
+.pin-pills-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.pin-pill {
+  flex: 0 0 auto;
+  height: 38px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid #ddd5c7;
+  background: #ffffff;
+  color: #3d3730;
+  font-family: var(--font-body);
+  font-size: 0.84rem;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.18s ease;
+}
+
+.pin-pill:hover {
+  border-color: var(--navy);
+  background: #faf7f2;
+  color: #1c1917;
+}
+
+.pin-pill.is-active {
+  background: #1c1917;
+  border-color: #1c1917;
+  color: #fbf8f1;
+}
+
+/* True CSS Grid Masonry (Zero Chromium column-count scroll jank) */
+.pin-masonry-grid {
+  display: grid;
+  gap: 18px;
+  align-items: start;
+}
+
+.pin-masonry-col {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+@media (max-width: 720px) {
+  .pin-masonry-grid {
+    gap: 12px;
+  }
+
+  .pin-masonry-col {
+    gap: 14px;
+  }
+}
+
+.pin-card {
+  display: block;
+  contain: layout style paint;
+  content-visibility: auto;
+  contain-intrinsic-size: 260px 360px;
+}
+
+.pin-card__media {
+  position: relative;
+  border-radius: var(--pin-radius-md);
+  overflow: hidden;
+  background: #efeae0;
+  border: 1px solid #e6dfd2;
+}
+
+.pin-card__img-link {
+  display: block;
+}
+
+.pin-card__media img {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+.pin-card:hover .pin-card__media img {
+  transform: scale(1.03);
+}
+
+.pin-card__overlay {
+  position: absolute;
+  inset: 0;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(180deg, rgba(28, 25, 23, 0.22) 0%, rgba(28, 25, 23, 0.04) 50%, rgba(28, 25, 23, 0.28) 100%);
+  transition: opacity 0.18s ease;
+}
+
+.pin-card:hover .pin-card__overlay,
+.pin-card:focus-within .pin-card__overlay {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .pin-card__overlay {
+    opacity: 1;
+    padding: 8px;
+  }
+
+  .pin-card__overlay-bottom {
+    display: none;
+  }
+
+  .pin-save-btn {
+    height: 32px;
+    padding: 0 11px;
+    font-size: 0.72rem;
+  }
+}
+
+.pin-card__overlay-top {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.pin-card__overlay-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pin-save-btn {
+  pointer-events: auto;
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 0;
+  background: linear-gradient(135deg, #9e7838 0%, #836027 100%);
+  color: #fbf8f1;
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 6px 18px rgba(28, 25, 23, 0.25);
+  transition: transform 0.18s ease, background 0.18s ease;
+}
+
+.pin-save-btn:hover {
+  transform: scale(1.04);
+  background: linear-gradient(135deg, #b08843 0%, #926d2f 100%);
+}
+
+.pin-save-btn.is-saved {
+  background: #1c1917;
+  color: #ebd08c;
+}
+
+.pin-card__pill-tag {
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(247, 244, 238, 0.92);
+  color: #1c1917;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pin-card__icon-btn {
+  pointer-events: auto;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(247, 244, 238, 0.92);
+  color: #1c1917;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.18s ease, transform 0.18s ease;
+}
+
+.pin-card__icon-btn:hover {
+  background: #ffffff;
+  transform: scale(1.08);
+}
+
+.pin-card__caption {
+  padding: 9px 4px 2px;
+}
+
+.pin-card__title {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  font-weight: 600;
+  color: var(--dark-gray);
+  line-height: 1.22;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pin-card__artist {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+/* ==========================================================================
+   Pinterest Animated Masonry Hero (Home Page)
+   ========================================================================== */
+.pin-hero {
+  position: relative;
+  padding: clamp(36px, 4.5vw, 60px) 0 24px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #efeae0 0%, #f7f4ee 100%);
+  border-bottom: 1px solid #e2dacb;
+}
+
+.pin-hero__header {
+  position: relative;
+  z-index: 4;
+  text-align: center;
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.pin-hero__title {
+  font-family: var(--font-display);
+  font-size: clamp(2.4rem, 5.2vw, 4.5rem);
+  font-weight: 600;
+  line-height: 1.06;
+  color: #1c1917;
+}
+
+.pin-hero__rotating {
+  display: block;
+  min-height: 1.18em;
+  font-style: italic;
+  color: var(--navy);
+}
+
+.pin-hero__sub {
+  margin: 14px auto 0;
+  max-width: 560px;
+  color: var(--muted);
+  font-size: clamp(0.95rem, 1.15vw, 1.05rem);
+}
+
+.pin-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.pin-hero__cta {
+  height: 44px;
+  padding: 0 22px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.pin-hero__cta--primary {
+  background: linear-gradient(135deg, #9e7838 0%, #7d5d27 100%);
+  color: #fbf8f1;
+  box-shadow: 0 10px 26px rgba(158, 120, 56, 0.25);
+}
+
+.pin-hero__cta--primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 32px rgba(158, 120, 56, 0.34);
+}
+
+.pin-hero__cta--secondary {
+  background: #ffffff;
+  color: #1c1917;
+  border: 1px solid #d5ccbc;
+}
+
+.pin-hero__cta--secondary:hover {
+  border-color: var(--navy);
+  background: #faf7f2;
+}
+
+.pin-hero__dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.pin-hero__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 0;
+  background: #d5ccbc;
+  cursor: pointer;
+  padding: 0;
+  transition: width 0.25s ease, background 0.25s ease;
+}
+
+.pin-hero__dot.is-active {
+  width: 24px;
+  border-radius: 999px;
+  background: var(--navy);
+}
+
+/* 5-Column Staggered Pinterest Hero Wall */
+.pin-hero__wall-wrap {
+  position: relative;
+  height: clamp(260px, 34vw, 410px);
+  margin-top: 26px;
+  overflow: hidden;
+}
+
+.pin-hero__wall-wrap::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 110px;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(247, 244, 238, 0) 0%, #f7f4ee 100%);
+  z-index: 3;
+}
+
+.pin-hero__wall {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 16px;
+  max-width: 1520px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.pin-hero__col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+@keyframes pinTitleFade {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.pin-hero__rotating-fade {
+  animation: pinTitleFade 0.32s ease-out both;
+}
+
+.pin-hero__col--offset-1 { transform: translateY(42px); }
+.pin-hero__col--offset-2 { transform: translateY(84px); }
+.pin-hero__col--offset-3 { transform: translateY(42px); }
+
+.pin-hero__tile {
+  display: block;
+  border-radius: 18px;
+  overflow: hidden;
+  aspect-ratio: 3 / 4;
+  background: #e8e1d5;
+  box-shadow: 0 12px 30px rgba(28, 25, 23, 0.1);
+}
+
+.pin-hero__tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.55s ease;
+}
+
+.pin-hero__tile:hover img {
+  transform: scale(1.06);
+}
+
+/* Feature Spotlight Strip (3D Museum + AI Lens) */
+.pin-feature-strip {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 8px 0 28px;
+}
+
+.pin-feature-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 24px;
+  border-radius: 22px;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid #e2dacb;
+  box-shadow: 0 6px 20px rgba(28, 25, 23, 0.04);
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.pin-feature-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--navy);
+  box-shadow: 0 14px 32px rgba(28, 25, 23, 0.09);
+}
+
+.pin-feature-card__eyebrow {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--navy);
+}
+
+.pin-feature-card h3 {
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  font-weight: 600;
+  color: #1c1917;
+  margin-top: 2px;
+}
+
+.pin-feature-card p {
+  font-size: 0.84rem;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.pin-feature-card__thumb {
+  width: 84px;
+  height: 84px;
+  border-radius: 16px;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 1px solid #e2dacb;
+}
+
+.pin-feature-card__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ==========================================================================
+   Pinterest Pin Detail Card (/paintings/:slug)
+   ========================================================================== */
+.pin-detail-wrap {
+  max-width: 1120px;
+  margin: 24px auto 48px;
+  padding: 0 20px;
+}
+
+.pin-detail-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr);
+  background: #ffffff;
+  border: 1px solid #e2dacb;
+  border-radius: var(--pin-radius-lg);
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(28, 25, 23, 0.09);
+}
+
+.pin-detail-media {
+  background: #efeae0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.pin-detail-media img {
+  width: 100%;
+  max-height: 78vh;
+  object-fit: contain;
+  border-radius: 16px;
+}
+
+.pin-detail-body {
+  padding: clamp(24px, 3vw, 36px);
+  display: flex;
+  flex-direction: column;
+}
+
+.pin-detail-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.pin-detail-topbar__icons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pin-circle-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid #ddd5c7;
+  background: #faf7f2;
+  color: #1c1917;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.pin-circle-btn:hover {
+  background: #efeae0;
+  border-color: var(--navy);
+}
+
+/* ==========================================================================
+   Responsive Breakpoints (Tablet & Mobile Pinterest App Experience)
+   ========================================================================== */
+@media (max-width: 900px) {
+  .pin-rail {
+    display: none;
+  }
+
+  .pin-topbar {
+    left: 0;
+    height: 64px;
+    padding: 0 12px;
+    gap: 8px;
+  }
+
+  .pin-topbar__mobile-logo {
+    width: 36px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .pin-search-bar {
+    height: 42px;
+    padding: 0 4px 0 12px;
+  }
+
+  .pin-avatar-pill__name {
+    display: none;
+  }
+
+  .pin-avatar-pill {
+    padding: 0 5px;
+    height: 38px;
+  }
+
+  .pin-lang-pill {
+    height: 38px;
+    padding: 0 9px;
+  }
+
+  .pin-login-pill {
+    height: 38px;
+    padding: 0 14px;
+    font-size: 0.76rem;
+  }
+
+  .pin-main,
+  .pin-footer-wrap {
+    margin-left: 0;
+  }
+
+  .pin-main {
+    padding-top: 64px;
+    padding-bottom: calc(var(--pin-bottombar-h) + 12px);
+  }
+
+  .pin-footer-wrap {
+    padding-bottom: var(--pin-bottombar-h);
+  }
+
+  .pin-bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 85;
+    height: calc(var(--pin-bottombar-h) + env(safe-area-inset-bottom, 0px));
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-items: center;
+    background: rgba(247, 244, 238, 0.98);
+    border-top: 1px solid #ddd5c7;
+  }
+
+  .pin-bottom-nav__item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    color: #6b6359;
+    font-size: 0.65rem;
+    font-weight: 600;
+    padding: 6px 2px;
+  }
+
+  .pin-bottom-nav__item.is-active {
+    color: var(--navy);
+  }
+
+  .pin-hero__wall {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    padding: 0 12px;
+  }
+
+  .pin-hero__col:nth-child(4),
+  .pin-hero__col:nth-child(5) {
+    display: none;
+  }
+
+  .pin-feature-strip {
+    grid-template-columns: 1fr;
+  }
+
+  .pin-detail-card {
+    grid-template-columns: 1fr;
+    border-radius: 20px;
+  }
+
+  .pin-feed-container {
+    padding: 0 12px;
+  }
+
+  .profile-tabs-bar {
+    top: 64px;
+  }
+
+  .chatbot-launcher {
+    bottom: 78px !important;
+    right: 14px !important;
+  }
+
+  .scroll-top-button {
+    bottom: 142px !important;
+    right: 16px !important;
+  }
+}
+
+@media (min-width: 901px) {
+  .profile-tabs-bar {
+    top: var(--pin-topbar-h);
+  }
+}
+
+/* Harmonized Pinterest-style Soft Rounded Geometry Across Inner Pages */
+.auth-panel,
+.auth-art,
+.profile-summary,
+.profile-card,
+.upload-panel,
+.ai-search-panel,
+.ai-search-interpretation,
+.ai-search-empty,
+.recognition-result,
+.recognition-dropzone,
+.upload-dropzone,
+.dashboard-activity {
+  border-radius: 22px;
+}
+
+.auth-art__frame,
+.dashboard-stat,
+.dashboard-collection-card,
+.recognition-stat,
+.upload-steps > div,
+.ai-search-box {
+  border-radius: 16px;
+}
+
+.btn,
+.ai-search-chips button,
+.profile-chip,
+.auth-art__meta span {
+  border-radius: 999px;
+}
+
+.field input,
+.field textarea,
+.field select {
+  border-radius: 14px;
+}
+
+/* Keep AI Search submit pill compact instead of stretching vertically */
+.ai-search-actions {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+}
+
+.ai-search-actions .btn {
+  height: 46px;
+  white-space: nowrap;
+}
+
+/* Prevent artist / view-count awkward multi-line wrapping in 2-col mobile masonry */
+@media (max-width: 720px) {
+  .pin-card__artist {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
+  }
+
+  .pin-card__artist span:first-child {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .pin-card__artist span:last-child {
+    font-size: 0.72rem;
+    opacity: 0.8;
+  }
+}
+
+/* Give Mobile Top Search Bar generous width (Profile/Login already in Bottom Nav) */
+@media (max-width: 640px) {
+  .pin-topbar .pin-login-pill,
+  .pin-topbar .pin-avatar-pill {
+    display: none;
+  }
+
+  .pin-detail-topbar .pin-save-btn {
+    white-space: nowrap;
+    padding: 0 14px !important;
+    font-size: 0.76rem !important;
+    height: 40px !important;
+  }
+}
+
+/* ==========================================================================
+   Silky 60fps Motion Primitives & Micro-Interactions
+   ========================================================================== */
+
+/* Global Top Scroll Progress Hairline */
+.pin-scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2.5px;
+  z-index: 99;
+  pointer-events: none;
+}
+
+.pin-scroll-progress span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: left center;
+  background: linear-gradient(90deg, #7d5d27, #9e7838, #d4af5f);
+}
+
+/* Shared-Layout Active Indicator for Left Rail */
+.pin-rail__btn.is-active {
+  background: transparent;
+  color: #fbf8f1;
+}
+
+.pin-rail__active-bg {
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  background: #1c1917;
+  z-index: 0;
+}
+
+.pin-rail__icon {
+  position: relative;
+  z-index: 1;
+}
+
+/* Shared-Layout Active Indicator for Mobile Bottom Nav */
+.pin-bottom-nav__item {
+  position: relative;
+}
+
+.pin-bottom-nav__indicator {
+  position: absolute;
+  top: 0;
+  left: 24%;
+  right: 24%;
+  height: 2.5px;
+  border-radius: 0 0 4px 4px;
+  background: var(--navy);
+}
+
+/* Shared-Layout Active Underline for Profile Hub Tabs */
+.profile-tab.is-active {
+  border-bottom-color: transparent;
+}
+
+.profile-tab__line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--navy);
+}
+
+/* Shared-Layout Active Pill for Home Style Filter Bar */
+.pin-pill--animated {
+  position: relative;
+  overflow: hidden;
+}
+
+.pin-pill--animated.is-active {
+  background: transparent;
+  border-color: #1c1917;
+  color: #fbf8f1;
+}
+
+.pin-pill__active-bg {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: #1c1917;
+  z-index: 0;
+}
+
+.pin-pill__label {
+  position: relative;
+  z-index: 1;
+}
+
+/* Fast Non-Blocking Route Entrance */
+@keyframes pinRouteFade {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.pin-route-enter {
+  animation: pinRouteFade 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Lightweight GPU Hover Lift on Pin Cards (zero layout reflow) */
+.pin-card {
+  contain: layout style;
+}
+
+.pin-card__media img {
+  opacity: 1;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pin-card:hover .pin-card__media img {
+  transform: scale(1.03);
+}
+
+.pin-save-btn:active {
+  transform: scale(0.92);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pin-route-enter {
+    animation: none;
+  }
+
+  .pin-card__media img {
+    transition: none;
+  }
+}
+

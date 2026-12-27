@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
-import { Ban, Eye, Pencil, Plus, Trash2, UserCheck, Users } from 'lucide-react';
+import { Ban, Eye, Pencil, Trash2, UserCheck } from 'lucide-react';
 
 import { userApi } from '../../api/endpoints';
 import DataTable from '../components/ui/DataTable';
@@ -128,11 +128,10 @@ export default function UsersTable() {
       <DataTable
         title="User Management"
         subtitle={`${users.length} registered accounts`}
-        icon={<Users size={16} />}
         head={['Avatar', 'Name', 'Email', 'Role', 'Status', 'Registration Date', 'Actions']}
         loading={isLoading}
         error={err}
-        actions={<GlassButton primary icon={<Plus size={16} />} onClick={openCreate}>Add User</GlassButton>}
+        actions={<GlassButton primary onClick={openCreate}>Add User</GlassButton>}
         rows={users.map((user, i) => (
           <TableRow key={user.id} i={i}>
             <TableCell><Avatar src={user.avatarUrl} name={user.name} /></TableCell>
