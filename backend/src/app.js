@@ -18,6 +18,7 @@ import searchRoutes from './modules/search/search.routes.js';
 import recommendationRoutes from './modules/recommendation/recommendation.routes.js';
 import chatbotRoutes from './modules/chatbot/chatbot.routes.js';
 import recognitionRoutes from './modules/recognition/recognition.routes.js';
+import { protectLegacyRecognitionImage } from './modules/recognition/recognition.storage.js';
 import analyticsRoutes from './modules/analytics/analytics.routes.js';
 
 export function createApp() {
@@ -31,7 +32,7 @@ export function createApp() {
   app.use(cookieParser());
   if (env.nodeEnv !== 'test') app.use(morgan('dev'));
 
-  app.use('/uploads', express.static(UPLOAD_DIR));
+  app.use('/uploads', protectLegacyRecognitionImage, express.static(UPLOAD_DIR));
 
   app.get('/api/health', (_req, res) =>
     res.json({ success: true, data: { status: 'ok', uptime: process.uptime() } }));

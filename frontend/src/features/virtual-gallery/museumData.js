@@ -72,6 +72,11 @@ function buildDimensions(record) {
   return '';
 }
 
+function optimizeMuseumTexture(url) {
+  if (!url || !url.includes('res.cloudinary.com') || !url.includes('/upload/')) return url;
+  return url.replace('/upload/', '/upload/f_auto,q_auto,c_limit,w_720/');
+}
+
 function normalizePainting(record, index) {
   const title = toText(record?.title) || `Artwork ${index + 1}`;
   const artist = toText(record?.artist) || 'Unknown artist';
@@ -81,7 +86,8 @@ function normalizePainting(record, index) {
   const surface = toText(record?.surface);
   const year = record?.year ?? record?.releasedAt ?? '';
   const dimensions = buildDimensions(record);
-  const imageUrl = record?.thumbnailUrl || record?.imageUrl || record?.coverUrl || createArtworkImageUrl(title, artist, category, index);
+  const rawImageUrl = record?.imageUrl || record?.thumbnailUrl || record?.coverUrl || createArtworkImageUrl(title, artist, category, index);
+  const textureUrl = optimizeMuseumTexture(record?.thumbnailUrl || rawImageUrl);
 
   return {
     id: String(record?.id ?? record?.slug ?? `${index + 1}`),
@@ -95,8 +101,10 @@ function normalizePainting(record, index) {
     surface,
     dimensions,
     description: toText(record?.description),
-    imageUrl,
-    thumbnailUrl: record?.thumbnailUrl || imageUrl,
+    imageUrl: rawImageUrl,
+    textureUrl,
+    thumbnailUrl: textureUrl,
+    isFavorited: Boolean(record?.isFavorited),
     source: 'api',
   };
 }

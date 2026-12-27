@@ -1035,17 +1035,197 @@
   border-radius: 14px;
 }
 
-/* Keep AI Search submit pill compact instead of stretching vertically */
+/* AI Search — Louvre Daylight × Pinterest Desktop & Mobile Layout */
+.ai-search-shell--simple {
+  max-width: 1120px;
+  gap: 20px;
+  padding-top: 24px;
+}
+
+.ai-search-panel--simple {
+  padding: 22px 24px;
+  gap: 16px;
+}
+
+.ai-search-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+
+.ai-search-box {
+  align-items: center;
+  padding: 10px 14px;
+  gap: 10px;
+  min-height: 54px;
+}
+
+.ai-search-box > svg {
+  margin-top: 0;
+  flex-shrink: 0;
+}
+
+.ai-search-input {
+  min-height: 44px;
+  height: auto;
+  resize: none;
+  padding: 8px 0;
+  font-size: 0.96rem;
+  line-height: 1.45;
+  color: var(--dark-gray);
+}
+
+.ai-search-clear {
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
 .ai-search-actions {
   display: flex;
-  flex-direction: column;
-  justify-content: center;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-end;
   gap: 8px;
 }
 
 .ai-search-actions .btn {
   height: 46px;
+  min-height: 46px;
+  min-width: 112px;
+  padding: 0 22px;
   white-space: nowrap;
+}
+
+.ai-search-simple-suggestions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ai-search-label {
+  margin-bottom: 0;
+}
+
+.ai-search-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.ai-search-chips button {
+  min-height: 36px;
+  padding: 7px 14px;
+  font-size: 0.83rem;
+  line-height: 1.3;
+  text-align: left;
+  border-radius: 999px;
+}
+
+.ai-search-interpretation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  padding: 14px 20px;
+  border-radius: 18px;
+}
+
+.ai-search-interpretation .muted {
+  margin-top: 2px;
+  font-size: 0.92rem;
+  color: var(--dark-gray);
+  font-weight: 500;
+}
+
+.ai-search-filter-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.ai-search-filter-list .tag {
+  display: inline-flex;
+  align-items: center;
+  height: auto;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #f7f4ee;
+  border: 1px solid #ddd5c7;
+  color: #4a433b;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  line-height: 1.25;
+}
+
+.ai-search-loading {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.ai-search-loading span {
+  display: block;
+  aspect-ratio: 4 / 5;
+  border-radius: 18px;
+  background: linear-gradient(110deg, #ece6dc 30%, #f5f1ea 50%, #ece6dc 70%);
+  background-size: 200% 100%;
+  animation: aiSkeletonShimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes aiSkeletonShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+@media (max-width: 768px) {
+  .ai-search-shell--simple {
+    padding-top: 16px;
+    gap: 16px;
+  }
+
+  .ai-search-panel--simple {
+    padding: 16px;
+    border-radius: 18px;
+  }
+
+  .ai-search-form {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .ai-search-actions {
+    width: 100%;
+    flex-direction: row;
+  }
+
+  .ai-search-actions .btn {
+    flex: 1;
+    min-width: 0;
+    height: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+  }
+
+  .ai-search-chips button {
+    font-size: 0.8rem;
+    padding: 6px 12px;
+  }
+
+  .ai-search-interpretation {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 14px 16px;
+    gap: 10px;
+  }
+
+  .ai-search-loading {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
 }
 
 /* Prevent artist / view-count awkward multi-line wrapping in 2-col mobile masonry */

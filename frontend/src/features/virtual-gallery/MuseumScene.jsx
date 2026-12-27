@@ -1,142 +1,15 @@
-import { Component, Suspense, memo, useMemo, useRef, useState, useEffect } from 'react';
+import { Component, Suspense, memo, useMemo, useRef, useState, useEffect, useCallback } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { PointerLockControls, useTexture, Html, Environment, ContactShadows } from '@react-three/drei';
+import { useTexture } from '@react-three/drei';
 import * as THREE from 'three';
 
-const ROOM = { w: 30, d: 18, h: 5.5 };
+export const ROOM = { w: 30, d: 18, h: 5.5 };
 const WAINSCOT_H = 1.1;
+const BENCH_HALF_W = 1.65;
+const BENCH_HALF_D = 0.85;
+const EYE_HEIGHT = 1.72;
 
-function Room() {
-  return (
-    <group>
-      <Floor />
-      <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, ROOM.h, 0]}>
-        <planeGeometry args={[ROOM.w, ROOM.d]} />
-        <meshStandardMaterial color="#f6efe0" roughness={0.85} />
-      </mesh>
-      <CeilingTrim />
-      <WallPanel position={[0, ROOM.h / 2, -ROOM.d / 2]} rotation={[0, 0, 0]} w={ROOM.w} />
-      <WallPanel position={[0, ROOM.h / 2, ROOM.d / 2]} rotation={[0, Math.PI, 0]} w={ROOM.w} />
-      <WallPanel position={[-ROOM.w / 2, ROOM.h / 2, 0]} rotation={[0, Math.PI / 2, 0]} w={ROOM.d} />
-      <WallPanel position={[ROOM.w / 2, ROOM.h / 2, 0]} rotation={[0, -Math.PI / 2, 0]} w={ROOM.d} />
-      <Bench />
-      <Chandelier />
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.005, 0]} receiveShadow>
-        <planeGeometry args={[3.2, ROOM.d - 2]} />
-        <meshStandardMaterial color="#3a1e1a" roughness={0.95} />
-      </mesh>
-    </group>
-  );
-}
-
-function WallPanel({ position, rotation, w }) {
-  return (
-    <group position={position} rotation={rotation}>
-      <mesh position={[0, WAINSCOT_H / 2, 0]} receiveShadow>
-        <planeGeometry args={[w, ROOM.h - WAINSCOT_H]} />
-        <meshStandardMaterial color="#efe6d2" roughness={0.95} />
-      </mesh>
-      <mesh position={[0, -ROOM.h / 2 + WAINSCOT_H / 2, 0.005]} receiveShadow>
-        <planeGeometry args={[w, WAINSCOT_H]} />
-        <meshStandardMaterial color="#d9cdb2" roughness={0.85} />
-      </mesh>
-      <mesh position={[0, -ROOM.h / 2 + WAINSCOT_H, 0.02]}>
-        <boxGeometry args={[w, 0.04, 0.04]} />
-        <meshStandardMaterial color="#c9a24a" roughness={0.4} metalness={0.85} />
-      </mesh>
-      <mesh position={[0, -ROOM.h / 2 + 0.08, 0.03]}>
-        <boxGeometry args={[w, 0.16, 0.06]} />
-        <meshStandardMaterial color="#1a120b" roughness={0.6} />
-      </mesh>
-    </group>
-  );
-}
-
-function Floor() {
-  const plankCount = 20;
-  const plankW = ROOM.w / plankCount;
-  return (
-    <group>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]} receiveShadow>
-        <planeGeometry args={[ROOM.w, ROOM.d]} />
-        <meshStandardMaterial color="#5a3a24" roughness={0.4} metalness={0.1} />
-      </mesh>
-      {Array.from({ length: plankCount - 1 }).map((_, i) => (
-        <mesh key={i} rotation={[-Math.PI / 2, 0, 0]} position={[-ROOM.w / 2 + (i + 1) * plankW, 0.002, 0]}>
-          <planeGeometry args={[0.02, ROOM.d]} />
-          <meshStandardMaterial color="#1a0f08" roughness={0.9} />
-        </mesh>
-      ))}
-    </group>
-  );
-}
-
-function CeilingTrim() {
-  const y = ROOM.h - 0.03;
-  return (
-    <group>
-      <mesh position={[0, y, -ROOM.d / 2 + 0.05]}>
-        <boxGeometry args={[ROOM.w, 0.06, 0.1]} />
-        <meshStandardMaterial color="#c9a24a" roughness={0.4} metalness={0.75} />
-      </mesh>
-      <mesh position={[0, y, ROOM.d / 2 - 0.05]}>
-        <boxGeometry args={[ROOM.w, 0.06, 0.1]} />
-        <meshStandardMaterial color="#c9a24a" roughness={0.4} metalness={0.75} />
-      </mesh>
-      <mesh position={[-ROOM.w / 2 + 0.05, y, 0]}>
-        <boxGeometry args={[0.1, 0.06, ROOM.d]} />
-        <meshStandardMaterial color="#c9a24a" roughness={0.4} metalness={0.75} />
-      </mesh>
-      <mesh position={[ROOM.w / 2 - 0.05, y, 0]}>
-        <boxGeometry args={[0.1, 0.06, ROOM.d]} />
-        <meshStandardMaterial color="#c9a24a" roughness={0.4} metalness={0.75} />
-      </mesh>
-    </group>
-  );
-}
-
-function Bench() {
-  return (
-    <group position={[0, 0, 0]}>
-      <mesh position={[0, 0.42, 0]} castShadow receiveShadow>
-        <boxGeometry args={[2.4, 0.08, 0.7]} />
-        <meshStandardMaterial color="#141821" roughness={0.5} />
-      </mesh>
-      <mesh position={[0, 0.48, 0]}>
-        <boxGeometry args={[2.35, 0.04, 0.66]} />
-        <meshStandardMaterial color="#22283a" roughness={0.85} />
-      </mesh>
-      {[[-1.05, 0.21, -0.28],[1.05, 0.21, -0.28],[-1.05, 0.21, 0.28],[1.05, 0.21, 0.28]].map((p, i) => (
-        <mesh key={i} position={p}>
-          <cylinderGeometry args={[0.03, 0.03, 0.42, 12]} />
-          <meshStandardMaterial color="#c9a24a" roughness={0.35} metalness={0.9} />
-        </mesh>
-      ))}
-    </group>
-  );
-}
-
-function Chandelier() {
-  return (
-    <group position={[0, ROOM.h - 0.4, 0]}>
-      <mesh position={[0, 0.2, 0]}>
-        <cylinderGeometry args={[0.01, 0.01, 0.4, 8]} />
-        <meshStandardMaterial color="#1a1a1a" />
-      </mesh>
-      <mesh rotation={[Math.PI / 2, 0, 0]}>
-        <torusGeometry args={[0.55, 0.03, 16, 48]} />
-        <meshStandardMaterial color="#c9a24a" roughness={0.3} metalness={0.9} emissive="#3a2a10" emissiveIntensity={0.4} />
-      </mesh>
-      <mesh>
-        <sphereGeometry args={[0.14, 24, 24]} />
-        <meshStandardMaterial color="#fff2d6" emissive="#ffd28a" emissiveIntensity={2.2} toneMapped={false} />
-      </mesh>
-      <pointLight position={[0, -0.1, 0]} intensity={28} distance={20} color="#ffdca8" />
-    </group>
-  );
-}
-
-function buildSlots(count) {
+export function buildSlots(count) {
   const eye = 1.9;
   const inset = 0.06;
   const walls = [
@@ -159,73 +32,281 @@ function buildSlots(count) {
   return slots;
 }
 
+function clampToRoom(x, z, prevX, prevZ) {
+  const pad = 1.0;
+  let nx = THREE.MathUtils.clamp(x, -ROOM.w / 2 + pad, ROOM.w / 2 - pad);
+  let nz = THREE.MathUtils.clamp(z, -ROOM.d / 2 + pad, ROOM.d / 2 - pad);
+
+  if (Math.abs(nx) < BENCH_HALF_W && Math.abs(nz) < BENCH_HALF_D) {
+    if (prevX != null && Math.abs(prevX) >= BENCH_HALF_W) {
+      nx = prevX;
+    } else if (prevZ != null && Math.abs(prevZ) >= BENCH_HALF_D) {
+      nz = prevZ;
+    } else {
+      nz = nz >= 0 ? BENCH_HALF_D + 0.15 : -BENCH_HALF_D - 0.15;
+    }
+  }
+  return [nx, nz];
+}
+
+/* Ultra-lightweight Lambert/Basic architecture (zero heavy PBR fragment shaders) */
+const Room = memo(function Room({ onFloorClick }) {
+  const handleClick = useCallback((e) => {
+    e.stopPropagation();
+    onFloorClick?.(e.point);
+  }, [onFloorClick]);
+
+  return (
+    <group>
+      {/* Floor — click only (zero per-pixel mousemove raycasting!) */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]} onClick={handleClick}>
+        <planeGeometry args={[ROOM.w, ROOM.d]} />
+        <meshLambertMaterial color="#6a4a33" />
+      </mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.005, 0]}>
+        <planeGeometry args={[3.2, ROOM.d - 2]} />
+        <meshLambertMaterial color="#4c2a23" />
+      </mesh>
+
+      {/* Ceiling */}
+      <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, ROOM.h, 0]}>
+        <planeGeometry args={[ROOM.w, ROOM.d]} />
+        <meshBasicMaterial color="#f2ead9" />
+      </mesh>
+
+      <CeilingTrim />
+      <WallPanel position={[0, ROOM.h / 2, -ROOM.d / 2]} rotation={[0, 0, 0]} w={ROOM.w} />
+      <WallPanel position={[0, ROOM.h / 2, ROOM.d / 2]} rotation={[0, Math.PI, 0]} w={ROOM.w} />
+      <WallPanel position={[-ROOM.w / 2, ROOM.h / 2, 0]} rotation={[0, Math.PI / 2, 0]} w={ROOM.d} />
+      <WallPanel position={[ROOM.w / 2, ROOM.h / 2, 0]} rotation={[0, -Math.PI / 2, 0]} w={ROOM.d} />
+      <Bench />
+      <Chandelier />
+    </group>
+  );
+});
+
+function WallPanel({ position, rotation, w }) {
+  return (
+    <group position={position} rotation={rotation}>
+      <mesh position={[0, WAINSCOT_H / 2, 0]}>
+        <planeGeometry args={[w, ROOM.h - WAINSCOT_H]} />
+        <meshLambertMaterial color="#efe6d2" />
+      </mesh>
+      <mesh position={[0, -ROOM.h / 2 + WAINSCOT_H / 2, 0.005]}>
+        <planeGeometry args={[w, WAINSCOT_H]} />
+        <meshLambertMaterial color="#d8cbb0" />
+      </mesh>
+      <mesh position={[0, -ROOM.h / 2 + WAINSCOT_H, 0.02]}>
+        <boxGeometry args={[w, 0.04, 0.04]} />
+        <meshBasicMaterial color="#b99149" />
+      </mesh>
+      <mesh position={[0, -ROOM.h / 2 + 0.08, 0.03]}>
+        <boxGeometry args={[w, 0.16, 0.06]} />
+        <meshBasicMaterial color="#241c16" />
+      </mesh>
+    </group>
+  );
+}
+
+const FloorTargetMarker = memo(function FloorTargetMarker({ markerRef }) {
+  return (
+    <group ref={markerRef} visible={false} position={[0, 0.018, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+      <mesh>
+        <ringGeometry args={[0.24, 0.34, 24]} />
+        <meshBasicMaterial color="#ebd08c" transparent opacity={0.9} />
+      </mesh>
+      <mesh>
+        <circleGeometry args={[0.08, 16]} />
+        <meshBasicMaterial color="#f7f4ee" transparent opacity={0.8} />
+      </mesh>
+    </group>
+  );
+});
+
+function CeilingTrim() {
+  const y = ROOM.h - 0.03;
+  return (
+    <group>
+      <mesh position={[0, y, -ROOM.d / 2 + 0.05]}>
+        <boxGeometry args={[ROOM.w, 0.06, 0.1]} />
+        <meshBasicMaterial color="#b99149" />
+      </mesh>
+      <mesh position={[0, y, ROOM.d / 2 - 0.05]}>
+        <boxGeometry args={[ROOM.w, 0.06, 0.1]} />
+        <meshBasicMaterial color="#b99149" />
+      </mesh>
+      <mesh position={[-ROOM.w / 2 + 0.05, y, 0]}>
+        <boxGeometry args={[0.1, 0.06, ROOM.d]} />
+        <meshBasicMaterial color="#b99149" />
+      </mesh>
+      <mesh position={[ROOM.w / 2 - 0.05, y, 0]}>
+        <boxGeometry args={[0.1, 0.06, ROOM.d]} />
+        <meshBasicMaterial color="#b99149" />
+      </mesh>
+    </group>
+  );
+}
+
+function Bench() {
+  return (
+    <group position={[0, 0, 0]}>
+      <mesh position={[0, 0.42, 0]}>
+        <boxGeometry args={[2.4, 0.08, 0.7]} />
+        <meshLambertMaterial color="#1c1917" />
+      </mesh>
+      <mesh position={[0, 0.48, 0]}>
+        <boxGeometry args={[2.35, 0.04, 0.66]} />
+        <meshLambertMaterial color="#362c24" />
+      </mesh>
+      {[[-1.05, 0.21, -0.28], [1.05, 0.21, -0.28], [-1.05, 0.21, 0.28], [1.05, 0.21, 0.28]].map((p, i) => (
+        <mesh key={i} position={p}>
+          <cylinderGeometry args={[0.03, 0.03, 0.42, 8]} />
+          <meshBasicMaterial color="#b99149" />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+function Chandelier() {
+  return (
+    <group position={[0, ROOM.h - 0.4, 0]}>
+      <mesh position={[0, 0.2, 0]}>
+        <cylinderGeometry args={[0.01, 0.01, 0.4, 6]} />
+        <meshBasicMaterial color="#1c1917" />
+      </mesh>
+      <mesh rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[0.55, 0.03, 8, 24]} />
+        <meshBasicMaterial color="#c49a52" />
+      </mesh>
+      <mesh>
+        <sphereGeometry args={[0.14, 12, 12]} />
+        <meshBasicMaterial color="#fff2d6" />
+      </mesh>
+    </group>
+  );
+}
+
 class TextureBoundary extends Component {
   state = { failed: false };
   static getDerivedStateFromError() { return { failed: true }; }
   render() { return this.state.failed ? this.props.fallback : this.props.children; }
 }
 
-function PaintingFrame({ painting, slot, active, onClick }) {
-  const [hovered, setHovered] = useState(false);
+function fitText(ctx, text, maxWidth) {
+  if (!text) return '';
+  if (ctx.measureText(text).width <= maxWidth) return text;
+  let s = text;
+  while (s.length > 1 && ctx.measureText(`${s}…`).width > maxWidth) {
+    s = s.slice(0, -1);
+  }
+  return `${s.trimEnd()}…`;
+}
+
+const MuseumPlaque = memo(function MuseumPlaque({ title, artist, year, active, onClick }) {
+  const texture = useMemo(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 512;
+    canvas.height = 112;
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      ctx.fillStyle = '#f7f4ee';
+      ctx.fillRect(0, 0, 512, 112);
+
+      ctx.strokeStyle = 'rgba(158, 120, 56, 0.38)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(8, 8, 496, 96);
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      ctx.fillStyle = '#1c1917';
+      ctx.font = '600 28px Georgia, "Times New Roman", serif';
+      const titleLine = fitText(ctx, title || 'Untitled', 456);
+      ctx.fillText(titleLine, 256, 42);
+
+      const subtitle = [artist, year].filter(Boolean).join(' · ');
+      if (subtitle) {
+        ctx.fillStyle = '#6f6558';
+        ctx.font = '500 20px system-ui, -apple-system, sans-serif';
+        const subLine = fitText(ctx, subtitle, 456);
+        ctx.fillText(subLine, 256, 78);
+      }
+    }
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.generateMipmaps = true;
+    tex.minFilter = THREE.LinearMipmapLinearFilter;
+    tex.needsUpdate = true;
+    return tex;
+  }, [title, artist, year]);
+
+  useEffect(() => () => texture.dispose(), [texture]);
+
   return (
-    <group position={slot.position} rotation={[0, slot.rotationY, 0]}>
-      <TextureBoundary key={painting.imageUrl} fallback={<FramePlaceholder />}>
-        <Suspense fallback={<FramePlaceholder />}>
-          <PaintingMesh painting={painting} highlight={active || hovered} onClick={onClick} onOver={setHovered} />
-        </Suspense>
-      </TextureBoundary>
-      <spotLight
-        position={[0, 2.2, 1.6]}
-        angle={0.42}
-        penumbra={0.75}
-        intensity={22}
-        distance={9}
-        color="#ffe6b8"
-        target-position={[0, 0, 0]}
-        castShadow={false}
-      />
-      <group position={[0, -1.45, 0.06]}>
-        <mesh position={[0, 0, -0.005]}>
-          <planeGeometry args={[1.3, 0.34]} />
-          <meshStandardMaterial color="#c9a24a" roughness={0.35} metalness={0.85} />
-        </mesh>
-        <mesh>
-          <planeGeometry args={[1.22, 0.28]} />
-          <meshStandardMaterial color="#f6ecd3" roughness={0.85} />
-        </mesh>
-        <Html
-          transform
-          occlude={false}
-          distanceFactor={2.2}
-          position={[0, 0, 0.01]}
-          style={{ pointerEvents: 'none' }}
-        >
-          <div style={{ width: 260, textAlign: 'center', fontFamily: "'Cormorant Garamond', Georgia, serif", color: '#1c1c1c' }}>
-            <div style={{ fontSize: 15, fontWeight: 600, letterSpacing: 0.4, fontStyle: 'italic' }}>{painting.title}</div>
-            <div style={{ fontSize: 10, opacity: 0.7, marginTop: 2, letterSpacing: 1.8, textTransform: 'uppercase', fontFamily: "'Inter', sans-serif" }}>
-              {painting.artist}
-              {painting.year ? ` - ${painting.year}` : ''}
-            </div>
-          </div>
-        </Html>
-      </group>
+    <group
+      position={[0, -1.36, 0.05]}
+      onClick={(e) => {
+        e.stopPropagation();
+        onClick?.();
+      }}
+    >
+      <mesh position={[0, 0, -0.005]}>
+        <planeGeometry args={[1.18, 0.28]} />
+        <meshBasicMaterial color={active ? '#c49a52' : '#9e7838'} />
+      </mesh>
+      <mesh>
+        <planeGeometry args={[1.1, 0.23]} />
+        <meshBasicMaterial map={texture} toneMapped={false} />
+      </mesh>
     </group>
   );
-}
+});
+
+const PaintingFrame = memo(function PaintingFrame({ painting, index, slot, active, onPaintingClick }) {
+  const texUrl = painting.textureUrl || painting.imageUrl;
+  const handleSelect = useCallback(() => onPaintingClick(painting, index), [onPaintingClick, painting, index]);
+  return (
+    <group position={slot.position} rotation={[0, slot.rotationY, 0]}>
+      <TextureBoundary key={texUrl} fallback={<FramePlaceholder />}>
+        <Suspense fallback={<FramePlaceholder />}>
+          <PaintingMesh
+            textureUrl={texUrl}
+            highlight={active}
+            onClick={handleSelect}
+          />
+        </Suspense>
+      </TextureBoundary>
+
+      <MuseumPlaque
+        title={painting.title}
+        artist={painting.artist}
+        year={painting.year}
+        active={active}
+        onClick={handleSelect}
+      />
+    </group>
+  );
+});
 
 function FramePlaceholder() {
   return (
     <mesh>
       <planeGeometry args={[1.6, 2.0]} />
-      <meshStandardMaterial color="#2a1f16" />
+      <meshBasicMaterial color="#382c22" />
     </mesh>
   );
 }
 
-function PaintingMesh({ painting, highlight, onClick, onOver }) {
-  const tex = useTexture(painting.imageUrl);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 8;
+const PaintingMesh = memo(function PaintingMesh({ textureUrl, highlight, onClick }) {
+  const tex = useTexture(textureUrl);
+
+  useEffect(() => {
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.generateMipmaps = true;
+    tex.minFilter = THREE.LinearMipmapLinearFilter;
+    tex.needsUpdate = true;
+  }, [tex]);
 
   const img = tex.image;
   const aspect = img && img.width && img.height ? img.width / img.height : 0.8;
@@ -240,8 +321,8 @@ function PaintingMesh({ painting, highlight, onClick, onOver }) {
 
   const frameThickness = 0.09;
   const frameDepth = 0.08;
-  const outerColor = highlight ? '#d9b23a' : '#221610';
-  const linerColor = highlight ? '#f0c86a' : '#8a6a2a';
+  const outerColor = highlight ? '#c49a52' : '#261c15';
+  const linerColor = highlight ? '#ebd08c' : '#9e7838';
 
   return (
     <group
@@ -249,65 +330,193 @@ function PaintingMesh({ painting, highlight, onClick, onOver }) {
         e.stopPropagation();
         onClick();
       }}
-      onPointerOver={(e) => {
-        e.stopPropagation();
-        onOver(true);
-        document.body.style.cursor = 'pointer';
-      }}
-      onPointerOut={() => {
-        onOver(false);
-        document.body.style.cursor = '';
-      }}
     >
       <mesh position={[0, 0, 0]}>
         <boxGeometry args={[w + frameThickness * 2, h + frameThickness * 2, frameDepth]} />
-        <meshStandardMaterial color={outerColor} roughness={0.55} metalness={highlight ? 0.5 : 0.15} />
+        <meshBasicMaterial color={outerColor} />
       </mesh>
       <mesh position={[0, 0, frameDepth / 2 + 0.001]}>
         <planeGeometry args={[w + 0.05, h + 0.05]} />
-        <meshStandardMaterial color={linerColor} roughness={0.3} metalness={0.9} />
+        <meshBasicMaterial color={linerColor} />
       </mesh>
       <mesh position={[0, 0, frameDepth / 2 + 0.003]}>
         <planeGeometry args={[w, h]} />
-        <meshStandardMaterial map={tex} roughness={0.7} />
+        <meshBasicMaterial map={tex} />
       </mesh>
-      {highlight && (
-        <mesh position={[0, 0, frameDepth / 2 + 0.004]}>
-          <planeGeometry args={[w + 0.4, h + 0.4]} />
-          <meshBasicMaterial color="#f0c86a" transparent opacity={0.14} />
-        </mesh>
-      )}
     </group>
   );
-}
+});
 
-const movementKeys = new Set([
-  'KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight',
-  'ShiftLeft', 'ShiftRight',
-]);
+const movementKeys = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ShiftLeft', 'ShiftRight']);
 
-function FPSController({ onNearest, paintingPositions }) {
+function StreetViewController({
+  onNearest,
+  paintingPositions,
+  slots,
+  glideTarget,
+  floorTarget,
+  markerRef,
+  onUserInteract,
+  poseRef,
+  dragMovedRef,
+}) {
   const camera = useThree((state) => state.camera);
-  const invalidate = useThree((state) => state.invalidate);
+  const gl = useThree((state) => state.gl);
+
+  const yawRef = useRef(0);
+  const pitchRef = useRef(0);
+  const targetYawRef = useRef(0);
+  const targetPitchRef = useRef(0);
+
   const keys = useRef({});
-  const lastPositions = useRef(null);
   const nearestIndex = useRef(null);
-  const { forward, right, velocity } = useMemo(() => ({
+  const moveTargetRef = useRef(null);
+  const lastMinimapUpdate = useRef(0);
+
+  const { forward, right, velocity, euler } = useMemo(() => ({
     forward: new THREE.Vector3(),
     right: new THREE.Vector3(),
     velocity: new THREE.Vector3(),
+    euler: new THREE.Euler(0, 0, 0, 'YXZ'),
   }), []);
+
+  useEffect(() => {
+    camera.rotation.order = 'YXZ';
+    yawRef.current = 0;
+    pitchRef.current = 0;
+    targetYawRef.current = 0;
+    targetPitchRef.current = 0;
+  }, [camera]);
+
+  useEffect(() => {
+    if (!glideTarget || glideTarget.index == null) return;
+    const slot = slots[glideTarget.index];
+    if (!slot) return;
+
+    const dist = 3.1;
+    const [px, pz] = clampToRoom(
+      slot.position[0] + slot.normal[0] * dist,
+      slot.position[2] + slot.normal[2] * dist
+    );
+    const dx = slot.position[0] - px;
+    const dz = slot.position[2] - pz;
+    const dy = (slot.position[1] - 0.05) - EYE_HEIGHT;
+    const horizDist = Math.hypot(dx, dz) || 1;
+
+    const desiredYaw = Math.atan2(-dx, -dz);
+    const desiredPitch = Math.atan2(dy, horizDist);
+
+    let deltaYaw = desiredYaw - targetYawRef.current;
+    while (deltaYaw > Math.PI) deltaYaw -= Math.PI * 2;
+    while (deltaYaw < -Math.PI) deltaYaw += Math.PI * 2;
+
+    targetYawRef.current += deltaYaw;
+    targetPitchRef.current = THREE.MathUtils.clamp(desiredPitch, -0.5, 0.5);
+    moveTargetRef.current = { x: px, z: pz };
+    if (markerRef.current) markerRef.current.visible = false;
+  }, [glideTarget, slots, markerRef]);
+
+  useEffect(() => {
+    if (!floorTarget) return;
+    const [nx, nz] = clampToRoom(floorTarget.x, floorTarget.z);
+    moveTargetRef.current = { x: nx, z: nz };
+    if (markerRef.current) {
+      markerRef.current.position.set(nx, 0.018, nz);
+      markerRef.current.visible = true;
+    }
+  }, [floorTarget, markerRef]);
+
+  useEffect(() => {
+    const dom = gl.domElement;
+    let dragging = false;
+    let lastX = 0;
+    let lastY = 0;
+    let totalDrag = 0;
+
+    const onPointerDown = (e) => {
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      dragging = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      totalDrag = 0;
+      dragMovedRef.current = false;
+      dom.style.cursor = 'grabbing';
+    };
+
+    const onPointerMove = (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      totalDrag += Math.hypot(dx, dy);
+      if (totalDrag > 6) {
+        dragMovedRef.current = true;
+        onUserInteract?.();
+      }
+      const sensitivity = e.pointerType === 'touch' ? 0.0052 : 0.0036;
+      targetYawRef.current += dx * sensitivity;
+      targetPitchRef.current = THREE.MathUtils.clamp(
+        targetPitchRef.current + dy * sensitivity,
+        -0.55,
+        0.55
+      );
+    };
+
+    const onPointerUp = () => {
+      if (!dragging) return;
+      dragging = false;
+      dom.style.cursor = 'grab';
+    };
+
+    const onWheel = (e) => {
+      e.preventDefault();
+      onUserInteract?.();
+      moveTargetRef.current = null;
+      const step = THREE.MathUtils.clamp(-e.deltaY * 0.006, -1.2, 1.2);
+      camera.getWorldDirection(forward);
+      forward.y = 0;
+      if (forward.lengthSq() > 0.0001) {
+        forward.normalize();
+        const [nx, nz] = clampToRoom(
+          camera.position.x + forward.x * step,
+          camera.position.z + forward.z * step,
+          camera.position.x,
+          camera.position.z
+        );
+        camera.position.x = nx;
+        camera.position.z = nz;
+      }
+    };
+
+    dom.style.cursor = 'grab';
+    dom.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    window.addEventListener('pointerup', onPointerUp);
+    window.addEventListener('pointercancel', onPointerUp);
+    dom.addEventListener('wheel', onWheel, { passive: false });
+
+    return () => {
+      dom.style.cursor = '';
+      dom.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('pointercancel', onPointerUp);
+      dom.removeEventListener('wheel', onWheel);
+    };
+  }, [gl, camera, forward, onUserInteract, dragMovedRef]);
 
   useEffect(() => {
     const press = (event) => {
       if (!movementKeys.has(event.code) || event.repeat) return;
+      moveTargetRef.current = null;
+      if (markerRef.current) markerRef.current.visible = false;
+      onUserInteract?.();
       keys.current[event.code] = true;
-      invalidate();
     };
     const release = (event) => {
       if (!movementKeys.has(event.code)) return;
       delete keys.current[event.code];
-      invalidate();
     };
     const clear = () => { keys.current = {}; };
     window.addEventListener('keydown', press);
@@ -318,31 +527,79 @@ function FPSController({ onNearest, paintingPositions }) {
       window.removeEventListener('keyup', release);
       window.removeEventListener('blur', clear);
     };
-  }, [invalidate]);
+  }, [onUserInteract, markerRef]);
 
-  useFrame((_, delta) => {
-    const pressed = keys.current;
-    const depth = Number(Boolean(pressed.KeyW || pressed.ArrowUp)) - Number(Boolean(pressed.KeyS || pressed.ArrowDown));
-    const strafe = Number(Boolean(pressed.KeyD || pressed.ArrowRight)) - Number(Boolean(pressed.KeyA || pressed.ArrowLeft));
+  useFrame((state, delta) => {
+    const dt = Math.min(delta, 0.04);
     let moved = false;
-    if (depth || strafe) {
-      const speed = (pressed.ShiftLeft || pressed.ShiftRight ? 9 : 4.2) * Math.min(delta, 1 / 30);
-      camera.getWorldDirection(forward);
-      forward.y = 0;
-      forward.normalize();
-      right.crossVectors(forward, camera.up).normalize();
-      velocity.copy(forward).multiplyScalar(depth).addScaledVector(right, strafe).normalize().multiplyScalar(speed);
-      const { x, z } = camera.position;
-      const pad = 0.8;
-      camera.position.x = THREE.MathUtils.clamp(x + velocity.x, -ROOM.w / 2 + pad, ROOM.w / 2 - pad);
-      camera.position.z = THREE.MathUtils.clamp(z + velocity.z, -ROOM.d / 2 + pad, ROOM.d / 2 - pad);
-      moved = camera.position.x !== x || camera.position.z !== z;
-      if (moved || delta === 0) invalidate();
+
+    const rotAlpha = 1 - Math.exp(-12 * dt);
+    const yawDiff = targetYawRef.current - yawRef.current;
+    const pitchDiff = targetPitchRef.current - pitchRef.current;
+    if (Math.abs(yawDiff) > 0.0004 || Math.abs(pitchDiff) > 0.0004) {
+      yawRef.current += yawDiff * rotAlpha;
+      pitchRef.current += pitchDiff * rotAlpha;
+      euler.set(pitchRef.current, yawRef.current, 0, 'YXZ');
+      camera.quaternion.setFromEuler(euler);
+      moved = true;
     }
-    if (!moved && lastPositions.current === paintingPositions) return;
-    lastPositions.current = paintingPositions;
+
+    if (moveTargetRef.current) {
+      const posAlpha = 1 - Math.exp(-5.5 * dt);
+      const dx = moveTargetRef.current.x - camera.position.x;
+      const dz = moveTargetRef.current.z - camera.position.z;
+      if (Math.hypot(dx, dz) < 0.04) {
+        camera.position.x = moveTargetRef.current.x;
+        camera.position.z = moveTargetRef.current.z;
+        moveTargetRef.current = null;
+        if (markerRef.current) markerRef.current.visible = false;
+      } else {
+        const [nx, nz] = clampToRoom(
+          camera.position.x + dx * posAlpha,
+          camera.position.z + dz * posAlpha,
+          camera.position.x,
+          camera.position.z
+        );
+        camera.position.x = nx;
+        camera.position.z = nz;
+        moved = true;
+      }
+    } else {
+      const pressed = keys.current;
+      const depth = Number(Boolean(pressed.KeyW)) - Number(Boolean(pressed.KeyS));
+      const strafe = Number(Boolean(pressed.KeyD)) - Number(Boolean(pressed.KeyA));
+      if (depth || strafe) {
+        const speed = (pressed.ShiftLeft || pressed.ShiftRight ? 8.2 : 4.2) * dt;
+        camera.getWorldDirection(forward);
+        forward.y = 0;
+        forward.normalize();
+        right.crossVectors(forward, camera.up).normalize();
+        velocity.copy(forward).multiplyScalar(depth).addScaledVector(right, strafe).normalize().multiplyScalar(speed);
+        const [nx, nz] = clampToRoom(
+          camera.position.x + velocity.x,
+          camera.position.z + velocity.z,
+          camera.position.x,
+          camera.position.z
+        );
+        if (nx !== camera.position.x || nz !== camera.position.z) {
+          camera.position.x = nx;
+          camera.position.z = nz;
+          moved = true;
+        }
+      }
+    }
+
+    if (!moved) return;
+
+    const now = state.clock.elapsedTime;
+    if (poseRef?.current && now - lastMinimapUpdate.current > 0.05) {
+      lastMinimapUpdate.current = now;
+      camera.getWorldDirection(forward);
+      poseRef.current.update(camera.position.x, camera.position.z, Math.atan2(forward.x, forward.z));
+    }
+
     let bestIndex = null;
-    let bestDistance = 3.8 ** 2;
+    let bestDistance = 4.4 ** 2;
     for (let i = 0; i < paintingPositions.length; i++) {
       const distance = camera.position.distanceToSquared(paintingPositions[i]);
       if (distance < bestDistance) {
@@ -356,17 +613,39 @@ function FPSController({ onNearest, paintingPositions }) {
     }
   });
 
-  return <PointerLockControls />;
+  return null;
 }
 
-const StaticShadows = memo(function StaticShadows() {
-  return <ContactShadows frames={1} position={[0, 0.01, 0]} opacity={0.35} scale={ROOM.w} blur={2.4} far={4} />;
-});
-
-export function MuseumScene({ paintings, onSelect, onNearestChange }) {
+export const MuseumScene = memo(function MuseumScene({
+  paintings,
+  onSelect,
+  onFocusIndex,
+  onNearestChange,
+  onUserInteract,
+  glideTarget,
+  poseRef,
+}) {
   const slots = useMemo(() => buildSlots(paintings.length), [paintings.length]);
   const positions = useMemo(() => slots.map((s) => new THREE.Vector3(s.position[0], s.position[1], s.position[2])), [slots]);
   const [nearestIndex, setNearestIndex] = useState(null);
+  const [floorTarget, setFloorTarget] = useState(null);
+  const markerRef = useRef(null);
+  const dragMovedRef = useRef(false);
+
+  const handleFloorClick = useCallback((pt) => {
+    if (dragMovedRef.current) return;
+    onUserInteract?.();
+    setFloorTarget({ x: pt.x, z: pt.z, nonce: Date.now() });
+  }, [onUserInteract]);
+
+  const handlePaintingClick = useCallback((painting, idx) => {
+    if (dragMovedRef.current) return;
+    if (nearestIndex === idx) {
+      onSelect(painting);
+    } else {
+      onFocusIndex?.(idx);
+    }
+  }, [nearestIndex, onSelect, onFocusIndex]);
 
   useEffect(() => {
     const handler = (e) => {
@@ -380,43 +659,45 @@ export function MuseumScene({ paintings, onSelect, onNearestChange }) {
 
   return (
     <Canvas
-      frameloop="demand"
-      camera={{ position: [0, 1.7, ROOM.d / 2 - 2], fov: 70, near: 0.1, far: 200 }}
-      gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.05 }}
-      dpr={window.matchMedia('(pointer: coarse)').matches ? 1 : [1, 1.5]}
+      frameloop="always"
+      camera={{ position: [0, EYE_HEIGHT, ROOM.d / 2 - 2.2], fov: 68, near: 0.1, far: 80 }}
+      gl={{ antialias: false, stencil: false, powerPreference: 'high-performance' }}
+      dpr={1}
     >
-      <color attach="background" args={['#0a0d18']} />
-      <fog attach="fog" args={['#0a0d18', 18, 46]} />
-      <TextureBoundary fallback={null}>
-        <Suspense fallback={null}>
-          <Environment preset="apartment" />
-        </Suspense>
-      </TextureBoundary>
-      <ambientLight intensity={0.28} color="#fff2d6" />
-      <hemisphereLight args={['#fff2d6', '#2a1f16', 0.35]} />
-      <pointLight position={[-10, ROOM.h - 0.5, 0]} intensity={16} distance={12} color="#ffdca8" />
-      <pointLight position={[10, ROOM.h - 0.5, 0]} intensity={16} distance={12} color="#ffdca8" />
+      <color attach="background" args={['#14110e']} />
 
-      <Room />
-      <StaticShadows />
+      {/* Minimal 2-light Lambert lighting — runs at locked 60fps even on integrated/CPU WebGL */}
+      <ambientLight intensity={0.82} color="#fff7ea" />
+      <directionalLight position={[4, 10, 6]} intensity={0.55} color="#ffe8c4" />
+
+      <Room onFloorClick={handleFloorClick} />
+      <FloorTargetMarker markerRef={markerRef} />
 
       {paintings.map((p, i) => (
         <PaintingFrame
           key={p.id}
           painting={p}
+          index={i}
           slot={slots[i]}
           active={i === nearestIndex}
-          onClick={() => onSelect(p)}
+          onPaintingClick={handlePaintingClick}
         />
       ))}
 
-      <FPSController
+      <StreetViewController
         paintingPositions={positions}
+        slots={slots}
+        glideTarget={glideTarget}
+        floorTarget={floorTarget}
+        markerRef={markerRef}
+        onUserInteract={onUserInteract}
+        poseRef={poseRef}
+        dragMovedRef={dragMovedRef}
         onNearest={(idx) => {
           setNearestIndex(idx);
-          onNearestChange(idx !== null ? paintings[idx] : null);
+          onNearestChange(idx !== null ? paintings[idx] : null, idx);
         }}
       />
     </Canvas>
   );
-}
+});

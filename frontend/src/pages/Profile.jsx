@@ -41,6 +41,11 @@ export default function Profile() {
   const [preferences, setPreferences] = useState({ categories: [], styles: [] });
   const [note, setNote] = useState('');
   const [error, setError] = useState('');
+  const [avatarFailed, setAvatarFailed] = useState(false);
+
+  useEffect(() => {
+    setAvatarFailed(false);
+  }, [form.avatarUrl]);
 
   useEffect(() => {
     setForm({
@@ -177,8 +182,8 @@ export default function Profile() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.65 }}
           >
-            {form.avatarUrl ? (
-              <img src={form.avatarUrl} alt="" className="profile-avatar" />
+            {form.avatarUrl && !avatarFailed ? (
+              <img src={form.avatarUrl} alt="" className="profile-avatar" onError={() => setAvatarFailed(true)} />
             ) : (
               <div className="profile-avatar profile-avatar--initial">{avatarInitial}</div>
             )}

@@ -2,37 +2,60 @@ import { Router } from 'express';
 import { recognitionService } from './recognition.service.js';
 import { asyncHandler } from '../../utils/asyncHandler.js';
 import { ApiError } from '../../utils/ApiError.js';
-import { optionalAuth, requireAuth, requireUser } from '../../middleware/auth.js';
+import { requireAuth, requireUser } from '../../middleware/auth.js';
 import { upload } from '../../middleware/upload.js';
 import { aiLimiter } from '../../middleware/rateLimit.js';
-import { saveImage } from '../../utils/storage.js';
 
 const router = Router();
 
-router.post('/', aiLimiter, optionalAuth, upload.single('image'), asyncHandler(async (req, res) => {
+function requireSessionIfRequested(req, res, next) {
+  if (req.get('authorization') || req.get('x-recognition-session') === 'required') {
+    return requireAuth(req, res, next);
+  }
+  return next();
+}
+
+function parseId(req, _res, next, value) {
+  const id = /^\d+$/.test(value) ? Number(value) : NaN;
+  if (!Number.isSafeInteger(id) || id <= 0) return next(ApiError.badRequest('Invalid recognition id'));
+  req.recognitionId = id;
+  return next();
+}
+
+router.param('id', parseId);
+
+router.post('/', requireSessionIfRequested, aiLimiter, upload.single('image'), asyncHandler(async (req, res) => {
   if (!req.file) throw ApiError.badRequest('No image uploaded (field name: "image")');
-
-  const { imageUrl, thumbnailUrl } = await saveImage(req.file.buffer, req.file.mimetype, req);
-
-  const result = await recognitionService.analyze(req.file.buffer, req.user?.id, imageUrl, thumbnailUrl);
+  const userId = req.user?.role === 'ADMIN' ? undefined : req.user?.id;
+  const result = await recognitionService.analyze(req.file.buffer, userId);
   res.json({ success: true, data: result });
 }));
 
-router.get('/history', requireAuth, requireUser, asyncHandler(async (req, res) => {
+router.use('/history', requireAuth, requireUser, (_req, res, next) => {
+  res.set('Cache-Control', 'private, no-store');
+  next();
+});
+
+router.get('/history', asyncHandler(async (req, res) => {
   res.json({ success: true, data: await recognitionService.history(req.user.id) });
 }));
 
-router.get('/history/:id', requireAuth, requireUser, asyncHandler(async (req, res) => {
+router.get('/history/:id', asyncHandler(async (req, res) => {
   res.json({
     success: true,
-    data: await recognitionService.getHistoryItem(req.user.id, Number(req.params.id)),
+    data: await recognitionService.getHistoryItem(req.user.id, req.recognitionId),
   });
 }));
 
-router.delete('/history/:id', requireAuth, requireUser, asyncHandler(async (req, res) => {
+router.get('/history/:id/image', asyncHandler(async (req, res) => {
+  const { buffer, format } = await recognitionService.getHistoryImage(req.user.id, req.recognitionId);
+  res.type(format).send(buffer);
+}));
+
+router.delete('/history/:id', asyncHandler(async (req, res) => {
   res.json({
     success: true,
-    data: await recognitionService.deleteHistoryItem(req.user.id, Number(req.params.id)),
+    data: await recognitionService.deleteHistoryItem(req.user.id, req.recognitionId),
   });
 }));
 

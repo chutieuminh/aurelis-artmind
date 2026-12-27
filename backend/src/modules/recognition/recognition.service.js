@@ -1,320 +1,327 @@
-import sharp from "sharp";
-import { db } from "../../config/database.js";
-import { extractDominantColors } from "./colorExtractor.js";
-import { ApiError } from "../../utils/ApiError.js";
+import sharp from 'sharp';
+import { db } from '../../config/database.js';
+import { ApiError } from '../../utils/ApiError.js';
+import { extractDominantColors } from './colorExtractor.js';
+import { classifyImage, embedImage, embedTexts } from './inference.js';
+import { readRecognitionImage, removeRecognitionImages, storeRecognitionImage } from './recognition.storage.js';
+import { loadVisualIndex, rankVisualMatches } from './visualIndex.js';
+import { prepareVisualPixels } from './visualModel.js';
 
-/**
- * Image recognition.
- *
- * Colour extraction is exact and runs locally (sharp).
- *
- * Style/category classification uses TensorFlow.js with a MobileNet feature
- * extractor. We use the PURE-JAVASCRIPT build (@tensorflow/tfjs) so it installs
- * and runs on any platform / Node version with NO native compilation (no
- * Visual Studio / build tools needed). The image is decoded to raw RGB pixels
- * with sharp and fed to MobileNet as a tensor.
- *
- * MobileNet's ImageNet labels don't map cleanly to art styles, so we project
- * its top predictions through a heuristic mapping. This gives a real, working
- * signal out of the box; for production accuracy you would fine-tune a small
- * head on a labelled art-style dataset (see docs/AI_NOTES.md). The interface
- * below does not change. If the model can't load (e.g. no internet on first
- * use), the service degrades gracefully to a colour-only result.
- */
-let modelPromise = null;
-async function loadModel() {
-  if (!modelPromise) {
-    modelPromise = (async () => {
-      const tf = await import("@tensorflow/tfjs");
-      await tf.setBackend("cpu");
-      await tf.ready();
-      const mobilenet = await import("@tensorflow-models/mobilenet");
-      const model = await mobilenet.load({ version: 2, alpha: 1.0 });
-      return { tf, model };
-    })();
-  }
-  return modelPromise;
+const PUBLIC_PAINTINGS = { OR: [{ uploadedById: null }, { featured: true }] };
+const INCLUDE_PAINTING = { artist: true, category: true, style: true };
+const MAX_PIXELS = 24_000_000;
+const CLASSIFIER_VERSION = 'clip-zero-shot-v2';
+const LEGACY_VERSIONS = new Set(['category-hint-v1', CLASSIFIER_VERSION]);
+const TAXONOMY_TTL_MS = 5 * 60 * 1000;
+let taxonomyCache = null;
+let taxonomyLoadedAt = 0;
+
+function dotProduct(a, b) {
+  let sum = 0;
+  for (let i = 0; i < a.length; i++) sum += a[i] * b[i];
+  return sum;
 }
 
-// Decode an image buffer into a [height, width, 3] int32 tensor using sharp.
-async function bufferToTensor(tf, buffer) {
-  const { data, info } = await sharp(buffer)
-    .resize(224, 224, { fit: "fill" })
-    .toColorspace("srgb")
-    .removeAlpha()
-    .raw()
-    .toBuffer({ resolveWithObject: true });
-
-  let rgb = data;
-  // Grayscale source -> expand the single channel to RGB so MobileNet gets 3 channels.
-  if (info.channels === 1) {
-    rgb = Buffer.alloc(info.width * info.height * 3);
-    for (let i = 0; i < info.width * info.height; i += 1) {
-      rgb[i * 3] = data[i];
-      rgb[i * 3 + 1] = data[i];
-      rgb[i * 3 + 2] = data[i];
-    }
-  }
-  if (info.channels > 3) {
-    rgb = Buffer.alloc(info.width * info.height * 3);
-    for (let i = 0; i < info.width * info.height; i += 1) {
-      rgb[i * 3] = data[i * info.channels];
-      rgb[i * 3 + 1] = data[i * info.channels + 1];
-      rgb[i * 3 + 2] = data[i * info.channels + 2];
-    }
-  }
-
-  return tf.tensor3d(
-    new Uint8Array(rgb),
-    [info.height, info.width, 3],
-    "int32",
-  );
+function pickBestZeroShot(imageEmbedding, labels, labelEmbeddings, outsideEmbedding) {
+  if (!labels.length || labels.length !== labelEmbeddings.length) return null;
+  const [best, runnerUp] = labelEmbeddings.map((vector, index) => ({
+    name: labels[index],
+    score: dotProduct(imageEmbedding, vector),
+  })).sort((left, right) => right.score - left.score);
+  const outsideScore = outsideEmbedding ? dotProduct(imageEmbedding, outsideEmbedding) : 0;
+  const baseline = Math.max(runnerUp?.score ?? 0, outsideScore);
+  return best.score >= 0.22 && best.score - baseline >= 0.02 ? best.name : null;
 }
 
-// Maps MobileNet ImageNet keywords toward gallery style/category buckets.
-const STYLE_HINTS = [
-  {
-    match: /abstract|mosaic|pattern|tile/i,
-    style: "Abstract",
-    category: "Abstract",
-  },
-  {
-    match: /landscape|mountain|valley|seashore|lakeside|cliff/i,
-    style: "Impressionism",
-    category: "Landscape",
-  },
-  {
-    match: /portrait|face|wig|mask|hat/i,
-    style: "Realism",
-    category: "Portrait",
-  },
-  {
-    match: /flower|vase|fruit|bowl|plate|cup/i,
-    style: "Still Life",
-    category: "Still Life",
-  },
-  {
-    match: /castle|church|palace|monastery|dome/i,
-    style: "Baroque",
-    category: "Architecture",
-  },
-];
+async function getTaxonomy() {
+  if (taxonomyCache && Date.now() - taxonomyLoadedAt < TAXONOMY_TTL_MS) return taxonomyCache;
+  const [styles, categories] = await Promise.all([
+    db.style.findMany({ select: { name: true } }),
+    db.category.findMany({ select: { name: true } }),
+  ]);
+  taxonomyCache = {
+    styles: [...new Set(styles.map(s => s.name).filter(Boolean))],
+    categories: [...new Set(categories.map(c => c.name).filter(Boolean))],
+  };
+  taxonomyLoadedAt = Date.now();
+  return taxonomyCache;
+}
 
-function classifyFromPredictions(predictions) {
-  for (const p of predictions) {
-    for (const hint of STYLE_HINTS) {
-      if (hint.match.test(p.className)) {
-        return {
-          style: hint.style,
-          category: hint.category,
-          confidence: p.probability,
-        };
-      }
-    }
-  }
-  // Fallback to the strongest prediction with a generic mapping.
-  const top = predictions[0];
+async function classifyWithClip(imageEmbedding) {
+  const { styles, categories } = await getTaxonomy();
+  const stylePrompts = styles.map(name => `a fine art painting in the ${name} style`);
+  const categoryPrompts = categories.map(name => `a ${name} painting`);
+  const allPrompts = [...stylePrompts, ...categoryPrompts];
+  if (!allPrompts.length) return { style: null, category: null, confidence: null };
+
+  const allEmbeddings = await embedTexts([...allPrompts, 'an ordinary photograph or a non-art image'], { localOnly: true });
+  const outside = allEmbeddings.at(-1);
+  const styleEmbeddings = allEmbeddings.slice(0, stylePrompts.length);
+  const categoryEmbeddings = allEmbeddings.slice(stylePrompts.length, -1);
+
   return {
-    style: "Contemporary",
-    category: "Mixed Media",
-    confidence: top?.probability ?? 0.3,
+    style: pickBestZeroShot(imageEmbedding, styles, styleEmbeddings, outside),
+    category: pickBestZeroShot(imageEmbedding, categories, categoryEmbeddings, outside),
   };
 }
 
-function withTimeout(promise, ms, message) {
-  let timer;
-  const timeout = new Promise((_, reject) => {
-    timer = setTimeout(() => reject(new Error(message)), ms);
-  });
-  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
-}
-
-async function assertValidImage(buffer) {
+async function prepareImage(buffer) {
   try {
-    const meta = await sharp(buffer).metadata();
-    if (!["jpeg", "png", "webp"].includes(meta.format)) {
-      throw ApiError.badRequest("Unsupported file. Use JPG, JPEG, PNG or WEBP");
+    const image = sharp(buffer, { limitInputPixels: MAX_PIXELS });
+    const { format, pages = 1, width, height } = await image.metadata();
+    if (!['jpeg', 'png', 'webp'].includes(format) || pages !== 1 || !width || !height) {
+      throw ApiError.badRequest('Use a still JPEG, PNG or WEBP image');
     }
-    if (!meta.width || !meta.height) throw ApiError.badRequest("Invalid image");
-  } catch (err) {
-    if (err instanceof ApiError) throw err;
-    throw ApiError.badRequest("Invalid image");
+    return await image.rotate().resize(1280, 1280, { fit: 'inside', withoutEnlargement: true }).webp({ quality: 88 }).toBuffer();
+  } catch (error) {
+    if (error instanceof ApiError) throw error;
+    throw ApiError.badRequest('Invalid image or image exceeds 24 megapixels');
   }
 }
 
-function inferMediumAndSurface({ style, category, colors }) {
-  const darkPalette = colors.some((hex) => /^#(0|1|2|3)/i.test(hex));
-  const medium = style === "Contemporary" || darkPalette ? "Digital or mixed media" : "Paint on canvas";
-  const surface = category === "Landscape" || category === "Architecture" ? "Canvas or panel" : "Canvas";
-  return { medium, surface };
+const CATEGORY_HINTS = [
+  [/^(?:alp|valley|lakeside|seashore|cliff|volcano)\b/i, 'Landscape'],
+  [/^(?:castle|church|palace|monastery)\b/i, 'Architecture'],
+  [/^(?:vase|daisy|sunflower|orange|lemon|pineapple|pomegranate)\b/i, 'Still Life'],
+];
+
+function categoryHint(predictions) {
+  const strongest = predictions[0];
+  if (!strongest || strongest.probability < 0.35) return null;
+  return CATEGORY_HINTS.find(([label]) => label.test(strongest.className))?.[1] ?? null;
 }
 
-function buildSummary({ style, category, colors, confidence }) {
-  const palette = colors.slice(0, 3).join(", ") || "muted tones";
-  return `The uploaded artwork appears to be a ${style.toLowerCase()} ${category.toLowerCase()} work with a dominant palette of ${palette}. The confidence score is ${Math.round(confidence * 100)}%, so this should be treated as an AI-assisted reading rather than a definitive attribution.`;
+function rgb(hex) {
+  return /^#[\da-f]{6}$/i.test(hex)
+    ? [1, 3, 5].map(offset => parseInt(hex.slice(offset, offset + 2), 16))
+    : null;
 }
 
-function normalizeHistoryRecord(item) {
-  const meta = item.dominantColors && !Array.isArray(item.dominantColors)
-    ? item.dominantColors
-    : { colors: item.dominantColors || [] };
+function paletteSimilarity(reference, candidate) {
+  if (!reference.length || !Array.isArray(candidate)) return 0;
+  const palette = candidate.map(rgb).filter(Boolean);
+  if (!palette.length) return 0;
+  return reference.reduce((sum, color) => sum + Math.max(0, ...palette.map(other => {
+    const distance = Math.hypot(...color.map((channel, index) => channel - other[index]));
+    return 1 - distance / 180;
+  })), 0) / reference.length;
+}
+
+async function recommend(colors, category, userId) {
+  if (!colors.length && !category) return [];
+  const reference = colors.map(rgb).filter(Boolean);
+  const matches = category ? { category: { name: category } } : null;
+  const [paletteCandidates, categoryCandidates] = await Promise.all([
+    reference.length ? db.painting.findMany({
+      where: { AND: [PUBLIC_PAINTINGS, { dominantColors: { not: null } }] },
+      orderBy: { id: 'desc' },
+      take: 300,
+      select: { id: true, categoryId: true, dominantColors: true },
+    }) : [],
+    matches ? db.painting.findMany({
+      where: { AND: [PUBLIC_PAINTINGS, matches] },
+      orderBy: { id: 'desc' },
+      take: 50,
+      select: { id: true, categoryId: true, dominantColors: true },
+    }) : [],
+  ]);
+  const categoryIds = new Set(categoryCandidates.map(item => item.categoryId));
+  const candidates = new Map([...paletteCandidates, ...categoryCandidates].map(item => [item.id, item]));
+  const ids = [...candidates.values()].map(item => ({
+    id: item.id,
+    score: paletteSimilarity(reference, item.dominantColors) + (categoryIds.has(item.categoryId) ? 0.45 : 0),
+  })).filter(item => item.score >= 0.28)
+    .sort((left, right) => right.score - left.score || right.id - left.id)
+    .slice(0, 6).map(item => item.id);
+  return loadRecommendations(ids, userId);
+}
+
+async function recommendByEmbedding(imageEmbedding, userId) {
+  if (!imageEmbedding) return [];
+  const index = await loadVisualIndex();
+  if (!index.length) return [];
+  const matches = rankVisualMatches(imageEmbedding, index);
+  if (!matches.length) return [];
+  const available = await db.painting.findMany({
+    where: { AND: [PUBLIC_PAINTINGS, { id: { in: matches.map(match => match.id) } }] },
+    select: { id: true, imageUrl: true },
+  });
+  const currentImages = new Map(available.map(item => [item.id, item.imageUrl]));
+  const currentMatches = matches.filter(match => currentImages.get(match.id) === match.imageUrl).slice(0, 6);
+  const recommendations = await loadRecommendations(currentMatches.map(match => match.id), userId);
+  return recommendations.filter(painting => currentImages.get(painting.id) === painting.imageUrl);
+}
+
+async function loadRecommendations(ids, userId) {
+  if (!ids.length) return [];
+  const paintings = await db.painting.findMany({
+    where: { AND: [{ id: { in: ids } }, PUBLIC_PAINTINGS] },
+    include: INCLUDE_PAINTING,
+  });
+  const favorites = userId && paintings.length ? await db.favorite.findMany({
+    where: { userId, paintingId: { in: paintings.map(painting => painting.id) } },
+    select: { paintingId: true },
+  }) : [];
+  const favoriteIds = new Set(favorites.map(item => item.paintingId));
+  const byId = new Map(paintings.map(item => [item.id, { ...item, isFavorited: favoriteIds.has(item.id) }]));
+  return ids.map(id => byId.get(id)).filter(Boolean);
+}
+
+function metadata(item) {
+  const value = item.dominantColors;
+  return Array.isArray(value) ? { colors: value } : value || {};
+}
+
+function normalizeHistory(item) {
+  const data = metadata(item);
+  const isRecognized = LEGACY_VERSIONS.has(data.classifier);
+  const isV2 = data.classifier === CLASSIFIER_VERSION;
   return {
     id: item.id,
-    imageUrl: item.imageUrl,
-    thumbnailUrl: meta.thumbnailUrl || item.imageUrl,
-    style: item.detectedStyle,
-    category: item.detectedCategory,
-    colors: meta.colors || [],
-    medium: meta.medium || "",
-    surface: meta.surface || "",
-    confidence: item.confidence,
-    summary: meta.summary || "",
-    recommendationIds: meta.recommendationIds || [],
+    hasImage: Boolean(data.asset || item.imageUrl),
+    style: isV2 ? item.detectedStyle : null,
+    category: isRecognized ? item.detectedCategory : null,
+    confidence: isV2 ? item.confidence : null,
+    colors: Array.isArray(data.colors) ? data.colors.filter(color => typeof color === 'string' && rgb(color)) : [],
+    analysisStatus: isRecognized ? data.analysisStatus : 'legacy',
+    recommendationMode: data.recommendationMode === 'visual' ? 'visual' : 'palette',
+    recommendationsAvailable: data.recommendationsAvailable !== false,
     createdAt: item.createdAt,
   };
 }
 
-async function markFavorited(paintings, userId) {
-  if (!userId || paintings.length === 0) return paintings.map((p) => ({ ...p, isFavorited: false }));
-
-  const favorites = await db.favorite.findMany({
-    where: { userId, paintingId: { in: paintings.map((p) => p.id) } },
-    select: { paintingId: true },
-  });
-  const favoriteIds = new Set(favorites.map((f) => f.paintingId));
-  return paintings.map((p) => ({ ...p, isFavorited: favoriteIds.has(p.id) }));
+async function ownedResult(userId, id) {
+  const item = await db.uploadedImage.findFirst({ where: { id, userId } });
+  if (!item) throw ApiError.notFound('Recognition result not found');
+  return item;
 }
 
 export const recognitionService = {
-  async analyze(buffer, userId, imageUrl, thumbnailUrl = imageUrl) {
-    await assertValidImage(buffer);
+  async analyze(buffer, userId) {
+    const image = await prepareImage(buffer);
+    const colors = await extractDominantColors(image);
+    let style = null;
+    let category = null;
+    let analysisStatus = 'palette-only';
+    const pixels = colors.length ? new Uint8Array(await prepareVisualPixels(image)) : null;
 
-    let colors = [];
-    try {
-      colors = await extractDominantColors(buffer, 5);
-    } catch (err) {
-      console.warn("Colour extraction failed:", err.message);
-    }
-
-    let classification = {
-      style: "Contemporary",
-      category: "Mixed Media",
-      confidence: 0.3,
-    };
-    try {
-      const { tf, model } = await withTimeout(loadModel(), 25000, "AI recognition timed out");
-      const input = await bufferToTensor(tf, buffer);
-      const predictions = await withTimeout(model.classify(input, 5), 25000, "AI recognition timed out");
-      input.dispose();
-      classification = classifyFromPredictions(predictions);
-    } catch (err) {
-      if (/timed out/i.test(err.message)) {
-        throw ApiError.badRequest("AI recognition timed out. Please try again");
+    let imageEmbedding = null;
+    if (pixels) {
+      try {
+        imageEmbedding = await embedImage(pixels);
+      } catch (error) {
+        console.warn('CLIP image embedding unavailable:', error.message);
       }
-      // Model unavailable (e.g. offline on first load) -> still return colours + heuristic guess.
-      console.warn(
-        "TF classification unavailable, using colour-only result:",
-        err.message,
-      );
     }
 
-    // Surface a few real gallery paintings that share the detected style/colours.
-    const rawRecommendations = await db.painting.findMany({
-      where: {
-        AND: [
-          {
-            OR: [
-              { style: { name: classification.style } },
-              { category: { name: classification.category } },
-            ],
-          },
-          {
-            OR: [
-              { uploadedById: null },
-              { featured: true },
-            ],
-          },
-        ],
-      },
-      take: 6,
-      include: { artist: true, category: true, style: true },
+    const visualPromise = recommendByEmbedding(imageEmbedding, userId).catch(error => {
+      console.warn('Visual artwork matching unavailable:', error.message);
+      return [];
     });
-    const recommendations = await markFavorited(rawRecommendations, userId);
 
-    const confidence = Number(classification.confidence.toFixed(3));
-    const { medium, surface } = inferMediumAndSurface({ ...classification, colors });
-    const summary = buildSummary({
-      style: classification.style,
-      category: classification.category,
-      colors,
-      confidence,
-    });
+    if (imageEmbedding) {
+      try {
+        const clipClass = await classifyWithClip(imageEmbedding);
+        style = clipClass.style;
+        category = clipClass.category;
+        if (style || category) analysisStatus = 'category-hint';
+      } catch (error) {
+        console.warn('CLIP zero-shot classification unavailable:', error.message);
+      }
+    }
+
+    if (!imageEmbedding && pixels) {
+      try {
+        category = categoryHint(await classifyImage(pixels));
+        if (category) analysisStatus = 'category-hint';
+      } catch (error) {
+        if (!imageEmbedding) analysisStatus = 'model-unavailable';
+        console.warn('Fallback MobileNet classifier unavailable:', error.message);
+      }
+    }
+
+    let recommendations = await visualPromise;
+    const recommendationMode = recommendations.length ? 'visual' : 'palette';
+    if (recommendationMode === 'visual' && analysisStatus === 'palette-only') analysisStatus = 'visual-matching';
+    let recommendationsAvailable = true;
+    if (!recommendations.length) {
+      try {
+        recommendations = await recommend(colors, category, userId);
+      } catch (error) {
+        recommendationsAvailable = false;
+        console.warn('Recognition recommendations unavailable:', error.message);
+      }
+    }
 
     const result = {
-      style: classification.style,
-      category: classification.category,
-      colors,
-      medium,
-      surface,
-      confidence,
-      summary,
-      recommendations,
+      style, category, confidence: null, colors, analysisStatus, recommendationMode, recommendationsAvailable, recommendations,
+      id: null, hasImage: false, createdAt: new Date(),
     };
 
-    const history = await db.uploadedImage.create({
-      data: {
-        userId: userId ?? null,
-        imageUrl: imageUrl ?? "",
-        detectedStyle: result.style,
-        detectedCategory: result.category,
-        dominantColors: {
-          colors,
-          thumbnailUrl,
-          medium,
-          surface,
-          summary,
-          recommendationIds: recommendations.map((p) => p.id),
-        },
-        confidence: result.confidence,
-      },
-    });
-    await db.analytics.create({ data: { metric: "recognition" } });
+    if (userId) {
+      const asset = await storeRecognitionImage(image);
+      let history;
+      try {
+        history = await db.$transaction(tx => tx.uploadedImage.create({
+          data: {
+            userId,
+            imageUrl: '',
+            detectedStyle: style,
+            detectedCategory: category,
+            confidence: null,
+            dominantColors: {
+              asset, colors, analysisStatus, recommendationMode, recommendationsAvailable, classifier: CLASSIFIER_VERSION,
+              recommendationIds: recommendations.map(item => item.id),
+            },
+          },
+        }));
+      } catch (error) {
+        await removeRecognitionImages({ dominantColors: { asset } }).catch(cleanup => {
+          console.error('Could not clean up recognition upload:', cleanup.message);
+        });
+        throw error;
+      }
+      Object.assign(result, { id: history.id, hasImage: true, createdAt: history.createdAt });
+    }
 
-    return { ...result, id: history.id, imageUrl, thumbnailUrl, createdAt: history.createdAt };
+    void db.analytics.create({ data: { metric: 'recognition' } })
+      .catch(error => console.warn('Recognition analytics unavailable:', error.message));
+    return result;
   },
 
   async history(userId) {
     const items = await db.uploadedImage.findMany({
       where: { userId },
-      orderBy: { createdAt: "desc" },
+      orderBy: { createdAt: 'desc' },
       take: 50,
     });
-    return items.map(normalizeHistoryRecord);
+    return items.map(normalizeHistory);
   },
 
   async getHistoryItem(userId, id) {
-    const item = await db.uploadedImage.findFirst({ where: { id, userId } });
-    if (!item) throw ApiError.notFound("Recognition result not found");
-    const record = normalizeHistoryRecord(item);
-    const rawRecommendations = record.recommendationIds.length
-      ? await db.painting.findMany({
-        where: {
-          AND: [
-            { id: { in: record.recommendationIds } },
-            { OR: [{ uploadedById: null }, { featured: true }] },
-          ],
-        },
-        include: { artist: true, category: true, style: true },
-      })
-      : [];
-    const recommendations = await markFavorited(rawRecommendations, userId);
+    const item = await ownedResult(userId, id);
+    const record = normalizeHistory(item);
+    let recommendations = [];
+    try {
+      const ids = metadata(item).recommendationIds;
+      recommendations = record.analysisStatus === 'legacy'
+        ? await recommend(record.colors, null, userId)
+        : await loadRecommendations(Array.isArray(ids) ? ids : [], userId);
+    } catch (error) {
+      record.recommendationsAvailable = false;
+      console.warn('Recognition history recommendations unavailable:', error.message);
+    }
     return { ...record, recommendations };
   },
 
+  async getHistoryImage(userId, id) {
+    return readRecognitionImage(await ownedResult(userId, id));
+  },
+
   async deleteHistoryItem(userId, id) {
-    const item = await db.uploadedImage.findFirst({ where: { id, userId } });
-    if (!item) throw ApiError.notFound("Recognition result not found");
-    await db.uploadedImage.delete({ where: { id } });
+    const item = await ownedResult(userId, id);
+    await removeRecognitionImages(item);
+    await db.uploadedImage.deleteMany({ where: { id, userId } });
     return { deleted: true };
   },
 };

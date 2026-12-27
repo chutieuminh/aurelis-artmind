@@ -7,6 +7,7 @@ import { favoriteApi, paintingApi, recognitionApi, userApi } from '../api/endpoi
 import { selectUser } from '../features/auth/authSlice.js';
 import PaintingCard from '../components/PaintingCard.jsx';
 import PageHero from '../components/PageHero.jsx';
+import RecognitionImage from '../components/RecognitionImage.jsx';
 
 const dashboardMenu = [
   ['overview', 'overview'],
@@ -23,10 +24,18 @@ export default function Dashboard({ embedded = false }) {
   const qc = useQueryClient();
   const { data, isLoading } = useQuery({ queryKey: ['dashboard'], queryFn: userApi.dashboard });
   const uploads = useQuery({ queryKey: ['paintings', 'mine'], queryFn: paintingApi.mine });
-  const recognitionHistory = useQuery({ queryKey: ['recognition-history'], queryFn: recognitionApi.history });
+  const recognitionHistory = useQuery({
+    queryKey: ['recognition-history', user?.id],
+    queryFn: ({ signal }) => recognitionApi.history(signal),
+    enabled: Boolean(user?.id),
+    retry: false,
+  });
   const deleteRecognition = useMutation({
     mutationFn: (id) => recognitionApi.remove(id),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['recognition-history'] }),
+    onSuccess: (_, id) => {
+      qc.removeQueries({ queryKey: ['recognition', user.id, String(id)] });
+      qc.invalidateQueries({ queryKey: ['recognition-history', user.id] });
+    },
   });
   const removeFavorite = useMutation({
     mutationFn: (paintingId) => favoriteApi.toggle(paintingId),
@@ -158,6 +167,9 @@ export default function Dashboard({ embedded = false }) {
             <RecognitionHistory
               items={recognitionHistory.data || []}
               isLoading={recognitionHistory.isLoading}
+              loadFailed={recognitionHistory.isError}
+              deleteFailed={deleteRecognition.isError}
+              onRetry={() => recognitionHistory.refetch()}
               onDelete={(id) => deleteRecognition.mutate(id)}
               isDeleting={deleteRecognition.isPending}
             />
@@ -213,22 +225,32 @@ function Stat({ label, value, index = 0 }) {
   );
 }
 
-function RecognitionHistory({ items, isLoading, onDelete, isDeleting }) {
+function RecognitionHistory({ items, isLoading, loadFailed, deleteFailed, onRetry, onDelete, isDeleting }) {
   const { t } = useTranslation();
   if (isLoading) return <div className="spinner" />;
+  if (loadFailed) return (
+    <div>
+      <p className="form-error" role="alert">{t('recognition_history_error')}</p>
+      <button className="btn btn--ghost" type="button" onClick={onRetry}>{t('recognition_retry')}</button>
+    </div>
+  );
   if (items.length === 0) return <p className="muted">{t('no_recognition_history')}</p>;
 
   return (
     <div className="recognition-history-list">
+      {deleteFailed && <p className="form-error" role="alert">{t('recognition_delete_error')}</p>}
       {items.map((item) => (
         <article key={item.id} className="recognition-history-row museum-surface">
-          <img src={item.thumbnailUrl || item.imageUrl} alt="" />
+          {item.hasImage ? <RecognitionImage id={item.id} alt="" lazy />
+            : <div className="recognition-image-placeholder">{t('recognition_image_unavailable')}</div>}
           <div>
-            <h3>{item.style || t('unknown_style')}</h3>
+            <h3>{t('recognition_result_eyebrow')}</h3>
             <p className="muted">{new Date(item.createdAt).toLocaleString()}</p>
           </div>
           <div>
-            <span className="tag">{item.category || t('unknown_category')}</span>
+            <span className="tag">{item.category
+              ? t('recognition_category_' + item.category.toLowerCase().replaceAll(' ', '_'), { defaultValue: item.category })
+              : t('unknown_category')}</span>
           </div>
           <div className="recognition-history-row__actions">
             <Link className="btn btn--ghost" to={`/ai-recognition?result=${item.id}`}>{t('view_result')}</Link>

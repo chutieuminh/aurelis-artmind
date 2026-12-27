@@ -1,5 +1,7 @@
 import { db } from '../../config/database.js';
 import { env } from '../../config/env.js';
+import { embedText } from '../recognition/inference.js';
+import { loadVisualIndex, rankVisualMatches } from '../recognition/visualIndex.js';
 
 const COLOR_LEXICON = {
   blue: '#1E3A5F', navy: '#1E3A5F', xanh: '#1E3A5F', 'xanh duong': '#1E3A5F',
@@ -29,10 +31,25 @@ const SURFACE_ALIASES = {
   linen: ['linen', 'lanh'],
 };
 
+const COLOR_ENGLISH = {
+  '#1E3A5F': 'blue',
+  '#8B2E2E': 'red',
+  '#3B5F3B': 'green',
+  '#B8860B': 'gold yellow',
+  '#D9B23A': 'yellow',
+  '#1A1A1A': 'dark black',
+  '#F5F5F5': 'white',
+  '#808080': 'grey',
+  '#5C4033': 'brown',
+  '#C56A1A': 'orange',
+  '#5A3D6B': 'purple',
+  '#C97B9A': 'pink',
+};
+
 const STOP_WORDS = new Set([
   'show', 'find', 'painting', 'paintings', 'art', 'artwork', 'artworks', 'with', 'of', 'on',
-  'in', 'the', 'me', 'please', 'like', 'similar', 'to', 'by', 'and', 'or', 'for',
-  'tim', 'kiem', 'timkiem', 'hien', 'thi', 'cho', 'toi', 'tranh', 'buc', 'anh', 've',
+  'in', 'the', 'me', 'please', 'like', 'similar', 'to', 'by', 'and', 'or', 'for', 'color', 'colour',
+  'tim', 'kiem', 'timkiem', 'hien', 'thi', 'cho', 'toi', 'tranh', 'buc', 'anh', 've', 'mau', 'sac',
   'co', 'cua', 'trong', 'tren', 'theo', 'giong', 'tuong', 'tu', 'nhu', 'va', 'hoac',
 ]);
 
@@ -192,32 +209,83 @@ export const searchService = {
 
   async parseWithLLM(text, vocab) {
     if (!env.openai.apiKey) return null;
-    const { default: OpenAI } = await import('openai');
-    const client = new OpenAI({ apiKey: env.openai.apiKey, baseURL: env.openai.baseURL });
+    try {
+      const { default: OpenAI } = await import('openai');
+      const client = new OpenAI({
+        apiKey: env.openai.apiKey,
+        baseURL: env.openai.baseURL,
+        timeout: 6000,
+        maxRetries: 0,
+      });
 
-    const system = `You translate art-gallery search queries into JSON filters.
-Allowed keys: category (slug), style (slug), artist (slug), color (hex), surface, sort (newest|popular|trending), search (free text).
-Understand both English and Vietnamese.
+      const system = `You translate art-gallery search queries into JSON filters.
+Allowed keys: category (slug), style (slug), artist (slug), color (hex), surface, sort (newest|popular|trending), search (free text), visualQuery (concise English visual description of what the painting depicts, 3-12 words, e.g. "starry night sky over a quiet village painting").
+Understand both English and Vietnamese. Always provide visualQuery when the user describes a scene, subject, mood, color, or visual motif.
 Valid categories: ${vocab.categories.map((c) => c.slug).join(', ')}.
 Valid styles: ${vocab.styles.map((s) => s.slug).join(', ')}.
 Valid artists: ${vocab.artists.slice(0, 80).map((a) => a.slug).join(', ')}.
 Known surfaces: ${vocab.surfaces.join(', ')}.
 Return ONLY minified JSON, no prose.`;
 
-    const completion = await client.chat.completions.create({
-      model: env.openai.model,
-      temperature: 0,
-      messages: [
-        { role: 'system', content: system },
-        { role: 'user', content: text },
-      ],
-      response_format: { type: 'json_object' },
-    });
-    try {
+      const completion = await client.chat.completions.create({
+        model: env.openai.model,
+        temperature: 0,
+        messages: [
+          { role: 'system', content: system },
+          { role: 'user', content: text },
+        ],
+        response_format: { type: 'json_object' },
+      });
       return cleanFilters(JSON.parse(completion.choices[0].message.content));
-    } catch {
+    } catch (err) {
+      console.warn('LLM search parsing unavailable, continuing with rule-based + CLIP:', err.message);
       return null;
     }
+  },
+
+  async semanticVisualSearch(visualQuery, structuredFilters = {}, limit = 24) {
+    const prompt = String(visualQuery || '').trim();
+    if (prompt.length < 2) return [];
+    const index = await loadVisualIndex();
+    if (!index.length) return [];
+
+    const embedding = await embedText(prompt);
+    const ranked = rankVisualMatches(embedding, index, 60)
+      .filter((match) => match.score >= 0.19);
+    if (!ranked.length) return [];
+
+    const ids = ranked.map((m) => m.id);
+    const scoreById = new Map(ranked.map((m) => [m.id, m.score]));
+
+    const whereAnd = [
+      { id: { in: ids } },
+      { OR: [{ uploadedById: null }, { featured: true }] },
+    ];
+    if (structuredFilters.category) whereAnd.push({ category: { slug: structuredFilters.category } });
+    if (structuredFilters.style) whereAnd.push({ style: { slug: structuredFilters.style } });
+    if (structuredFilters.artist) whereAnd.push({ artist: { slug: structuredFilters.artist } });
+    if (structuredFilters.surface) whereAnd.push({ surface: String(structuredFilters.surface).toLowerCase() });
+
+    let candidates = await db.painting.findMany({
+      where: { AND: whereAnd },
+      include: { artist: true, category: true, style: true },
+    });
+
+    if (!candidates.length && whereAnd.length > 2) {
+      candidates = await db.painting.findMany({
+        where: {
+          AND: [
+            { id: { in: ids } },
+            { OR: [{ uploadedById: null }, { featured: true }] },
+          ],
+        },
+        include: { artist: true, category: true, style: true },
+      });
+    }
+
+    return candidates
+      .sort((a, b) => (scoreById.get(b.id) || 0) - (scoreById.get(a.id) || 0))
+      .slice(0, limit);
   },
 
   async search(text, pagination) {
@@ -231,20 +299,69 @@ Return ONLY minified JSON, no prose.`;
       if (llm) filters = cleanFilters({ ...filters, ...llm });
     }
 
-    const { paintingService } = await import('../painting/painting.service.js');
-    let { items, total } = await paintingService.list(filters, pagination);
+    const colorName = filters.color ? COLOR_ENGLISH[filters.color] : '';
+    const fallbackVisual = [colorName, filters.style, filters.category, filters.search]
+      .filter(Boolean)
+      .join(' ');
+    const visualQuery = filters.visualQuery
+      || (fallbackVisual ? `${fallbackVisual} painting` : (!meaningful ? text : ''));
+    const sqlFilters = { ...filters };
+    delete sqlFilters.visualQuery;
 
-    if (total === 0 && filters.search && Object.keys(filters).length > 1) {
-      const relaxedFilters = { ...filters };
+    const { paintingService } = await import('../painting/painting.service.js');
+    let { items, total } = await paintingService.list(sqlFilters, pagination);
+
+    if (total === 0 && sqlFilters.search && Object.keys(sqlFilters).length > 1) {
+      const relaxedFilters = { ...sqlFilters };
       delete relaxedFilters.search;
       ({ items, total } = await paintingService.list(relaxedFilters, pagination));
       filters = { ...relaxedFilters, relaxedFrom: 'search' };
     }
 
+    // Hybrid CLIP Text-to-Image semantic search:
+    // Activates whenever the query has descriptive visual text or SQL returned few/zero matches.
+    const shouldRunClip = Boolean(visualQuery) && (onlyFreeText || total < pagination.take);
+    if (shouldRunClip) {
+      try {
+        const clipMatches = await this.semanticVisualSearch(
+          visualQuery,
+          {
+            category: filters.category,
+            style: filters.style,
+            artist: filters.artist,
+            surface: filters.surface,
+          },
+          Math.max(pagination.take + pagination.skip, 24),
+        );
+
+        if (clipMatches.length) {
+          if (items.length === 0) {
+            total = clipMatches.length;
+            items = clipMatches.slice(pagination.skip, pagination.skip + pagination.take);
+            filters = cleanFilters({ ...filters, mode: 'clip-visual' });
+          } else {
+            const seen = new Set(items.map((p) => p.id));
+            const extra = clipMatches.filter((p) => !seen.has(p.id));
+            if (extra.length) {
+              const merged = [...items, ...extra];
+              total = Math.max(total, merged.length);
+              items = merged.slice(0, pagination.take);
+              filters = cleanFilters({ ...filters, mode: 'clip-hybrid' });
+            }
+          }
+        }
+      } catch (err) {
+        console.warn('CLIP semantic search unavailable, returning SQL results:', err.message);
+      }
+    }
+
+    const displayFilters = { ...filters };
+    delete displayFilters.visualQuery;
+
     await db.analytics.create({
-      data: { metric: 'search', metadata: { query: text, filters } },
+      data: { metric: 'search', metadata: { query: text, filters: displayFilters } },
     });
 
-    return { filters, items, total };
+    return { filters: displayFilters, items, total };
   },
 };

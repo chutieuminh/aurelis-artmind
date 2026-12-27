@@ -11,8 +11,9 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: {
-      // Proxy API calls to the Express server in dev to avoid CORS friction.
+      // Proxy API & uploaded media calls to the Express server in dev to avoid CORS friction.
       '/api': { target: 'http://localhost:4000', changeOrigin: true },
+      '/uploads': { target: 'http://localhost:4000', changeOrigin: true },
     },
   },
 });

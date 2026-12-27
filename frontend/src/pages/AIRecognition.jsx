@@ -1,114 +1,38 @@
+
 import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';
-import { motion } from 'framer-motion';
 import { ImagePlus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { favoriteApi, recognitionApi } from '../api/endpoints.js';
-import { selectIsAuthed } from '../features/auth/authSlice.js';
+import { selectUser } from '../features/auth/authSlice.js';
 import PageHero from '../components/PageHero.jsx';
+import RecognitionImage from '../components/RecognitionImage.jsx';
 
 const MAX_BYTES = 5 * 1024 * 1024;
 const ACCEPTED_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+const EXTENSION_TYPES = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
+const STATUS_LABELS = {
+  'visual-matching': 'recognition_visual_analysis',
+  'category-hint': 'recognition_category_hint',
+  'palette-only': 'recognition_palette_only',
+  'model-unavailable': 'recognition_model_unavailable',
+  legacy: 'recognition_legacy',
+};
+const ERROR_LABELS = {
+  400: 'recognition_invalid_image',
+  401: 'recognition_session_required',
+  403: 'recognition_session_required',
+  429: 'recognition_rate_limited',
+};
 
 export default function AIRecognition() {
   const { t } = useTranslation();
-  const inputRef = useRef(null);
-  const qc = useQueryClient();
-  const isAuthed = useSelector(selectIsAuthed);
-  const [searchParams] = useSearchParams();
-  const resultId = searchParams.get('result');
-
-  const [file, setFile] = useState(null);
-  const [preview, setPreview] = useState('');
-  const [error, setError] = useState('');
-  const [progress, setProgress] = useState(0);
-  const [result, setResult] = useState(null);
-
-  const savedResult = useQuery({
-    queryKey: ['recognition', resultId],
-    queryFn: () => recognitionApi.result(resultId),
-    enabled: Boolean(resultId && isAuthed),
-  });
-
-  useEffect(() => {
-    if (savedResult.data) {
-      setResult(savedResult.data);
-      setPreview(savedResult.data.imageUrl || savedResult.data.thumbnailUrl || '');
-      setFile(null);
-      setError('');
-    }
-  }, [savedResult.data]);
-
-  const analyze = useMutation({
-    mutationFn: (imageFile) => recognitionApi.analyze(imageFile),
-    onSuccess: (data) => {
-      setProgress(100);
-      setResult(data);
-      qc.invalidateQueries({ queryKey: ['recognition-history'] });
-    },
-    onError: (err) => {
-      setProgress(0);
-      setError(err.message || t('recognition_server_error'));
-    },
-  });
-
-  useEffect(() => {
-    if (!analyze.isPending) return undefined;
-    setProgress(12);
-    const timer = setInterval(() => {
-      setProgress((value) => Math.min(value + 9, 92));
-    }, 450);
-    return () => clearInterval(timer);
-  }, [analyze.isPending]);
-
-  useEffect(() => () => {
-    if (preview && preview.startsWith('blob:')) URL.revokeObjectURL(preview);
-  }, [preview]);
-
-  const pickFile = (nextFile) => {
-    if (!nextFile) return;
-    setError('');
-    setResult(null);
-
-    if (!ACCEPTED_TYPES.includes(nextFile.type)) {
-      setError(t('upload_file_type_error'));
-      return;
-    }
-    if (nextFile.size > MAX_BYTES) {
-      setError(t('recognition_file_size_error'));
-      return;
-    }
-
-    setFile(nextFile);
-    setPreview(URL.createObjectURL(nextFile));
-  };
-
-  const removeImage = () => {
-    if (preview && preview.startsWith('blob:')) URL.revokeObjectURL(preview);
-    setFile(null);
-    setPreview('');
-    setResult(null);
-    setError('');
-    setProgress(0);
-    if (inputRef.current) inputRef.current.value = '';
-  };
-
-  const onDrop = (e) => {
-    e.preventDefault();
-    if (analyze.isPending) return;
-    pickFile(e.dataTransfer.files?.[0]);
-  };
-
-  const onAnalyze = () => {
-    if (!file) {
-      setError(t('recognition_choose_image_error'));
-      return;
-    }
-    setError('');
-    analyze.mutate(file);
-  };
+  const user = useSelector(selectUser);
+  const [params, setParams] = useSearchParams();
+  const resultId = params.get('result');
+  const canSave = Boolean(user && user.role !== 'ADMIN');
 
   return (
     <>
@@ -116,24 +40,137 @@ export default function AIRecognition() {
         eyebrow={t('recognition_page_eyebrow')}
         title={t('recognition_title')}
         description={t('recognition_intro')}
-        rightSlot={
-          <span className="museum-pill-badge">
-            <span>ArtMind Vision</span>
-          </span>
-        }
+        rightSlot={<span className="museum-pill-badge">ArtMind Vision</span>}
       />
+      {import.meta.env.VITE_DEMO_MODE === 'true' ? (
+        <section className="section container">
+          <p className="museum-surface recognition-notice" role="status">{t('recognition_demo_unavailable')}</p>
+        </section>
+      ) : resultId !== null ? (
+        <SavedRecognition
+          key={JSON.stringify([user?.id, resultId])}
+          id={resultId}
+          user={canSave ? user : null}
+          onStart={() => setParams({}, { replace: true })}
+        />
+      ) : (
+        <NewRecognition key={user?.id ?? 'guest'} user={user} canSave={canSave} />
+      )}
+    </>
+  );
+}
+function SavedRecognition({ id, user, onStart }) {
+  const { t } = useTranslation();
+  const valid = /^\d+$/.test(id) && Number.isSafeInteger(Number(id)) && Number(id) > 0;
+  const savedId = valid ? String(Number(id)) : null;
+  const query = useQuery({
+    queryKey: ['recognition', user?.id, savedId],
+    queryFn: ({ signal }) => recognitionApi.result(savedId, signal),
+    enabled: valid && Boolean(user),
+    retry: false,
+    staleTime: 0,
+  });
+  const result = query.isError || query.isFetching ? null : query.data;
 
+  return (
+    <>
       <section className="section container recognition-layout">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-        >
+        <div>
+          {result?.hasImage && (
+            <div className="recognition-dropzone has-preview recognition-saved-image">
+              <RecognitionImage id={savedId} alt={t('uploaded_artwork')} />
+            </div>
+          )}
+          <div className="recognition-actions">
+            <button className="btn btn--ghost" type="button" onClick={onStart}>{t('run_recognition')}</button>
+            {!user && valid && (
+              <Link className="btn btn--ghost" to="/login" state={{ from: '/ai-recognition?result=' + savedId }}>
+                {t('login')}
+              </Link>
+            )}
+          </div>
+        </div>
+        {result ? <RecognitionResult result={result} /> : (
+          <p className="museum-surface recognition-notice" role={user && valid && query.isFetching ? 'status' : 'alert'}>
+            {!valid ? t('recognition_history_error') : !user ? t('recognition_sign_in_for_history')
+              : query.isError ? t('recognition_history_error') : t('recognition_loading')}
+          </p>
+        )}
+      </section>
+      <Recommendations result={result} userId={user?.id} />
+    </>
+  );
+}
+
+function NewRecognition({ user, canSave }) {
+  const { t } = useTranslation();
+  const inputRef = useRef(null);
+  const requestRef = useRef(null);
+  const qc = useQueryClient();
+  const [file, setFile] = useState(null);
+  const [preview, setPreview] = useState('');
+  const [error, setError] = useState('');
+  const analyze = useMutation({
+    mutationFn: ({ image, signal }) => recognitionApi.analyze(image, Boolean(user), signal),
+    onSuccess: () => {
+      if (canSave) qc.invalidateQueries({ queryKey: ['recognition-history', user.id] });
+    },
+  });
+
+  useEffect(() => () => requestRef.current?.abort(), []);
+  useEffect(() => () => {
+    if (preview) URL.revokeObjectURL(preview);
+  }, [preview]);
+
+  function pickFile(nextFile) {
+    if (!nextFile || analyze.isPending) return;
+    const type = nextFile.type || EXTENSION_TYPES[nextFile.name.split('.').pop()?.toLowerCase()];
+    if (!ACCEPTED_TYPES.includes(type) || nextFile.size === 0) {
+      setError(t('upload_file_type_error'));
+      return;
+    }
+    if (nextFile.size > MAX_BYTES) {
+      setError(t('recognition_file_size_error'));
+      return;
+    }
+    const image = nextFile.type ? nextFile : new File([nextFile], nextFile.name, { type });
+    setError('');
+    analyze.reset();
+    setFile(image);
+    setPreview(URL.createObjectURL(image));
+  }
+
+  function removeFile() {
+    analyze.reset();
+    setFile(null);
+    setPreview('');
+    setError('');
+    inputRef.current.value = '';
+  }
+
+  function analyzeFile() {
+    if (!file || analyze.isPending || requestRef.current) return;
+    setError('');
+    const controller = new AbortController();
+    requestRef.current = controller;
+    analyze.mutate({ image: file, signal: controller.signal }, {
+      onSettled: () => { requestRef.current = null; },
+    });
+  }
+
+  const result = analyze.data;
+  return (
+    <>
+      <section className="section container recognition-layout">
+        <div>
           <div
-            className={`recognition-dropzone ${preview ? 'has-preview' : ''}`}
+            className={'recognition-dropzone' + (preview ? ' has-preview' : '')}
             onClick={() => !analyze.isPending && inputRef.current?.click()}
-            onDragOver={(e) => e.preventDefault()}
-            onDrop={onDrop}
+            onDragOver={event => event.preventDefault()}
+            onDrop={event => {
+              event.preventDefault();
+              pickFile(event.dataTransfer.files?.[0]);
+            }}
           >
             {analyze.isPending && <div className="recognition-scan-beam" aria-hidden="true" />}
             {preview ? (
@@ -141,182 +178,152 @@ export default function AIRecognition() {
             ) : (
               <div style={{ display: 'grid', justifyItems: 'center', gap: 10 }}>
                 <ImagePlus size={30} style={{ color: 'var(--navy)' }} />
-                <p style={{ fontWeight: 500 }}>{t('recognition_drop_image')}</p>
-                <p className="muted" style={{ fontSize: '0.85rem' }}>
-                  {t('recognition_browse_hint')}
-                </p>
+                <p>{t('recognition_drop_image')}</p>
+                <p className="muted">{t('recognition_browse_hint')}</p>
               </div>
             )}
           </div>
-
           <input
             ref={inputRef}
             type="file"
-            accept="image/jpeg,image/jpg,image/png,image/webp"
+            accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
             hidden
-            onChange={(e) => pickFile(e.target.files?.[0])}
+            onChange={event => {
+              pickFile(event.target.files?.[0]);
+              event.target.value = '';
+            }}
           />
-
           <div className="recognition-actions">
-            <button
-              className="btn btn--ghost"
-              type="button"
-              onClick={() => inputRef.current?.click()}
-              disabled={analyze.isPending}
-            >
-              <span>{preview ? t('replace_image') : t('browse_image')}</span>
+            <button className="btn btn--ghost" type="button" onClick={() => inputRef.current?.click()} disabled={analyze.isPending}>
+              {preview ? t('replace_image') : t('browse_image')}
             </button>
             {preview && (
-              <button
-                className="btn btn--ghost"
-                type="button"
-                onClick={removeImage}
-                disabled={analyze.isPending}
-              >
-                <span>{t('remove_image')}</span>
+              <button className="btn btn--ghost" type="button" onClick={removeFile} disabled={analyze.isPending}>
+                {t('remove_image')}
               </button>
             )}
-            <button
-              className="btn"
-              type="button"
-              onClick={onAnalyze}
-              disabled={analyze.isPending || !file}
-            >
-              <span>{analyze.isPending ? t('analyzing') : t('analyze_artwork')}</span>
+            <button className="btn" type="button" onClick={analyzeFile} disabled={analyze.isPending || !file}>
+              {analyze.isPending ? t('analyzing') : t('analyze_artwork')}
             </button>
           </div>
-
-          {file && <p className="muted" style={{ fontSize: '0.82rem', marginTop: 10 }}>{file.name}</p>}
-          {error && <p className="form-error">{error}</p>}
-
+          {file && <p className="muted" style={{ marginTop: 10 }}>{file.name}</p>}
+          {error ? <p className="form-error" role="alert">{error}</p>
+            : analyze.isError && (
+              <p className="form-error" role="alert">
+                {t(ERROR_LABELS[analyze.error?.status] || 'recognition_server_error')}
+              </p>
+            )}
+          {!canSave && <p className="muted">{t('recognition_history_not_saved')}</p>}
           {analyze.isPending && (
-            <div className="recognition-progress" aria-label={t('recognition_progress')}>
-              <div className="spinner" />
-              <div className="recognition-progress__bar"><span style={{ width: `${progress}%` }} /></div>
+            <div className="recognition-progress" role="status">
+              <div className="spinner" aria-hidden="true" />
               <p className="muted">{t('recognition_analyzing_note')}</p>
             </div>
           )}
-        </motion.div>
-
-        <RecognitionResult result={result} preview={preview} />
+        </div>
+        <RecognitionResult result={result} />
       </section>
-
-      {result?.recommendations?.length > 0 && (
-        <section className="section--tight detail-similar-band">
-          <div className="container">
-            <div className="museum-eyebrow">{t('similar_artworks')}</div>
-            <h2 style={{ marginBottom: 28 }}>{t('similar_character_works')}</h2>
-            <div className="recognition-similar-grid">
-              {result.recommendations.map((p) => (
-                <SimilarArtworkCard key={p.id} painting={p} isAuthed={isAuthed} />
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
+      <Recommendations result={result} userId={canSave ? user.id : null} />
     </>
   );
 }
 
-function RecognitionResult({ result, preview }) {
+function RecognitionResult({ result }) {
   const { t } = useTranslation();
   if (!result) {
     return (
-      <motion.div
-        className="recognition-result recognition-result--empty"
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.65, delay: 0.1 }}
-      >
+      <div className="recognition-result recognition-result--empty">
         <p className="muted">{t('recognition_empty_result')}</p>
-      </motion.div>
+      </div>
     );
   }
-
   return (
-    <motion.div
-      className="recognition-result"
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.55 }}
-    >
-      <div className="museum-eyebrow">
-        <span>{t('recognition_result_eyebrow')}</span>
-      </div>
+    <div className="recognition-result" aria-live="polite">
+      <div className="museum-eyebrow">{t('recognition_result_eyebrow')}</div>
       <h2>{t('detected_attributes')}</h2>
-
-      {preview && <img className="recognition-result__image" src={preview} alt={t('uploaded_artwork')} />}
-
-      <div className="recognition-stats">
-        <Stat label={t('painting_style')} value={result.style} />
-        <Stat label={t('artwork_category')} value={result.category} />
-        <Stat label={t('medium')} value={result.medium || t('unknown')} />
-        <Stat label={t('surface_type')} value={result.surface || t('unknown')} />
-        <Stat label={t('confidence_score')} value={`${Math.round((result.confidence || 0) * 100)}%`} />
-      </div>
-
+      {Boolean(result.colors?.length || result.category || result.style) && (
+        <p className="muted">{t(STATUS_LABELS[result.analysisStatus] || STATUS_LABELS.legacy)}</p>
+      )}
+      {result.style && (
+        <div className="recognition-stat">
+          <div className="muted">{t('style')}</div>
+          <strong>{result.style}</strong>
+        </div>
+      )}
+      {result.category && (
+        <div className="recognition-stat">
+          <div className="muted">{t('recognition_category_estimate')}</div>
+          <strong>{t('recognition_category_' + result.category.toLowerCase().replaceAll(' ', '_'), { defaultValue: result.category })}</strong>
+        </div>
+      )}
       <div className="recognition-colors">
         <div className="recognition-label">{t('dominant_colors')}</div>
-        <div className="recognition-swatches">
-          {(result.colors || []).map((hex) => (
-            <span key={hex} title={hex} style={{ background: hex }} />
-          ))}
-        </div>
+        {result.colors?.length ? (
+          <div className="recognition-swatches" role="list" aria-label={t('dominant_colors')}>
+            {result.colors.map(hex => (
+              <span key={hex} role="listitem" aria-label={hex} title={hex} style={{ background: hex }} />
+            ))}
+          </div>
+        ) : <p className="muted">{t('recognition_no_visible_colors')}</p>}
       </div>
-
-      <div>
-        <div className="recognition-label">{t('ai_summary')}</div>
-        <p className="muted">{result.summary || t('no_summary_available')}</p>
-      </div>
-    </motion.div>
+    </div>
   );
 }
 
-function SimilarArtworkCard({ painting, isAuthed }) {
+function Recommendations({ result, userId }) {
   const { t } = useTranslation();
-  const [favorited, setFavorited] = useState(Boolean(painting.isFavorited));
+  if (!result) return null;
+  const paintings = result.recommendations || [];
+  return (
+    <section className="section--tight detail-similar-band">
+      <div className="container">
+        <h2 style={{ marginBottom: 28 }}>{t('similar_artworks')}</h2>
+        {paintings.length > 0 && (
+          <p className="muted" style={{ marginBottom: 16 }}>
+            {t(result.recommendationMode === 'visual' ? 'recognition_matches_visual' : 'recognition_matches_palette')}
+          </p>
+        )}
+        {paintings.length ? (
+          <div className="recognition-similar-grid">
+            {paintings.map(painting => <SimilarArtworkCard key={painting.id} painting={painting} userId={userId} />)}
+          </div>
+        ) : <p className="muted" role="status">{t(result.recommendationsAvailable === false
+          ? 'recognition_recommendations_unavailable' : 'recognition_no_recommendations')}</p>}
+      </div>
+    </section>
+  );
+}
 
-  useEffect(() => {
-    setFavorited(Boolean(painting.isFavorited));
-  }, [painting.id, painting.isFavorited]);
-
+function SimilarArtworkCard({ painting, userId }) {
+  const { t } = useTranslation();
+  const qc = useQueryClient();
   const favorite = useMutation({
     mutationFn: () => favoriteApi.toggle(painting.id),
-    onSuccess: (res) => setFavorited(res.favorited),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['favorites'] });
+      qc.invalidateQueries({ queryKey: ['dashboard'] });
+      qc.invalidateQueries({ queryKey: ['recognition', userId] });
+    },
   });
-
+  const favorited = favorite.data?.favorited ?? painting.isFavorited;
   return (
     <article className="recognition-art-card museum-surface">
-      <img src={painting.thumbnailUrl || painting.imageUrl} alt={painting.title} />
+      <img src={painting.thumbnailUrl || painting.imageUrl} alt={painting.title} loading="lazy" />
       <div>
         <h3>{painting.title}</h3>
         <p className="muted">{painting.artist?.name || t('unknown_artist')}</p>
         <p className="tag">{painting.category?.name || t('artwork')}</p>
       </div>
       <div className="recognition-art-card__actions">
-        <Link className="btn btn--ghost" to={`/paintings/${painting.slug}`}>{t('view_details')}</Link>
-        {isAuthed ? (
-          <button
-            className="btn btn--ghost"
-            type="button"
-            onClick={() => favorite.mutate()}
-            disabled={favorite.isPending}
-          >
+        <Link className="btn btn--ghost" to={'/paintings/' + painting.slug}>{t('view_details')}</Link>
+        {userId ? (
+          <button className="btn btn--ghost" type="button" aria-pressed={Boolean(favorited)}
+            onClick={() => favorite.mutate()} disabled={favorite.isPending}>
             {favorited ? t('favorited') : t('favorite')}
           </button>
-        ) : (
-          <Link className="btn btn--ghost" to="/login">{t('favorite')}</Link>
-        )}
+        ) : <Link className="btn btn--ghost" to="/login">{t('favorite')}</Link>}
       </div>
+      {favorite.isError && <p className="form-error" role="alert">{t('recognition_favorite_error')}</p>}
     </article>
-  );
-}
-
-function Stat({ label, value }) {
-  return (
-    <div className="recognition-stat">
-      <div className="muted">{label}</div>
-      <strong>{value}</strong>
-    </div>
   );
 }

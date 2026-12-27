@@ -31,6 +31,11 @@ export default function Navbar() {
   const location = useLocation();
 
   const [searchText, setSearchText] = useState('');
+  const [avatarFailed, setAvatarFailed] = useState(false);
+
+  useEffect(() => {
+    setAvatarFailed(false);
+  }, [user?.avatarUrl]);
 
   useEffect(() => {
     if (location.pathname === '/ai-search') {
@@ -239,7 +244,11 @@ export default function Navbar() {
           {user ? (
             <Link to={isAdmin ? '/admin/dashboard' : '/profile'} className="pin-avatar-pill">
               <span className="pin-avatar-pill__dot">
-                {user.avatarUrl ? <img src={user.avatarUrl} alt="" /> : initial}
+                {user.avatarUrl && !avatarFailed ? (
+                  <img src={user.avatarUrl} alt="" onError={() => setAvatarFailed(true)} />
+                ) : (
+                  initial
+                )}
               </span>
               <span className="pin-avatar-pill__name">{user.name?.split(' ')[0] || t('profile')}</span>
             </Link>

@@ -50,7 +50,7 @@ export const favoriteApi = {
 };
 
 export const searchApi = {
-  nl: (query, params) => api.post('/search', { query }, { params }).then((r) => r.data),
+  nl: (query, params, signal) => api.post('/search', { query }, { params, signal }).then((r) => r.data),
 };
 
 export const recommendationApi = {
@@ -63,15 +63,18 @@ export const chatbotApi = {
 };
 
 export const recognitionApi = {
-  analyze: (file) => {
+  analyze: (file, requiresSession, signal) => {
     const form = new FormData();
     form.append('image', file);
     return unwrap(api.post('/recognition', form, {
-      headers: { 'Content-Type': 'multipart/form-data' },
+      headers: requiresSession ? { 'X-Recognition-Session': 'required' } : undefined,
+      timeout: 50_000,
+      signal,
     }));
   },
-  history: () => unwrap(api.get('/recognition/history')),
-  result: (id) => unwrap(api.get(`/recognition/history/${id}`)),
+  history: (signal) => unwrap(api.get('/recognition/history', { signal })),
+  result: (id, signal) => unwrap(api.get(`/recognition/history/${id}`, { signal })),
+  image: (id, signal) => api.get(`/recognition/history/${id}/image`, { responseType: 'blob', signal }).then(response => response.data),
   remove: (id) => unwrap(api.delete(`/recognition/history/${id}`)),
 };
 

@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import { Search, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -19,23 +19,23 @@ export default function AISearch() {
   const { t } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
-  const [query, setQuery] = useState('');
-  const [lastQuery, setLastQuery] = useState('');
-  const lastAutoQueryRef = useRef('');
-
-  const search = useMutation({
-    mutationFn: (value) => searchApi.nl(value, { limit: 12 }),
-  });
+  const activeQuery = useMemo(
+    () => new URLSearchParams(location.search).get('q')?.trim() || '',
+    [location.search],
+  );
+  const [query, setQuery] = useState(activeQuery);
 
   useEffect(() => {
-    const q = new URLSearchParams(location.search).get('q')?.trim();
-    if (q && q.length >= 2 && lastAutoQueryRef.current !== q) {
-      lastAutoQueryRef.current = q;
-      setQuery(q);
-      setLastQuery(q);
-      search.mutate(q);
-    }
-  }, [location.search]);
+    setQuery(activeQuery);
+  }, [activeQuery]);
+
+  const search = useQuery({
+    queryKey: ['ai-search', 'results', activeQuery],
+    queryFn: ({ signal }) => searchApi.nl(activeQuery, { limit: 12 }, signal),
+    enabled: activeQuery.length >= 2,
+    retry: false,
+    staleTime: 60 * 1000,
+  });
 
   const collection = useQuery({
     queryKey: ['ai-search', 'simple-prompts'],
@@ -56,22 +56,22 @@ export default function AISearch() {
   const run = (nextQuery) => {
     const value = (nextQuery ?? query).trim();
     if (value.length < 2) return;
-    lastAutoQueryRef.current = value;
     setQuery(value);
-    setLastQuery(value);
-    navigate(`/ai-search?q=${encodeURIComponent(value)}`, { replace: true });
-    search.mutate(value);
+    if (value === activeQuery) {
+      search.refetch();
+    } else {
+      navigate(`/ai-search?q=${encodeURIComponent(value)}`, { replace: true });
+    }
   };
 
   const reset = () => {
-    lastAutoQueryRef.current = '';
     setQuery('');
-    setLastQuery('');
     navigate('/ai-search', { replace: true });
-    search.reset();
   };
 
-  const result = search.data;
+  const isLoading = activeQuery.length >= 2 && search.isFetching;
+  const result = activeQuery.length >= 2 ? search.data : null;
+  const lastQuery = activeQuery;
   const filters = result?.meta?.parsedFilters || {};
   const activeFilters = Object.entries(filters).filter(([, value]) => value);
 
@@ -104,9 +104,15 @@ export default function AISearch() {
               <Search size={19} />
               <textarea
                 className="ai-search-input"
-                rows={2}
+                rows={1}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    run();
+                  }
+                }}
                 placeholder={t('ai_search_placeholder')}
               />
               {query && (
@@ -117,8 +123,8 @@ export default function AISearch() {
             </div>
 
             <div className="ai-search-actions">
-              <button className="btn" disabled={search.isPending || query.trim().length < 2}>
-                <span>{search.isPending ? t('searching') : t('search')}</span>
+              <button className="btn" disabled={isLoading || query.trim().length < 2}>
+                <span>{isLoading ? t('searching') : t('search')}</span>
               </button>
               {result && <button type="button" className="btn btn--ghost" onClick={reset}>{t('reset')}</button>}
             </div>
@@ -156,7 +162,7 @@ export default function AISearch() {
         )}
 
         <div className="ai-search-results">
-          {search.isPending ? (
+          {isLoading ? (
             <div className="ai-search-loading">
               {Array.from({ length: 6 }).map((_, index) => <span key={index} />)}
             </div>
